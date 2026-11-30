@@ -43,7 +43,7 @@ export const NOMES: (string | null)[][] = [
   ["Browfênix", "Browhacker", null, "Browvalquíria", "Browcupido", null, "Browgeada", "Browarquimago", "Browametista", "Browsamurai", "Browunicórnio", "Browninja", null, "Browrubi"],
   ["Browimperador", "Browramsés", "Browsolar", "Browdivino", "Browdragão", "Browceleste", "Browneon", "Browtrevas", null, null, null, null, null, null],
 ];
-export const nomeDe = (linha: number, coluna: number) => NOMES[linha]?.[coluna] ?? "Brownie";
+export const nomeDe = (linha: number, coluna: number) => NOMES[linha]?.[coluna] ?? "Mascotinho";
 /* as colunas da folha que têm mascote, em cada linha */
 export const COLUNAS: number[][] = NOMES.map((linha) => linha.flatMap((nome, coluna) => (nome ? [coluna] : [])));
 

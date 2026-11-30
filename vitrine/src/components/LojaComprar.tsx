@@ -125,12 +125,12 @@ export function LojaComprar({ mascote, tem = 0, aoFechar, aoGuardar, podeComprar
             ) : (
               <>
                 <p className="abre-preco"><b>{preco(m.centavos)}</b><span>na prévia: grátis</span></p>
-                <p className="compra-sem-sorteio">Sem sorteio: vai para a sua conta exatamente este browniezinho.</p>
+                <p className="compra-sem-sorteio">Sem sorteio: vai para a sua conta exatamente este mascotinho.</p>
                 {erro ? <p className="abre-erro" role="alert">{erro}</p> : null}
                 {pedindoConta && !token ? (
                   /* sem conta: o aviso e o caminho para a tela do RONDIN do site; de volta, este mascote abre de novo */
                   <div className="abre-sem-conta" role="status">
-                    <p><b>Você não está na sua conta.</b> Para levar um browniezinho, entre na sua conta do RONDO ou crie uma agora.</p>
+                    <p><b>Você não está na sua conta.</b> Para levar um mascotinho, entre na sua conta do RONDO ou crie uma agora.</p>
                     <div className="abre-acoes">
                       <a className="px-btn" ref={marcarPrincipal} href={ENTRAR_LOJA} onClick={() => lembrarMascote(chaveDe(m.linha, m.coluna))}>Entrar ou criar conta</a>
                       <button type="button" className="px-btn px-btn-escuro" onClick={() => setPedindoConta(false)}>Voltar</button>
@@ -139,7 +139,7 @@ export function LojaComprar({ mascote, tem = 0, aoFechar, aoGuardar, podeComprar
                 ) : token && fechada ? (
                   /* com conta, mas a loja ainda não vende: nada de mascote de graça antes do pagamento existir */
                   <div className="abre-em-breve" role="status">
-                    <p><b>A loja abre em breve.</b> Por enquanto as compras estão fechadas. Quando abrirem, é só voltar aqui e levar o seu browniezinho.</p>
+                    <p><b>A loja abre em breve.</b> Por enquanto as compras estão fechadas. Quando abrirem, é só voltar aqui e levar o seu mascotinho.</p>
                     <div className="abre-acoes">
                       <button type="button" className="px-btn" disabled>Em breve</button>
                       <button type="button" className="px-btn px-btn-escuro" ref={marcarPrincipal} onClick={fechar}>Voltar</button>

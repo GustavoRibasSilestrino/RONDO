@@ -97,7 +97,7 @@ export default function Loja() {
   const fechar = useCallback(() => setEscolhido(null), []);
   const { conta } = useConta();
   const { colecao, nomes, somar, podeComprar, podeComprarMascote, lapis, setLapis } = useColecao();
-  useEffect(() => { document.title = "Loja de browniezinhos · RONDO"; }, []);
+  useEffect(() => { document.title = "Mascotinhos de treino · RONDO"; }, []);
 
   /* de volta da tela de entrar: o mascote que a pessoa ia comprar abre de novo, já com a conta (se ela voltou sem entrar,
      o pedido é esquecido) */
@@ -131,10 +131,10 @@ export default function Loja() {
         {/* a placa com o nome da loja e o quadro com os preços: cada preço leva à prateleira da raridade */}
         <section className="loja-topo" aria-labelledby="loja-titulo">
           <div className="loja-in">
-            <h1 id="loja-titulo" className="loja-placa">Browniezinhos</h1>
+            <h1 id="loja-titulo" className="loja-placa">Mascotinhos de treino</h1>
             <div className="loja-quadro">
               <p className="loja-lead">
-                Escolha o seu, veja o preço e leve. <b>Sem sorteio:</b> vai para a sua conta exatamente o browniezinho que você
+                Escolha o seu, veja o preço e leve. <b>Sem sorteio:</b> vai para a sua conta exatamente o mascotinho que você
                 escolheu. São {TOTAL_MASCOTES}, do comum ao lendário.
               </p>
               <nav aria-label="Preço de cada raridade">

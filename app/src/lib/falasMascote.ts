@@ -35,7 +35,7 @@ const ENGRACADAS = [
   'Eu treinaria com você, mas os meus braços só têm quatro bloquinhos.',
   'O halter não vai se levantar sozinho. Eu tentei. Ele ganhou.',
   'O espelho da academia mandou dizer que está com saudade de você.',
-  'Me chamam de brownie, mas o meu sonho é ser fitness.',
+  'Sou só um mascotinho, mas treino como gente grande.',
   'Dormir na esteira não emagrece. Pode confiar, eu testei.',
   'Água: zero calorias e zero desculpas.',
   'Alongar é importante. Para mim é difícil, eu já nasci quadrado.',
@@ -108,7 +108,7 @@ export function falasPossiveis(e: Estado, agora: Date): Fala[] {
   const perto = emAndamento(missoesDe(e, agora))[0];
   if (perto && perto.atual / perto.meta >= 0.5) {
     falas.push({ id: 'missao', tom: 'motiva', atalho: 'missoes', peso: 3,
-      texto: `Falta pouco para outro brownie: ${perto.desc.replace(/\.$/, '').toLowerCase()} (${textoValor(perto, perto.atual)} de ${textoValor(perto, perto.meta)}).` });
+      texto: `Falta pouco para outro mascotinho: ${perto.desc.replace(/\.$/, '').toLowerCase()} (${textoValor(perto, perto.atual)} de ${textoValor(perto, perto.meta)}).` });
   }
 
   /* um lembrete simples e uma frase de motivação, sempre disponíveis */

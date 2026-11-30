@@ -35,7 +35,7 @@ def comprar(dados: ComprarMascoteIn, usuario: Usuario = Depends(usuario_atual), 
     try:
         return _mascote(*servico_loja.comprar_mascote(sessao, usuario.id, dados.linha, dados.coluna))
     except servico_loja.MascoteInexistente:
-        raise HTTPException(404, "Esse browniezinho não está à venda.")
+        raise HTTPException(404, "Esse mascotinho não está à venda.")
 
 
 @router.post("/resgatar", response_model=MascoteOut)
@@ -67,7 +67,7 @@ def recompensa(dados: RecompensaIn, usuario: Usuario = Depends(usuario_atual), s
     try:
         linha, coluna, quantidade, nova = servico_loja.recompensar(sessao, usuario.id, dados.chave)
     except servico_loja.LimiteDeRecompensas:
-        raise HTTPException(429, "Essa conta já ganhou todos os brownies de recompensa.")
+        raise HTTPException(429, "Essa conta já ganhou todos os mascotinhos de recompensa.")
     return RecompensaOut(chave=dados.chave, nova=nova, mascote=_mascote(linha, coluna, quantidade))
 
 

@@ -59,7 +59,7 @@ export function Notificacoes({ aoFechar }: { aoFechar?: () => void }) {
         {lista.length === 0 ? (
           <Cartao>
             <T tam={16}>{servidor.erro ? 'Não foi possível carregar.' : servidor.carregando ? 'Carregando...' : 'Nada por aqui ainda.'}</T>
-            <T tam={13.5} style={{ marginTop: 6, lineHeight: 20 }}>{servidor.erro || 'Quando alguém der cheers, comentar ou seguir você, e quando você ganhar um brownie, aparece aqui.'}</T>
+            <T tam={13.5} style={{ marginTop: 6, lineHeight: 20 }}>{servidor.erro || 'Quando alguém der cheers, comentar ou seguir você, e quando você ganhar um mascotinho, aparece aqui.'}</T>
           </Cartao>
         ) : lista.map((n) => {
           const mascote = n.tipo === 'brownie' ? mascoteDe(n.ref) : null;

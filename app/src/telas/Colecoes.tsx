@@ -31,7 +31,7 @@ export function Colecoes() {
   return (
     <Tela>
       <T tam={15} peso="400" centro>Missões</T>
-      <T tam={13} centro cor={cores.texto2} style={{ marginTop: 6 }}>Cada missão cumprida dá um brownie para a sua coleção. Quanto mais você ganha, mais raros eles ficam.</T>
+      <T tam={13} centro cor={cores.texto2} style={{ marginTop: 6 }}>Cada missão cumprida dá um mascotinho para a sua coleção. Quanto mais você ganha, mais raros eles ficam.</T>
 
       <Cartao destaque style={{ marginTop: 20 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
@@ -45,7 +45,7 @@ export function Colecoes() {
 
       <T tam={20} peso="300" style={{ letterSpacing: -0.4, marginTop: 24, marginBottom: 14 }}>Em andamento</T>
       {andamento.length === 0 ? (
-        <T tam={14} cor={cores.texto2}>Todas as missões cumpridas. Os próximos brownies vêm com os níveis.</T>
+        <T tam={14} cor={cores.texto2}>Todas as missões cumpridas. Os próximos mascotinhos vêm com os níveis.</T>
       ) : (
         <View style={{ gap: 10 }}>
           {andamento.map((m) => (
@@ -92,11 +92,11 @@ export function Colecoes() {
             <T tam={11.5} peso="500" cor={cores.destaque2} style={{ letterSpacing: 0.4 }}>MISSÃO</T>
             <T tam={16} centro style={{ lineHeight: 23, marginTop: -6 }}>{aberta.desc}</T>
             {aberta.cumprida ? (
-              <T tam={14} peso="500" cor={cores.bom} centro>Missão cumprida. O brownie dela já está na sua coleção.</T>
+              <T tam={14} peso="500" cor={cores.bom} centro>Missão cumprida. O mascotinho dela já está na sua coleção.</T>
             ) : (
               <View style={{ width: '100%', gap: 8 }}>
                 <Barra valor={aberta.atual} max={aberta.meta} cor={cores.destaque} />
-                <T tam={13} cor={cores.texto2} centro>{textoValor(aberta, aberta.atual)} de {textoValor(aberta, aberta.meta)}. Recompensa: um brownie.</T>
+                <T tam={13} cor={cores.texto2} centro>{textoValor(aberta, aberta.atual)} de {textoValor(aberta, aberta.meta)}. Recompensa: um mascotinho.</T>
               </View>
             )}
           </View>

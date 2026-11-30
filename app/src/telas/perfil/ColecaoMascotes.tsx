@@ -101,7 +101,7 @@ export function ColecaoMascotes({ aoVerMissoes }: { aoVerMissoes: () => void }) 
           <T tam={13}>{fmt(xp)} XP</T>
         </View>
         <View style={{ marginTop: 10 }}><Barra valor={nivel.noNivel} max={nivel.tamanho} cor={cores.destaque2} /></View>
-        <T tam={12.5} style={{ marginTop: 8 }}>Faltam {fmt(nivel.faltam)} XP para o nível {nivel.nivel + 1} e o próximo brownie.</T>
+        <T tam={12.5} style={{ marginTop: 8 }}>Faltam {fmt(nivel.faltam)} XP para o nível {nivel.nivel + 1} e o próximo mascotinho.</T>
       </View>
 
       {/* o mascote da conta */}
@@ -111,7 +111,7 @@ export function ColecaoMascotes({ aoVerMissoes }: { aoVerMissoes: () => void }) 
           <T tam={12} peso="500" cor={cores.texto3} style={{ letterSpacing: 1 }}>SEU MASCOTE</T>
           <T tam={17} peso="500" style={{ marginTop: 2 }}>{meuInfo ? meuNome : n ? 'Nenhum escolhido' : 'Ainda sem mascote'}</T>
           <T tam={12.5} style={{ marginTop: 3, lineHeight: 18 }}>
-            {meuInfo ? `${meuInfo.raridade.nome}. Aparece ao lado da sua foto, nas suas publicações e passeia pelo app.` : n ? 'Toque num mascote da coleção para ele andar com você.' : 'Cumpra uma missão ou suba de nível para ganhar o seu primeiro brownie.'}
+            {meuInfo ? `${meuInfo.raridade.nome}. Aparece ao lado da sua foto, nas suas publicações e passeia pelo app.` : n ? 'Toque num mascote da coleção para ele andar com você.' : 'Cumpra uma missão ou suba de nível para ganhar o seu primeiro mascotinho.'}
           </T>
           {meuInfo && meuNivel ? (
             <View style={{ marginTop: 10 }}>

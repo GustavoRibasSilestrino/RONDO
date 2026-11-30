@@ -79,7 +79,7 @@ export function LojaLapis({ lapis, aoComprar, podeComprar }: { lapis: number; ao
           <div className="lapis-texto">
             <h2 id="loja-lapis">{LAPIS.nome}</h2>
             <p className="loja-lead">
-              Dê um nome só seu a um browniezinho. Com o lápis guardado na conta, abra o app, vá em Perfil, Coleção, toque no
+              Dê um nome só seu a um mascotinho. Com o lápis guardado na conta, abra o app, vá em Perfil, Coleção, toque no
               lápis, escolha o mascote e escreva o nome. Cada lápis vale um nome.
             </p>
             <p className="abre-preco"><b>{preco(LAPIS.centavos)}</b><span>na prévia: grátis</span></p>

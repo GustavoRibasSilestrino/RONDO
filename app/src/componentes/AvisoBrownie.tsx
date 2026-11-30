@@ -70,7 +70,7 @@ export function AvisoBrownie({ pausado }: { pausado?: boolean }) {
       if (feitas.length) {
         commit((e) => {
           e.recompensasPedidas = [...(e.recompensasPedidas ?? []), ...feitas];
-          for (const g of novos) adicionar(e, { tipo: 'brownie', texto: `${motivo(g.chave)}. Você ganhou um brownie: ${g.mascote.nome} (${g.mascote.raridade.nome}).`, ref: g.mascote.chave });
+          for (const g of novos) adicionar(e, { tipo: 'brownie', texto: `${motivo(g.chave)}. Você ganhou um mascotinho: ${g.mascote.nome} (${g.mascote.raridade.nome}).`, ref: g.mascote.chave });
           /* o primeiro mascote vira o da conta (o servidor faz o mesmo) */
           if (e.usuario && !e.usuario.mascote && novos.length) e.usuario.mascote = novos[0].mascote.chave;
         });
@@ -133,13 +133,13 @@ export function AvisoBrownie({ pausado }: { pausado?: boolean }) {
           </Animated.View>
         </View>
         <T tam={12.5} peso="500" centro cor={r.cor} style={{ letterSpacing: 2 }}>{r.nome.toUpperCase()} {'★'.repeat(r.estrelas)}</T>
-        <T tam={22} peso="500" centro style={{ marginTop: 6 }}>Você ganhou um brownie!</T>
+        <T tam={22} peso="500" centro style={{ marginTop: 6 }}>Você ganhou um mascotinho!</T>
         <T tam={15} centro style={{ marginTop: 4 }}>{atual.mascote.nome}, nº {atual.mascote.numero}</T>
         <View style={st.motivo}>
           <Icone nome="brownie" tamanho={18} cor={cores.destaque2} />
           <T tam={13.5} style={{ flex: 1, lineHeight: 19 }}>{motivo(atual.chave)}</T>
         </View>
-        {outros > 0 ? <T tam={12.5} centro style={{ marginTop: 10 }}>e mais {outros} {outros === 1 ? 'brownie' : 'brownies'} esperando</T> : null}
+        {outros > 0 ? <T tam={12.5} centro style={{ marginTop: 10 }}>e mais {outros} {outros === 1 ? 'mascotinho' : 'mascotinhos'} esperando</T> : null}
         <View style={{ alignSelf: 'stretch', alignItems: 'center', gap: 10, marginTop: 18 }}>
           {ehOMeu ? null : <Botao titulo="Usar como meu mascote" aoPressionar={usar} />}
           <Botao tipo={ehOMeu ? 'primario' : 'fantasma'} titulo={outros > 0 ? 'Próximo' : 'Continuar'} aoPressionar={proximo} />

@@ -25,11 +25,11 @@ export function LojaPromo() {
       <div className="lojinha-in">
         <div className="lojinha-texto">
           <h2 id="lojinha-titulo">A lojinha do RONDO abriu as portas.</h2>
-          <p>{TOTAL_MASCOTES} browniezinhos para colecionar, do comum ao lendário. Você escolhe o seu, vê o preço e leva para a sua conta, sem sorteio.</p>
+          <p>{TOTAL_MASCOTES} mascotinhos de treino para colecionar, do comum ao lendário. Você escolhe o seu, vê o preço e leva para a sua conta, sem sorteio.</p>
           <a className="px-btn" href={LOJA}>Entrar na loja</a>
           <p className="lojinha-nota">A partir de {preco(MAIS_BARATO)}. Loja em prévia: por enquanto nada é cobrado.</p>
         </div>
-        <a className="lojinha-cena" href={LOJA} aria-label="Abrir a loja de browniezinhos" tabIndex={-1}>
+        <a className="lojinha-cena" href={LOJA} aria-label="Abrir a loja de mascotinhos de treino" tabIndex={-1}>
           <ul className="lojinha-gramado" aria-hidden="true">
             {NO_GRAMADO.map(([linha, coluna], i) => (
               <li key={i} data-r={RARIDADES[linha].id} style={vars({ "--i": i })}>
