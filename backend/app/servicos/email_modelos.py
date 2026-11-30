@@ -139,11 +139,12 @@ def _assinatura() -> str:
             f'<strong style="font-family:{PX_8BIT};font-size:11px;line-height:22px;color:{PX_OURO};font-weight:400;">EQUIPE RONDO</strong></p>')
 
 
-def _detalhes(linhas: list[tuple[str, str]]) -> str:
-    """a caixa com "rótulo: valor" (quando, onde, protocolo...)"""
+def _detalhes(linhas: list[tuple[str, str]], html: dict[str, str] | None = None) -> str:
+    """a caixa com "rótulo: valor" (quando, onde, protocolo...); `html` troca o valor de um rótulo por um HTML pronto (um e-mail)"""
+    html = html or {}
     tabela = "".join(
         f'<tr><td style="padding:6px 0;font-family:{PX_LETRA};font-size:14px;line-height:20px;color:{PX_TINTA3};width:96px;vertical-align:top;">{escape(k)}</td>'
-        f'<td style="padding:6px 0;font-family:{PX_LETRA};font-size:15px;line-height:20px;color:{PX_TINTA};font-weight:600;word-break:break-word;">{escape(v)}</td></tr>'
+        f'<td style="padding:6px 0;font-family:{PX_LETRA};font-size:15px;line-height:20px;color:{PX_TINTA};font-weight:600;word-break:break-word;">{html.get(k, escape(v))}</td></tr>'
         for k, v in linhas
     )
     return _caixa(f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">{tabela}</table>', "10px 18px")
@@ -168,7 +169,7 @@ def _pagina(previa: str, corpo: str, rodape: str, ajuda: bool = True, imagem: st
     ano = datetime.now().year
     link = f"color:{PX_TINTA3};text-decoration:underline;"
     bloco_imagem = (
-        f"""    <tr><td bgcolor="{PX_CONTORNO}" style="background:{PX_CONTORNO};padding:4px;"><img src="{site}/assets/email/{imagem}.jpg" width="536" alt="{escape(IMAGENS[imagem], quote=True)}" style="display:block;border:0;outline:none;width:100%;max-width:536px;height:auto;"></td></tr>
+        f"""    <tr><td bgcolor="{PX_CONTORNO}" style="background:{PX_CONTORNO};padding:4px;"><img src="{site}/assets/email/{imagem}.jpg" width="512" alt="{escape(IMAGENS[imagem], quote=True)}" style="display:block;border:0;outline:none;width:100%;max-width:512px;height:auto;"></td></tr>
     <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>"""
         if imagem else ""
     )
@@ -189,8 +190,8 @@ def _pagina(previa: str, corpo: str, rodape: str, ajuda: bool = True, imagem: st
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="x-apple-disable-message-reformatting">
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
-<meta name="color-scheme" content="dark">
-<meta name="supported-color-schemes" content="dark">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
 <title>RONDO</title>
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
 <style>
@@ -199,16 +200,19 @@ def _pagina(previa: str, corpo: str, rodape: str, ajuda: bool = True, imagem: st
   @font-face {{ font-family: 'Pixelify Sans'; font-style: normal; font-weight: 400 700; src: url('{site}/assets/email/pixelify-sans-ext.woff2') format('woff2'); unicode-range: U+0100-024F; }}
   @media only screen and (max-width: 600px) {{
     .borda {{ padding-left: 20px !important; padding-right: 20px !important; }}
-    .fora {{ padding: 20px 10px !important; }}
+    .fora {{ padding: 16px 8px !important; }}
+    .caixa {{ padding: 22px 12px 24px !important; }}
   }}
 </style>
 </head>
-<body style="margin:0;padding:0;background:{PX_NOITE};-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
-<div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:{PX_NOITE};">{escape(previa)}&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{PX_NOITE}" style="background:{PX_NOITE};">
-<tr><td align="center" class="fora" style="padding:36px 16px;">
+<body style="margin:0;padding:0;background:#ffffff;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+<div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:#ffffff;">{escape(previa)}&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="background:#ffffff;">
+<tr><td align="center" class="fora" style="padding:32px 16px;">
   <!--[if mso]><table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td><![endif]-->
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;"><tr>
+  <td bgcolor="{PX_NOITE}" class="caixa" style="background:{PX_NOITE};border:4px solid {PX_CONTORNO};padding:30px 20px 30px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
     <tr><td align="center" style="padding:0 0 22px;">
       <a href="{site}" target="_blank" style="text-decoration:none;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
         <td style="vertical-align:middle;padding-right:12px;"><img src="{_logo_url()}" width="30" height="27" alt="RONDO" style="display:block;border:0;outline:none;width:30px;height:27px;"></td>
@@ -223,6 +227,7 @@ def _pagina(previa: str, corpo: str, rodape: str, ajuda: bool = True, imagem: st
     </td></tr>
     <tr><td style="padding:10px 24px 0;font-family:{PX_8BIT};font-size:9px;line-height:16px;letter-spacing:1px;color:{PX_TINTA3};" align="center">© {ano} RONDO <span style="font-family:{PX_LETRA};font-size:12px;letter-spacing:0;">· Vença o você de ontem.</span></td></tr>
   </table>
+  </td></tr></table>
   <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
 </table>
@@ -239,8 +244,9 @@ def _rodape_texto() -> str:
     return f"Precisa de ajuda? Fale com a gente em {config().email_contato}.\n{_site()}"
 
 
-def _span(email: str) -> str:
-    return f'<span style="color:{PX_TINTA2};">{escape(email)}</span>'
+def _span(email: str, cor: str = PX_TINTA2) -> str:
+    """um e-mail no meio do texto: já como link na cor do texto, senão o Gmail o transforma num link azul sublinhado"""
+    return f'<a href="mailto:{escape(email, quote=True)}" style="color:{cor};text-decoration:none;">{escape(email)}</a>'
 
 
 # ---------- o código de "Esqueci a senha" (com o mago do cadeado) ----------
@@ -360,7 +366,8 @@ def suporte_recebido(protocolo: int, rotulo: str, email: str, nome: str | None =
     corpo = f"""
           {_titulo("recebido")}
           {_p(escape(ola))}
-          {_p(escape(explicacao), 22)}
+          {_p("Recebemos a sua mensagem no suporte do RONDO e ela já está com a nossa equipe. Vamos responder por e-mail, neste "
+               f"endereço ({_span(email, PX_TINTA)}).", 22)}
           {_detalhes(linhas)}
           {(_rotulo("SUA MENSAGEM") + _citacao(mensagem)) if mensagem else ""}
           {_p(escape(dica), 0, fraco=True)}
@@ -387,11 +394,11 @@ def suporte_equipe(protocolo: int, rotulo: str, email: str, nome: str | None, co
     link = f"mailto:{email}?subject={quote(resposta)}"
     corpo = f"""
           {_titulo("suporte")}
-          {_detalhes(linhas)}
+          {_detalhes(linhas, {"De": (f"{escape(nome)} &lt;{_span(email, PX_TINTA)}&gt;" if nome else _span(email, PX_TINTA))})}
           {_rotulo("MENSAGEM")}
           {_citacao(mensagem)}
           {_botao("Responder", link)}
-          <p style="margin:16px 0 0;font-family:{PX_LETRA};font-size:14px;line-height:21px;color:{PX_TINTA2};">Ou use o "Responder" do próprio e-mail: a resposta vai direto para {escape(email)}. Para sair pelo endereço do suporte, escolha {escape(config().email_contato)} no campo "De".</p>"""
+          <p style="margin:16px 0 0;font-family:{PX_LETRA};font-size:14px;line-height:21px;color:{PX_TINTA2};">Ou use o "Responder" do próprio e-mail: a resposta vai direto para {_span(email)}. Para sair pelo endereço do suporte, escolha {_span(config().email_contato)} no campo "De".</p>"""
     texto = _texto(
         "Nova mensagem no suporte do site.",
         "\n".join(f"{k}: {v}" for k, v in linhas),
