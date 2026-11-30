@@ -34,4 +34,4 @@ services:
       - key: AZURE_SPEECH_REGION   # ex.: brazilsouth ou eastus (a região do recurso Speech)
         sync: false
       - key: ORIGENS_PERMITIDAS
-        value: https://yesteryou.vercel.app,https://rondo-app-eight.vercel.app,https://userondo.vercel.app
+        value: https://yesteryou.vercel.app,https://rondo-app-eight.vercel.app,https://userondo.vercel.app,https://userondo.com.br,https://www.userondo.com.br

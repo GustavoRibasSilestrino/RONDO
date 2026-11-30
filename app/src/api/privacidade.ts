@@ -7,7 +7,7 @@ export const apagarContaNoServidor = (senha: string, codigo?: string) => chamar<
 export const mudarMarketing = (marketing: boolean) => chamar<{ marketing: boolean }>('PATCH', '/me/marketing', { marketing });
 
 /* os documentos legais ficam no site */
-export const SITE_LEGAL = 'https://userondo.vercel.app';
+export const SITE_LEGAL = 'https://www.userondo.com.br';
 export const DOCUMENTOS = [
   { titulo: 'Política de Privacidade', caminho: '/privacidade' },
   { titulo: 'Termos de Uso', caminho: '/termos' },

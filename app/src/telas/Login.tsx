@@ -18,7 +18,7 @@ import { Rondin } from './Rondin';
 import { aquecerApi } from '../api/cliente';
 import { EscuroContexto } from '../componentes/Ui';
 
-export const SITE = 'https://userondo.vercel.app';
+export const SITE = 'https://www.userondo.com.br';   // o domínio próprio desde 2026-11-30 (antes userondo.vercel.app, que continua no ar)
 
 type TelaLogin = 'inicio' | 'cadastro' | 'entrar';
 

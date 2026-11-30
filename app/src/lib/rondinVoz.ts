@@ -15,7 +15,7 @@ import type { Sotaque } from './rondinSotaques';
 export * from './rondinSotaques';
 
 /* onde ficam os áudios: no navegador, no mesmo site do app; no celular, no endereço público do site */
-const BASE_AUDIO = Platform.OS === 'web' ? '/app/vozes' : 'https://userondo.vercel.app/app/vozes';
+const BASE_AUDIO = Platform.OS === 'web' ? '/app/vozes' : 'https://www.userondo.com.br/app/vozes';
 
 type Manifesto = Record<string, Record<string, number>>;   // sotaque -> frase (hash) -> duração em segundos
 let manifesto: Promise<Manifesto | null> | null = null;
