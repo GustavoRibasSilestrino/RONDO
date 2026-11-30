@@ -14,7 +14,7 @@ from app.banco import Base, engine
 from app.config import config
 from app.main import app
 
-CADASTRO = {"nome": "Ana", "email": "ana@x.com", "senha": "segredo12", "nascimento": "1995-04-10", "aceita_termos": True, "aceita_privacidade": True}
+CADASTRO = {"nome": "Ana", "email": "ana@x.com", "senha": "Segredo#2027", "nascimento": "1995-04-10", "aceita_termos": True, "aceita_privacidade": True}
 
 
 @pytest.fixture()
@@ -27,7 +27,7 @@ def cliente():
 
 def _entrar(cliente) -> str:
     assert cliente.post("/auth/cadastro", json=CADASTRO).status_code == 201
-    return cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "segredo12"}).json()["token"]
+    return cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "Segredo#2027"}).json()["token"]
 
 
 def test_login_trava_a_conta_depois_de_muitas_senhas_erradas(cliente):
@@ -35,25 +35,25 @@ def test_login_trava_a_conta_depois_de_muitas_senhas_erradas(cliente):
     for _ in range(protecao.MAX_FALHAS):
         assert cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "errada-errada"}).status_code == 401
     # travou: nem a senha certa passa enquanto a janela não andar
-    r = cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "segredo12"})
+    r = cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "Segredo#2027"})
     assert r.status_code == 429 and r.headers["retry-after"] == "900"
     # a trava é da conta, não do endereço: outra conta entra normalmente
     outro = {**CADASTRO, "nome": "Bia", "email": "bia@x.com"}
     assert cliente.post("/auth/cadastro", json=outro).status_code == 201
-    assert cliente.post("/auth/login", json={"email": "bia@x.com", "senha": "segredo12"}).status_code == 200
+    assert cliente.post("/auth/login", json={"email": "bia@x.com", "senha": "Segredo#2027"}).status_code == 200
 
 
 def test_senha_certa_zera_as_falhas(cliente):
     _entrar(cliente)
     for _ in range(protecao.MAX_FALHAS - 1):
         cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "errada-errada"})
-    assert cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "segredo12"}).status_code == 200
+    assert cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "Segredo#2027"}).status_code == 200
     assert not protecao.conta_travada("ana@x.com")
 
 
 def test_trocar_a_senha_derruba_os_tokens_antigos_e_devolve_um_novo(cliente):
     antigo = _entrar(cliente)
-    r = cliente.post("/auth/senha", json={"atual": "segredo12", "nova": "outra-senha-9"}, headers={"Authorization": f"Bearer {antigo}"})
+    r = cliente.post("/auth/senha", json={"atual": "Segredo#2027", "nova": "Outra-Senha-9"}, headers={"Authorization": f"Bearer {antigo}"})
     assert r.status_code == 200
     novo = r.json()["token"]
     assert cliente.get("/auth/eu", headers={"Authorization": f"Bearer {antigo}"}).status_code == 401

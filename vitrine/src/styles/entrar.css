@@ -146,3 +146,23 @@
   .entrar-rondin { width: 104px; height: 104px; }
   .entrar-rondin video { width: 104px !important; height: 104px !important; }
 }
+
+/* ---------- senha nova: os requisitos e a barrinha da segurança em % (2026-11-30, igual ao app) ---------- */
+.senha-forca { display: grid; gap: .7rem; margin-top: .55rem; }
+.senha-forca ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .42rem; }
+.senha-forca li { display: flex; align-items: center; gap: .55rem; font-size: .84rem; color: var(--ink-3); transition: color .2s ease-out; }
+.senha-forca li.ok { color: var(--ink); }
+.senha-tique {
+  flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, .22); color: #06140c; transition: background-color .2s ease-out, border-color .2s ease-out;
+}
+.senha-forca li.ok .senha-tique { background: #3ddc97; border-color: #3ddc97; }
+.senha-tique svg { width: 12px; height: 12px; }
+.senha-barra { display: flex; align-items: center; gap: .8rem; }
+.senha-trilho { flex: 1; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.senha-trilho div { height: 100%; border-radius: 3px; background: var(--cor-forca, rgba(255, 255, 255, .3)); transition: width .24s ease-out, background-color .24s ease-out; }
+.senha-barra span { min-width: 7.2rem; text-align: right; font-size: .8rem; font-weight: 500; color: var(--cor-forca, var(--ink-3)); }
+.senha-forca[data-nivel="fraca"] { --cor-forca: #ff6b81; }
+.senha-forca[data-nivel="media"] { --cor-forca: #ff9a5c; }
+.senha-forca[data-nivel="forte"], .senha-forca[data-nivel="muitoForte"] { --cor-forca: #3ddc97; }
+@media (prefers-reduced-motion: reduce) { .senha-forca li, .senha-tique, .senha-trilho div { transition: none; } }

@@ -21,7 +21,7 @@ export type Textos = {
   ui: {
     voltarInicio: string; voltarPergunta: string; criarConta: string; etapa: string;
     estado: Record<EstadoDoOrbe, string>;
-    orbePular: string; orbeRepetir: string; pular: string; continuar: string;
+    orbePular: string; orbeRepetir: string; pular: string; pularCurto: string; continuar: string;
     entrar: string; entrando: string; acordando: string; email: string; senha: string; verSenha: string; esconderSenha: string; codigo2f: string; codigo2fDica: string; codigo2fErrado: string; esqueci: string; semConta: string; semContaPergunta: string; criarContaLink: string; comApple: string; comGoogle: string; comEmail: string; outrasFormas: string; ou: string;
     tentar: string; abreNoNavegador: string; termos: string; privacidade: string; dias: string;
   };
@@ -64,7 +64,7 @@ const PT: Textos = {
   erro: {
     nome: 'Digite o seu nome.', nascimento: 'Digite uma data que exista, no formato dia, mês e ano.', respNome: 'Digite o nome do responsável.',
     email: 'Digite um e-mail válido.', altura: 'Digite a altura em centímetros, entre 120 e 230.', peso: 'Digite o peso em quilos, entre 30 e 300.',
-    senha: 'A senha precisa de pelo menos 8 caracteres.', senhaLogin: 'A senha tem pelo menos 6 caracteres.',
+    senha: 'A senha precisa ter pelo menos 10 caracteres, uma letra maiúscula, um número e um símbolo.', senhaLogin: 'A senha tem pelo menos 6 caracteres.',
   },
   op: {
     'objetivo.gordura': 'Perder gordura', 'objetivo.massa': 'Ganhar massa muscular', 'objetivo.forma': 'Manter a forma',
@@ -106,7 +106,7 @@ const PT: Textos = {
   ui: {
     voltarInicio: 'Voltar para o início', voltarPergunta: 'Voltar uma pergunta', criarConta: 'CRIAR CONTA', etapa: 'ETAPA',
     estado: { quieto: 'EM ESPERA', ouvindo: 'OUVINDO', pensando: 'PROCESSANDO', falando: 'FALANDO' },
-    orbePular: 'RONDIN. Tocar para pular a fala', orbeRepetir: 'RONDIN. Tocar para ouvir a pergunta de novo', pular: 'Pular fala', continuar: 'Continuar',
+    orbePular: 'RONDIN. Tocar para pular a fala', orbeRepetir: 'RONDIN. Tocar para ouvir a pergunta de novo', pular: 'Pular fala', pularCurto: 'Pular', continuar: 'Continuar',
     entrar: 'Entrar', entrando: 'Entrando…', acordando: 'O servidor está acordando, só um instante…', email: 'E-mail', senha: 'Senha', verSenha: 'Mostrar senha', esconderSenha: 'Esconder senha',
     codigo2f: 'Código de verificação', codigo2fDica: 'Sua conta tem verificação em duas etapas. Digite o código de 6 números do aplicativo autenticador ou um código de reserva.', codigo2fErrado: 'Código incorreto ou vencido. Confira o aplicativo e tente de novo.',
     esqueci: 'Esqueci a senha', semConta: 'Ainda não tenho conta', semContaPergunta: 'Ainda não tem conta?', criarContaLink: 'Criar conta', comApple: 'Continuar com a Apple', comGoogle: 'Continuar com o Google', comEmail: 'Continuar com e-mail', outrasFormas: 'Outras formas de entrar', ou: 'ou', tentar: 'Tentar de novo', abreNoNavegador: 'abre no navegador',
@@ -118,7 +118,7 @@ const PT: Textos = {
     codigo: 'Código de 6 números', senhaNova: 'Senha nova', trocar: 'Trocar a senha', trocando: 'Trocando…',
     espera: 'Não chegou? Você pode pedir outro em {n} s', reenviar: 'Não chegou? Enviar de novo',
     titulo3: 'Senha trocada', texto3: 'Pronto! Agora é só entrar com o seu e-mail e a senha nova.', voltar: 'Voltar',
-    emailInvalido: 'Digite um e-mail válido.', codigoInvalido: 'O código tem 6 números.', senhaCurta: 'A senha nova precisa de pelo menos 8 caracteres.',
+    emailInvalido: 'Digite um e-mail válido.', codigoInvalido: 'O código tem 6 números.', senhaCurta: 'A senha nova precisa ter pelo menos 10 caracteres, uma letra maiúscula, um número e um símbolo.',
     falhaEnviar: 'Não foi possível enviar agora. Tente de novo.', falhaTrocar: 'Não foi possível trocar a senha agora. Tente de novo.',
   },
   srv: {},   // em português a mensagem do servidor já vem na língua certa
@@ -159,7 +159,7 @@ const EN: Textos = {
   erro: {
     nome: 'Type your name.', nascimento: 'Type a real date, in day, month and year order.', respNome: "Type the guardian's name.",
     email: 'Type a valid email.', altura: 'Type your height in centimeters, between 120 and 230.', peso: 'Type your weight in kilograms, between 30 and 300.',
-    senha: 'The password needs at least 8 characters.', senhaLogin: 'The password has at least 6 characters.',
+    senha: 'The password needs at least 10 characters, a capital letter, a number and a symbol.', senhaLogin: 'The password has at least 6 characters.',
   },
   op: {
     'objetivo.gordura': 'Lose fat', 'objetivo.massa': 'Build muscle', 'objetivo.forma': 'Stay in shape',
@@ -201,7 +201,7 @@ const EN: Textos = {
   ui: {
     voltarInicio: 'Back to the start', voltarPergunta: 'Back one question', criarConta: 'CREATE ACCOUNT', etapa: 'STEP',
     estado: { quieto: 'STANDBY', ouvindo: 'LISTENING', pensando: 'PROCESSING', falando: 'SPEAKING' },
-    orbePular: 'RONDIN. Tap to skip', orbeRepetir: 'RONDIN. Tap to hear the question again', pular: 'Skip', continuar: 'Continue',
+    orbePular: 'RONDIN. Tap to skip', orbeRepetir: 'RONDIN. Tap to hear the question again', pular: 'Skip', pularCurto: 'Skip', continuar: 'Continue',
     entrar: 'Sign in', entrando: 'Signing in…', acordando: 'The server is waking up, just a moment…', email: 'Email', senha: 'Password', verSenha: 'Show password', esconderSenha: 'Hide password',
     codigo2f: 'Verification code', codigo2fDica: 'Your account has two-step verification. Enter the 6-digit code from your authenticator app or a backup code.', codigo2fErrado: 'Wrong or expired code. Check the app and try again.',
     esqueci: 'Forgot password', semConta: "I don't have an account yet", semContaPergunta: "Don't have an account?", criarContaLink: 'Sign up', comApple: 'Continue with Apple', comGoogle: 'Continue with Google', comEmail: 'Continue with email', outrasFormas: 'Other ways to sign in', ou: 'or', tentar: 'Try again', abreNoNavegador: 'opens in the browser',
@@ -213,7 +213,7 @@ const EN: Textos = {
     codigo: '6-digit code', senhaNova: 'New password', trocar: 'Change password', trocando: 'Changing…',
     espera: "Didn't arrive? You can ask for another in {n} s", reenviar: "Didn't arrive? Send again",
     titulo3: 'Password changed', texto3: 'Done! Now just sign in with your email and your new password.', voltar: 'Back',
-    emailInvalido: 'Type a valid email.', codigoInvalido: 'The code has 6 digits.', senhaCurta: 'The new password needs at least 8 characters.',
+    emailInvalido: 'Type a valid email.', codigoInvalido: 'The code has 6 digits.', senhaCurta: 'The new password needs at least 10 characters, a capital letter, a number and a symbol.',
     falhaEnviar: 'Could not send right now. Try again.', falhaTrocar: 'Could not change the password right now. Try again.',
   },
   srv: {
@@ -258,7 +258,7 @@ const ES: Textos = {
   erro: {
     nome: 'Escribe tu nombre.', nascimento: 'Escribe una fecha que exista, en orden día, mes y año.', respNome: 'Escribe el nombre del responsable.',
     email: 'Escribe un correo válido.', altura: 'Escribe tu altura en centímetros, entre 120 y 230.', peso: 'Escribe tu peso en kilos, entre 30 y 300.',
-    senha: 'La contraseña necesita al menos 8 caracteres.', senhaLogin: 'La contraseña tiene al menos 6 caracteres.',
+    senha: 'La contraseña necesita al menos 10 caracteres, una mayúscula, un número y un símbolo.', senhaLogin: 'La contraseña tiene al menos 6 caracteres.',
   },
   op: {
     'objetivo.gordura': 'Perder grasa', 'objetivo.massa': 'Ganar masa muscular', 'objetivo.forma': 'Mantener la forma',
@@ -300,7 +300,7 @@ const ES: Textos = {
   ui: {
     voltarInicio: 'Volver al inicio', voltarPergunta: 'Volver una pregunta', criarConta: 'CREAR CUENTA', etapa: 'PASO',
     estado: { quieto: 'EN ESPERA', ouvindo: 'ESCUCHANDO', pensando: 'PROCESANDO', falando: 'HABLANDO' },
-    orbePular: 'RONDIN. Toca para saltar', orbeRepetir: 'RONDIN. Toca para oír la pregunta otra vez', pular: 'Saltar', continuar: 'Continuar',
+    orbePular: 'RONDIN. Toca para saltar', orbeRepetir: 'RONDIN. Toca para oír la pregunta otra vez', pular: 'Saltar', pularCurto: 'Saltar', continuar: 'Continuar',
     entrar: 'Iniciar sesión', entrando: 'Entrando…', acordando: 'El servidor está despertando, un momento…', email: 'Correo electrónico', senha: 'Contraseña', verSenha: 'Mostrar contraseña', esconderSenha: 'Ocultar contraseña',
     codigo2f: 'Código de verificación', codigo2fDica: 'Tu cuenta tiene verificación en dos pasos. Escribe el código de 6 números de la app autenticadora o un código de respaldo.', codigo2fErrado: 'Código incorrecto o vencido. Revisa la app e inténtalo de nuevo.',
     esqueci: 'Olvidé la contraseña', semConta: 'Todavía no tengo cuenta', semContaPergunta: '¿Todavía no tienes cuenta?', criarContaLink: 'Crear cuenta', comApple: 'Continuar con Apple', comGoogle: 'Continuar con Google', comEmail: 'Continuar con correo', outrasFormas: 'Otras formas de entrar', ou: 'o', tentar: 'Intentar de nuevo', abreNoNavegador: 'se abre en el navegador',
@@ -312,7 +312,7 @@ const ES: Textos = {
     codigo: 'Código de 6 números', senhaNova: 'Contraseña nueva', trocar: 'Cambiar la contraseña', trocando: 'Cambiando…',
     espera: '¿No llegó? Puedes pedir otro en {n} s', reenviar: '¿No llegó? Enviar de nuevo',
     titulo3: 'Contraseña cambiada', texto3: '¡Listo! Ahora solo inicia sesión con tu correo y tu contraseña nueva.', voltar: 'Volver',
-    emailInvalido: 'Escribe un correo válido.', codigoInvalido: 'El código tiene 6 números.', senhaCurta: 'La contraseña nueva necesita al menos 8 caracteres.',
+    emailInvalido: 'Escribe un correo válido.', codigoInvalido: 'El código tiene 6 números.', senhaCurta: 'La contraseña nueva necesita al menos 10 caracteres, una mayúscula, un número y un símbolo.',
     falhaEnviar: 'No se pudo enviar ahora. Inténtalo de nuevo.', falhaTrocar: 'No se pudo cambiar la contraseña ahora. Inténtalo de nuevo.',
   },
   srv: {

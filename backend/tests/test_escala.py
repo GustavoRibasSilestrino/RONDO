@@ -11,7 +11,7 @@ from app.config import Config
 from app.limite import LimiteDeRequisicoes
 from app.main import app
 
-CADASTRO = {"nascimento": "1990-01-01", "aceita_termos": True, "aceita_privacidade": True, "senha": "segredo1"}
+CADASTRO = {"nascimento": "1990-01-01", "aceita_termos": True, "aceita_privacidade": True, "senha": "Segredo#2026"}
 
 
 def test_pool_do_postgres_tem_limite_e_reciclagem():

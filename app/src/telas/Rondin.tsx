@@ -30,6 +30,8 @@ import { SOTAQUES, Sotaque, acabouDeLiberarSom, falar, parar, sotaquePadrao, use
 import { CINZA_SOBRE, escuro as cores, estilos } from '../tema';
 import type { Estado, Usuario } from '../tipos';
 import { RecuperarSenha } from './RecuperarSenha';
+import { ForcaSenha } from '../componentes/ForcaSenha';
+import { senhaAtende } from '../lib/forcaSenha';
 import { SITE } from './Login';
 
 export type Modo = 'entrar' | 'cadastro';
@@ -333,7 +335,7 @@ export function Rondin({ modo, aoEntrar, aoVoltar, aoSocial, aoTrocarModo }: Pro
   const enviarCredenciais = () => {
     const avisar = (aviso: string) => { setErro(aviso); dizer([aviso], () => setFase('pergunta'), sotaqueRef.current, 500); };
     if (!emailValido(email)) { avisar(tx.erro.email); campoRef.current?.focus(); return; }
-    if (senha.length < 8) { avisar(tx.erro.senha); senhaRef.current?.focus(); return; }
+    if (!senhaAtende(senha)) { avisar(tx.erro.senha); senhaRef.current?.focus(); return; }
     tokenSocial.current = null;
     guardar('senha', senha);
     responder(email.trim());
@@ -586,6 +588,8 @@ export function Rondin({ modo, aoEntrar, aoVoltar, aoSocial, aoTrocarModo }: Pro
                         </Pressable>
                       }
                     />
+                    {/* os requisitos da senha e a barrinha da segurança em % (pedido do dono, 2026-11-30) */}
+                    <ForcaSenha senha={senha} idioma={idioma} />
                     {erro ? (
                       <View style={st.banner} accessibilityLiveRegion="polite" accessibilityRole="alert">
                         <Icone nome="alerta" tamanho={18} cor={cores.erro} />
@@ -670,6 +674,17 @@ export function Rondin({ modo, aoEntrar, aoVoltar, aoSocial, aoTrocarModo }: Pro
       >
         <Icone nome="voltar" tamanho={24} cor="#ffffff" />
       </Pressable>
+      {/* "Pular", no canto de cima à direita, enquanto ele fala (pedido do dono, 2026-11-30): a fala inteira aparece na hora, a
+          voz para e as respostas ficam prontas. Tocar no orbe faz o mesmo, mas ninguém adivinhava */}
+      {fase === 'falando' && !completa ? (
+        <Pressable
+          accessibilityRole="button" accessibilityLabel={ui.pular} onPress={pular} hitSlop={8}
+          style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [st.pularCanto, largo ? { top: insets.top + 28, right: 24 } : { top: insets.top + 14, right: 12 }, (hovered || pressed) && { backgroundColor: 'rgba(255,255,255,0.16)' }]}
+        >
+          <T tam={13.5} peso="500" cor="#ffffff">{ui.pularCurto}</T>
+          <Icone nome="setaDireita" tamanho={15} cor="#ffffff" />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -680,6 +695,10 @@ const st = estilos(() => StyleSheet.create({
   topo: { height: 44, alignItems: 'center', justifyContent: 'center' },
   contador: { flexDirection: 'row', alignItems: 'baseline', gap: 5 },
   setaCanto: { position: 'absolute', width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  pularCanto: {
+    position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, paddingLeft: 14, paddingRight: 10,
+    borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', backgroundColor: 'rgba(255,255,255,0.08)',
+  },
   legenda: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginTop: 16, minHeight: 88, paddingHorizontal: 4 },
   /* as respostas: numa coluna mais estreita e mais compactas (pedido do dono, 2026-11-17) */
   opcoes: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 7, width: '100%', maxWidth: 400, alignSelf: 'center' },

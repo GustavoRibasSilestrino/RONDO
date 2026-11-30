@@ -3,13 +3,15 @@ import { guardarToken } from './sessao';
 import { chamar } from './cliente';
 import { trocarSenhaNoServidor } from './sincronia';
 
-export const SENHA_MIN = 8;          // senha nova: pelo menos 8 caracteres (o servidor confere também)
+import { senhaAtende } from '../lib/forcaSenha';
+
+/* senha nova: 10 caracteres, maiúscula, número e símbolo desde 2026-11-30 (lib/forcaSenha.ts; o servidor confere também) */
 const SENHA_MIN_ANTIGA = 6;          // contas criadas antes podem ter senha de 6 ou 7: a senha atual é aceita assim
 
 export function validarNovaSenha(atual: string, nova: string, repetida: string): { atual?: string; nova?: string; repetida?: string } {
   const erros: { atual?: string; nova?: string; repetida?: string } = {};
   if (atual.length < SENHA_MIN_ANTIGA) erros.atual = 'Digite a sua senha atual.';
-  if (nova.length < SENHA_MIN) erros.nova = `A nova senha tem pelo menos ${SENHA_MIN} caracteres.`;
+  if (!senhaAtende(nova)) erros.nova = 'A nova senha precisa ter pelo menos 10 caracteres, uma letra maiúscula, um número e um símbolo.';
   else if (nova === atual) erros.nova = 'A nova senha precisa ser diferente da atual.';
   if (repetida !== nova) erros.repetida = 'As senhas não são iguais.';
   return erros;

@@ -4,9 +4,10 @@
    mesma legenda das perguntas (Legenda, de telas/Rondin.tsx). No canto, o alto-falante desliga a voz (fica guardado).
    Quando a frase termina, aparece o botão para seguir (o botão principal do app, componentes/Ui.tsx). A frase fica em lib/rondinTextos.ts (fala.boasVindas). */
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BotaoVoz } from '../componentes/BotaoVoz';
+import { Icone } from '../componentes/Icone';
 import { Orbe } from '../componentes/Orbe';
 import { Botao, T } from '../componentes/Ui';
 import { useMovimentoReduzido } from '../lib/movimento';
@@ -16,6 +17,7 @@ import { falar, parar, somEstaBloqueado, sotaquePadrao, useSomBloqueado, useVozD
 import { Legenda } from './Rondin';
 
 const BOTAO = { pt: 'Vamos lá', en: "Let's go", es: 'Vamos' };
+const PULAR = { pt: 'Pular', en: 'Skip', es: 'Saltar' };
 const TOQUE = { pt: 'Toque para ter a experiência', en: 'Tap for the full experience', es: 'Toca para vivir la experiencia' };
 
 type Props = {
@@ -98,6 +100,16 @@ export function Apresentacao({ aoContinuar, atraso = 0 }: Props) {
   return (
     <View style={[st.tela, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 32 }]}>
       <BotaoVoz idioma={sotaque.idioma} style={[st.voz, { top: insets.top + 14 }]} />
+      {/* "Pular", no canto de cima à esquerda, enquanto ele se apresenta (pedido do dono, 2026-11-30): vai direto para a conversa */}
+      {!pronto ? (
+        <Pressable
+          accessibilityRole="button" accessibilityLabel={PULAR[sotaque.idioma]} onPress={seguir} hitSlop={8}
+          style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [st.pular, { top: insets.top + 14 }, (hovered || pressed) && { backgroundColor: 'rgba(255,255,255,0.16)' }]}
+        >
+          <T tam={13.5} peso="500" cor="#ffffff">{PULAR[sotaque.idioma]}</T>
+          <Icone nome="setaDireita" tamanho={15} cor="#ffffff" />
+        </Pressable>
+      ) : null}
 
       <View style={st.meio}>
         <Animated.View style={{ opacity: nasce }}>
@@ -131,6 +143,10 @@ export function Apresentacao({ aoContinuar, atraso = 0 }: Props) {
 const st = StyleSheet.create({
   tela: { flex: 1, backgroundColor: '#000000', paddingHorizontal: 24, alignItems: 'center' },
   voz: { position: 'absolute', right: 16, zIndex: 2 },
+  pular: {
+    position: 'absolute', left: 16, zIndex: 2, flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, paddingLeft: 14, paddingRight: 10,
+    borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', backgroundColor: 'rgba(255,255,255,0.08)',
+  },
   meio: { flex: 1, width: '100%', maxWidth: 560, alignItems: 'center', justifyContent: 'center' },
   nome: { letterSpacing: 5, color: '#22c55e', marginTop: 2, opacity: 0.9 },   // o nome RONDIN, no verde dele (mais escuro desde 2026-11-27)
   fala: { width: '100%', maxWidth: 460, minHeight: 100 },

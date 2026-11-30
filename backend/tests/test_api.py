@@ -21,12 +21,12 @@ def test_saude(cliente):
 
 
 def test_cadastro_login_e_eu(cliente):
-    r = cliente.post("/auth/cadastro", json={"nome": "Ana", "email": "Ana@x.com", "senha": "segredo1", "nascimento": "1995-04-10", "aceita_termos": True, "aceita_privacidade": True})
+    r = cliente.post("/auth/cadastro", json={"nome": "Ana", "email": "Ana@x.com", "senha": "Segredo#2026", "nascimento": "1995-04-10", "aceita_termos": True, "aceita_privacidade": True})
     assert r.status_code == 201
-    assert cliente.post("/auth/cadastro", json={"nome": "Ana", "email": "ana@x.com", "senha": "segredo1", "nascimento": "1995-04-10", "aceita_termos": True, "aceita_privacidade": True}).status_code == 409
+    assert cliente.post("/auth/cadastro", json={"nome": "Ana", "email": "ana@x.com", "senha": "Segredo#2026", "nascimento": "1995-04-10", "aceita_termos": True, "aceita_privacidade": True}).status_code == 409
 
     assert cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "errada!"}).status_code == 401
-    r = cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "segredo1", "nascimento": "1995-04-10", "aceita_termos": True, "aceita_privacidade": True})
+    r = cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "Segredo#2026", "nascimento": "1995-04-10", "aceita_termos": True, "aceita_privacidade": True})
     assert r.status_code == 200
     token = r.json()["token"]
     eu = cliente.get("/auth/eu", headers={"Authorization": f"Bearer {token}"})
@@ -40,7 +40,7 @@ def test_papel_do_dono_vem_do_banco_e_nao_do_cadastro(cliente):
     from app.banco import Sessao
     from app.modelos import Usuario
 
-    corpo = {"nome": "Dono", "email": "dono@x.com", "senha": "segredo1", "nascimento": "1995-04-10", "aceita_termos": True, "aceita_privacidade": True, "papel": "dono", "verificado": True, "pro": True, "selo": "dono"}
+    corpo = {"nome": "Dono", "email": "dono@x.com", "senha": "Segredo#2026", "nascimento": "1995-04-10", "aceita_termos": True, "aceita_privacidade": True, "papel": "dono", "verificado": True, "pro": True, "selo": "dono"}
     r = cliente.post("/auth/cadastro", json=corpo).json()
     assert (r["papel"], r["verificado"], r["pro"], r["selo"]) == ("usuario", False, False, None)   # o cadastro ignora esses campos
 
@@ -48,7 +48,7 @@ def test_papel_do_dono_vem_do_banco_e_nao_do_cadastro(cliente):
         u = s.scalar(select(Usuario).where(Usuario.email == "dono@x.com"))
         u.papel, u.verificado, u.pro, u.selo = "dono", True, True, "dono"
         s.commit()
-    r = cliente.post("/auth/login", json={"email": "dono@x.com", "senha": "segredo1", "nascimento": "1995-04-10", "aceita_termos": True, "aceita_privacidade": True}).json()
+    r = cliente.post("/auth/login", json={"email": "dono@x.com", "senha": "Segredo#2026", "nascimento": "1995-04-10", "aceita_termos": True, "aceita_privacidade": True}).json()
     assert (r["papel"], r["verificado"], r["pro"], r["selo"]) == ("dono", True, True, "dono")
 
 
@@ -69,7 +69,7 @@ def test_assinatura(cliente):
 
 
 def _conta(cliente, email="ana@x.com", nome="Ana"):
-    r = cliente.post("/auth/cadastro", json={"nome": nome, "email": email, "senha": "segredo1", "nascimento": "1995-04-10", "aceita_termos": True, "aceita_privacidade": True}).json()
+    r = cliente.post("/auth/cadastro", json={"nome": nome, "email": email, "senha": "Segredo#2026", "nascimento": "1995-04-10", "aceita_termos": True, "aceita_privacidade": True}).json()
     return {"Authorization": f"Bearer {r['token']}"}
 
 
@@ -119,12 +119,12 @@ def test_perfil_e_arroba_unica(cliente):
 def test_trocar_senha(cliente):
     ana = _conta(cliente)
     # senha atual errada: 400 (um 401 faria o app derrubar a sessão) e a pessoa continua na conta
-    assert cliente.post("/auth/senha", json={"atual": "errada!", "nova": "novasenha1"}, headers=ana).status_code == 400
+    assert cliente.post("/auth/senha", json={"atual": "errada!", "nova": "NovaSenha#26"}, headers=ana).status_code == 400
     assert cliente.get("/auth/eu", headers=ana).status_code == 200
-    assert cliente.post("/auth/senha", json={"atual": "segredo1", "nova": "segredo1"}, headers=ana).status_code == 422
-    assert cliente.post("/auth/senha", json={"atual": "segredo1", "nova": "novasenha1"}, headers=ana).status_code == 200
-    assert cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "segredo1", "nascimento": "1995-04-10", "aceita_termos": True, "aceita_privacidade": True}).status_code == 401
-    assert cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "novasenha1"}).status_code == 200
+    assert cliente.post("/auth/senha", json={"atual": "Segredo#2026", "nova": "Segredo#2026"}, headers=ana).status_code == 422
+    assert cliente.post("/auth/senha", json={"atual": "Segredo#2026", "nova": "NovaSenha#26"}, headers=ana).status_code == 200
+    assert cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "Segredo#2026", "nascimento": "1995-04-10", "aceita_termos": True, "aceita_privacidade": True}).status_code == 401
+    assert cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "NovaSenha#26"}).status_code == 200
 
 
 def test_perfil_do_rondin_fica_salvo_na_conta(cliente):
@@ -208,7 +208,7 @@ def test_foto_de_perfil_fica_salva_e_volta_no_login(cliente, monkeypatch):
     foto = f"{prefixo}{uid}/{'ab12' * 8}.jpg"   # o formato que a API gera: <id>/<32 hex>.<ext>
     r = cliente.patch("/me/perfil", json={"foto": foto}, headers=ana)
     assert r.status_code == 200 and r.json()["foto"] == foto
-    login = cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "segredo1"}).json()
+    login = cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "Segredo#2026"}).json()
     assert login["foto"] == foto   # volta no login, em qualquer aparelho
     # mudar só o nome não mexe na foto
     assert cliente.patch("/me/perfil", json={"nome": "Ana Maria"}, headers=ana).json()["foto"] == foto

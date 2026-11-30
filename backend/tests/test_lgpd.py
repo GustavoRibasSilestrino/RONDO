@@ -22,7 +22,7 @@ def cliente():
 
 def _corpo(email="ana@x.com", nascimento="1995-04-10", **extra):
     # o nome sai do e-mail ("ana@x.com" vira "Ana"): duas contas não podem ter o mesmo nome
-    return {"nome": email.split("@")[0].replace(".", " ").title(), "email": email, "senha": "segredo1", "nascimento": nascimento,
+    return {"nome": email.split("@")[0].replace(".", " ").title(), "email": email, "senha": "Segredo#2026", "nascimento": nascimento,
             "aceita_termos": True, "aceita_privacidade": True, **extra}
 
 
@@ -105,14 +105,14 @@ def test_apagar_conta_pede_senha_e_apaga_tudo(cliente):
     cliente.put("/pessoas/1/seguir", headers=bia)
 
     assert cliente.request("DELETE", "/me", json={"senha": "errada"}, headers=ana).status_code == 400
-    assert cliente.request("DELETE", "/me", json={"senha": "segredo1"}, headers=ana).status_code == 200
+    assert cliente.request("DELETE", "/me", json={"senha": "Segredo#2026"}, headers=ana).status_code == 200
     with Sessao() as s:
         assert s.query(Usuario).filter_by(email="ana@x.com").count() == 0
         assert s.query(Post).count() == 0
         assert s.query(Seguidor).count() == 0 and s.query(Notificacao).count() == 0
         assert s.query(Consentimento).filter_by(usuario_id=1).count() == 0
     assert cliente.get("/me/dados", headers=ana).status_code == 401   # o token da conta apagada não vale mais
-    assert cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "segredo1"}).status_code == 401
+    assert cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "Segredo#2026"}).status_code == 401
     assert cliente.get("/me/dados", headers=bia).status_code == 200   # a outra conta segue normal
 
 
@@ -132,7 +132,7 @@ def test_retencao_apaga_avisos_vencidos(cliente):
 def test_erro_de_validacao_nao_devolve_a_senha(cliente):
     r = cliente.post("/auth/cadastro", json=_corpo(aceita_termos=False))
     assert r.status_code == 422
-    assert "segredo1" not in r.text and "ana@x.com" not in r.text and "1995-04-10" not in r.text
+    assert "Segredo#2026" not in r.text and "ana@x.com" not in r.text and "1995-04-10" not in r.text
     assert "aceite os Termos de Uso" in r.json()["detail"][0]["msg"]
 
 
@@ -145,17 +145,17 @@ def test_login_regrava_hash_antigo_no_formato_leve(cliente):
     from app.seguranca import precisa_atualizar
 
     assert cliente.post("/auth/cadastro", json=_corpo("hash@example.com")).status_code == 201
-    pesado = PasswordHasher().hash("segredo1")   # parâmetros padrão da biblioteca: os antigos
+    pesado = PasswordHasher().hash("Segredo#2026")   # parâmetros padrão da biblioteca: os antigos
     assert precisa_atualizar(pesado)
     with Sessao() as s:
         u = s.scalar(select(Usuario).where(Usuario.email == "hash@example.com"))
         u.senha_hash = pesado
         s.commit()
-    assert cliente.post("/auth/login", json={"email": "hash@example.com", "senha": "segredo1"}).status_code == 200
+    assert cliente.post("/auth/login", json={"email": "hash@example.com", "senha": "Segredo#2026"}).status_code == 200
     with Sessao() as s:
         novo = s.scalar(select(Usuario).where(Usuario.email == "hash@example.com")).senha_hash
     assert not precisa_atualizar(novo) and novo != pesado
-    assert cliente.post("/auth/login", json={"email": "hash@example.com", "senha": "segredo1"}).status_code == 200
+    assert cliente.post("/auth/login", json={"email": "hash@example.com", "senha": "Segredo#2026"}).status_code == 200
     assert cliente.post("/auth/login", json={"email": "hash@example.com", "senha": "errada123"}).status_code == 401
 
 
@@ -179,18 +179,18 @@ def test_recuperar_senha_com_codigo(cliente, monkeypatch):
     assert len(enviados) == 1 and enviados[0][0] == "rec@example.com"
     codigo = _codigo_de(enviados[0][2])
     # o código errado não vale; o certo troca a senha, e só serve uma vez
-    assert cliente.post("/auth/redefinir-senha", json={"email": "rec@example.com", "codigo": "000000" if codigo != "000000" else "111111", "nova": "novasenha1"}).status_code == 400
-    assert cliente.post("/auth/redefinir-senha", json={"email": "rec@example.com", "codigo": codigo, "nova": "novasenha1"}).json() == {"status": "ok"}
-    assert cliente.post("/auth/login", json={"email": "rec@example.com", "senha": "segredo1"}).status_code == 401
-    assert cliente.post("/auth/login", json={"email": "rec@example.com", "senha": "novasenha1"}).status_code == 200
-    assert cliente.post("/auth/redefinir-senha", json={"email": "rec@example.com", "codigo": codigo, "nova": "outrasenha1"}).status_code == 400
+    assert cliente.post("/auth/redefinir-senha", json={"email": "rec@example.com", "codigo": "000000" if codigo != "000000" else "111111", "nova": "NovaSenha#26"}).status_code == 400
+    assert cliente.post("/auth/redefinir-senha", json={"email": "rec@example.com", "codigo": codigo, "nova": "NovaSenha#26"}).json() == {"status": "ok"}
+    assert cliente.post("/auth/login", json={"email": "rec@example.com", "senha": "Segredo#2026"}).status_code == 401
+    assert cliente.post("/auth/login", json={"email": "rec@example.com", "senha": "NovaSenha#26"}).status_code == 200
+    assert cliente.post("/auth/redefinir-senha", json={"email": "rec@example.com", "codigo": codigo, "nova": "OutraSenha#26"}).status_code == 400
 
 
 def test_recuperar_senha_nao_revela_quem_tem_conta(cliente, monkeypatch):
     enviados = _com_email_capturado(monkeypatch)
     r = cliente.post("/auth/esqueci-senha", json={"email": "ninguem@example.com"})
     assert r.status_code == 200 and r.json() == {"status": "ok"} and enviados == []
-    assert cliente.post("/auth/redefinir-senha", json={"email": "ninguem@example.com", "codigo": "123456", "nova": "novasenha1"}).status_code == 400
+    assert cliente.post("/auth/redefinir-senha", json={"email": "ninguem@example.com", "codigo": "123456", "nova": "NovaSenha#26"}).status_code == 400
 
 
 def test_codigo_morre_depois_de_5_erros_e_vence_em_15_minutos(cliente, monkeypatch):
@@ -205,9 +205,9 @@ def test_codigo_morre_depois_de_5_erros_e_vence_em_15_minutos(cliente, monkeypat
     certo = _codigo_de(enviados[0][2])
     errado = "999999" if certo != "999999" else "888888"
     for _ in range(5):
-        assert cliente.post("/auth/redefinir-senha", json={"email": "lim@example.com", "codigo": errado, "nova": "novasenha1"}).status_code == 400
+        assert cliente.post("/auth/redefinir-senha", json={"email": "lim@example.com", "codigo": errado, "nova": "NovaSenha#26"}).status_code == 400
     # depois de 5 erros nem o código certo vale
-    assert cliente.post("/auth/redefinir-senha", json={"email": "lim@example.com", "codigo": certo, "nova": "novasenha1"}).status_code == 400
+    assert cliente.post("/auth/redefinir-senha", json={"email": "lim@example.com", "codigo": certo, "nova": "NovaSenha#26"}).status_code == 400
     # um código novo vale; vencido, não
     cliente.post("/auth/esqueci-senha", json={"email": "lim@example.com"})
     novo = _codigo_de(enviados[1][2])
@@ -215,7 +215,7 @@ def test_codigo_morre_depois_de_5_erros_e_vence_em_15_minutos(cliente, monkeypat
         p = s.scalars(select(RedefinicaoSenha).order_by(RedefinicaoSenha.id.desc())).first()
         p.expira_em = datetime.now(timezone.utc) - timedelta(minutes=1)
         s.commit()
-    assert cliente.post("/auth/redefinir-senha", json={"email": "lim@example.com", "codigo": novo, "nova": "novasenha1"}).status_code == 400
+    assert cliente.post("/auth/redefinir-senha", json={"email": "lim@example.com", "codigo": novo, "nova": "NovaSenha#26"}).status_code == 400
 
 
 def test_no_maximo_3_codigos_por_hora(cliente, monkeypatch):
@@ -398,7 +398,7 @@ def test_conta_criada_com_email_de_outro_e_tomada_pelo_dono_no_login_social(clie
     r = cliente.post("/auth/google", json={"id_token": _id_token(chaves_de_teste)}).json()
     assert r["login"]["email"] == "gente@example.com"
     assert cliente.get("/auth/eu", headers=h_golpista).status_code == 401
-    assert cliente.post("/auth/login", json={"email": "gente@example.com", "senha": "segredo1"}).status_code == 401
+    assert cliente.post("/auth/login", json={"email": "gente@example.com", "senha": "Segredo#2026"}).status_code == 401
     # da segunda vez em diante (e-mail já provado) nada muda
     dono = {"Authorization": f"Bearer {r['login']['token']}"}
     cliente.post("/auth/google", json={"id_token": _id_token(chaves_de_teste)})
@@ -411,6 +411,6 @@ def test_conta_com_email_provado_pelo_codigo_nao_e_tomada(cliente, chaves_de_tes
     cliente.post("/auth/cadastro", json=_corpo("gente@example.com"))
     cliente.post("/auth/esqueci-senha", json={"email": "gente@example.com"})
     codigo = _codigo_de(enviados[0][2])
-    cliente.post("/auth/redefinir-senha", json={"email": "gente@example.com", "codigo": codigo, "nova": "novasenha1"})
+    cliente.post("/auth/redefinir-senha", json={"email": "gente@example.com", "codigo": codigo, "nova": "NovaSenha#26"})
     cliente.post("/auth/google", json={"id_token": _id_token(chaves_de_teste)})
-    assert cliente.post("/auth/login", json={"email": "gente@example.com", "senha": "novasenha1"}).status_code == 200
+    assert cliente.post("/auth/login", json={"email": "gente@example.com", "senha": "NovaSenha#26"}).status_code == 200

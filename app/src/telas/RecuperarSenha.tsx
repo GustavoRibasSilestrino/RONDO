@@ -6,8 +6,10 @@ import { Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pedirCodigoDeSenha, redefinirSenha } from '../api/conta';
 import { CampoFlutuante, CampoRef } from '../componentes/CampoFlutuante';
+import { ForcaSenha } from '../componentes/ForcaSenha';
 import { Icone } from '../componentes/Icone';
 import { Botao, T } from '../componentes/Ui';
+import { senhaAtende } from '../lib/forcaSenha';
 import { useLayoutLargo } from '../lib/largura';
 import type { Idioma } from '../lib/rondinSotaques';
 import { TEXTOS, traduzirErro } from '../lib/rondinTextos';
@@ -61,7 +63,7 @@ export function RecuperarSenha({ idioma = 'pt', emailInicial, aoVoltar, aoConclu
   const trocar = async () => {
     if (enviando) return;
     if (!/^\d{6}$/.test(codigo)) { setErro(tx.codigoInvalido); return; }
-    if (senha.length < 8) { setErro(tx.senhaCurta); return; }
+    if (!senhaAtende(senha)) { setErro(tx.senhaCurta); return; }
     setErro(''); setEnviando(true);
     try {
       await redefinirSenha(email.trim(), codigo, senha);
@@ -127,6 +129,7 @@ export function RecuperarSenha({ idioma = 'pt', emailInicial, aoVoltar, aoConclu
                   ref={senhaRef} rotulo={tx.senhaNova} icone="cadeado" value={senha} onChangeText={(v) => { setSenha(v); setErro(''); }} secureTextEntry={!verSenha}
                   autoCapitalize="none" autoCorrect={false} autoComplete="new-password" textContentType="newPassword" returnKeyType="go" onSubmitEditing={trocar} direita={olho}
                 />
+                <ForcaSenha senha={senha} idioma={idioma} />
                 {erro ? (
                   <View style={st.banner} accessibilityLiveRegion="polite" accessibilityRole="alert">
                     <Icone nome="alerta" tamanho={18} cor={cores.erro} />

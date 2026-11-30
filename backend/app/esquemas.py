@@ -6,6 +6,19 @@ from pydantic import BaseModel, EmailStr, Field, field_validator, model_validato
 
 from app.legal import MAIORIDADE
 
+# ---------- a senha nova (desde 2026-11-30, pedido do dono): os mesmos requisitos que o app e o site mostram ----------
+# (app/src/lib/forcaSenha.ts e vitrine/src/lib/forcaSenha.ts). Vale para criar a conta, trocar a senha e "Esqueci a senha";
+# a senha de quem ENTRA não passa por aqui, porque contas antigas podem ter senha mais simples.
+SENHA_MIN_FORTE = 10
+AVISO_SENHA = "A senha precisa ter pelo menos 10 caracteres, uma letra maiúscula, um número e um símbolo."
+
+
+def senha_forte(senha: str) -> str:
+    if (len(senha) < SENHA_MIN_FORTE or not any(c.isupper() for c in senha) or not any(c.isdigit() for c in senha)
+            or not any(not c.isalnum() and not c.isspace() for c in senha)):
+        raise ValueError(AVISO_SENHA)
+    return senha
+
 
 class ResponsavelIn(BaseModel):
     """Mãe, pai ou responsável legal de quem tem menos de 18 anos (LGPD, art. 14)."""
@@ -39,13 +52,15 @@ class CadastroIn(BaseModel):
     aparelho: str | None = Field(default=None, max_length=64)   # identificador aleatório que o app/site guarda no aparelho (avisos de entrada nova)
     nome: str = Field(min_length=2, max_length=120)
     email: EmailStr
-    senha: str = Field(min_length=8, max_length=128)
+    senha: str = Field(max_length=128)
     nascimento: date
     aceita_termos: bool
     aceita_privacidade: bool
     marketing: bool = False                 # separado e desligado por padrão
     responsavel: ResponsavelIn | None = None
     origem: Literal["site", "app"] = "site"
+
+    _senha = field_validator("senha")(senha_forte)
 
     @model_validator(mode="after")
     def conferir(self):
@@ -156,7 +171,8 @@ class SenhaOut(BaseModel):
 
 class SenhaIn(BaseModel):
     atual: str = Field(max_length=128)
-    nova: str = Field(min_length=8, max_length=128)
+    nova: str = Field(max_length=128)
+    _nova = field_validator("nova")(senha_forte)
 
 
 class EsqueciSenhaIn(BaseModel):
@@ -166,7 +182,8 @@ class EsqueciSenhaIn(BaseModel):
 class RedefinirSenhaIn(BaseModel):
     email: EmailStr
     codigo: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
-    nova: str = Field(min_length=8, max_length=128)
+    nova: str = Field(max_length=128)
+    _nova = field_validator("nova")(senha_forte)
 
 
 class PerfilIn(BaseModel):

@@ -64,7 +64,7 @@ def test_depois_da_segunda_suspensao_a_proxima_violacao_bane(cliente):
     assert r.status_code == 403 and "banida" in r.json()["detail"]
     # banida: nenhum pedido passa e o login é recusado
     assert cliente.get("/social/feed", headers=a).status_code == 403
-    login = cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "segredo1"})
+    login = cliente.post("/auth/login", json={"email": "ana@x.com", "senha": "Segredo#2026"})
     assert login.status_code == 403 and "banida" in login.json()["detail"]
 
 
@@ -79,7 +79,7 @@ def test_comentario_clube_e_perfil_tambem_passam_pelo_filtro(cliente):
 
 
 def test_cadastro_com_nome_ofensivo_e_recusado_sem_aviso(cliente):
-    r = cliente.post("/auth/cadastro", json={"nome": "Puta Velha", "email": "x@x.com", "senha": "segredo1", "nascimento": "1995-04-10", "aceita_termos": True, "aceita_privacidade": True})
+    r = cliente.post("/auth/cadastro", json={"nome": "Puta Velha", "email": "x@x.com", "senha": "Segredo#2026", "nascimento": "1995-04-10", "aceita_termos": True, "aceita_privacidade": True})
     assert r.status_code == 422 and "não é permitida" in r.json()["detail"]
 
 

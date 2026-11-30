@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { alterarSenha, validarNovaSenha } from '../../api/seguranca';
 import { CampoFlutuante } from '../../componentes/CampoFlutuante';
 import { Folha, useAviso } from '../../componentes/Estrutura';
+import { ForcaSenha } from '../../componentes/ForcaSenha';
 import { Icone, NomeIcone } from '../../componentes/Icone';
 import { Botao, T } from '../../componentes/Ui';
 import { useLoja } from '../../estado/loja';
@@ -62,6 +63,8 @@ export function ContaSeguranca() {
         <CampoFlutuante rotulo="Senha atual" icone="cadeado" value={atual} onChangeText={setAtual} secureTextEntry autoCapitalize="none" autoCorrect={false} erro={erros.atual} returnKeyType="next" />
         <View style={{ height: 12 }} />
         <CampoFlutuante rotulo="Nova senha" icone="cadeado" value={nova} onChangeText={setNova} secureTextEntry autoCapitalize="none" autoCorrect={false} erro={erros.nova} returnKeyType="next" />
+        <View style={{ height: 10 }} />
+        <ForcaSenha senha={nova} />
         <View style={{ height: 12 }} />
         <CampoFlutuante rotulo="Repita a nova senha" icone="cadeado" value={repetida} onChangeText={setRepetida} secureTextEntry autoCapitalize="none" autoCorrect={false} erro={erros.repetida} returnKeyType="done" onSubmitEditing={salvar} />
         {erros.geral ? (

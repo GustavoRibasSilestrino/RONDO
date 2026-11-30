@@ -14,6 +14,7 @@ import { guardarSessao, rotuloDa, sair, useConta } from "../lib/conta";
 import { desenharBotaoGoogle } from "../lib/google";
 import { sairDaTela } from "../lib/navegar";
 import { APP_ENTRAR } from "../lib/rotas";
+import { forcaDe, nivelDe, REQUISITOS, requisitosDe, senhaAtende, TEXTOS_SENHA } from "../lib/forcaSenha";
 import { vars } from "../lib/util";
 import vozInicio from "../assets/rondin/fala-entrar-inicio.mp3";
 import vozLoja from "../assets/rondin/fala-entrar-loja.mp3";
@@ -131,7 +132,7 @@ function CampoSenha({ id, rotulo, erro, dica, nova, ...input }: CampoProps & { n
       <label htmlFor={id}>{rotulo}</label>
       <div className="entrar-senha">
         <input
-          id={id} type={ver ? "text" : "password"} autoComplete={nova ? "new-password" : "current-password"} minLength={nova ? 8 : undefined}
+          id={id} type={ver ? "text" : "password"} autoComplete={nova ? "new-password" : "current-password"} minLength={nova ? 10 : undefined}
           aria-invalid={erro ? true : undefined} aria-describedby={desc} {...input}
         />
         <button type="button" onClick={() => setVer((v) => !v)} aria-pressed={ver} aria-label={ver ? "Esconder a senha" : "Mostrar a senha"}>
@@ -139,6 +140,32 @@ function CampoSenha({ id, rotulo, erro, dica, nova, ...input }: CampoProps & { n
         </button>
       </div>
       {erro ? <p className="entrar-campo-erro" id={`${id}-erro`}>{erro}</p> : dica ? <p className="entrar-campo-dica" id={`${id}-dica`}>{dica}</p> : null}
+      {nova ? <ForcaSenha senha={String(input.value ?? "")} /> : null}
+    </div>
+  );
+}
+
+/* os requisitos da senha nova (cada um com o seu tique) e a barrinha da segurança em %, como no app (pedido do dono, 2026-11-30;
+   a regra fica em lib/forcaSenha.ts) */
+function ForcaSenha({ senha }: { senha: string }) {
+  const tx = TEXTOS_SENHA.pt;
+  const req = requisitosDe(senha);
+  const forca = forcaDe(senha);
+  const nivel = nivelDe(forca);
+  return (
+    <div className="senha-forca" data-nivel={senha ? nivel : "vazia"}>
+      <ul>
+        {REQUISITOS.map((r) => (
+          <li key={r} className={req[r] ? "ok" : undefined}>
+            <span className="senha-tique" aria-hidden="true">{req[r] ? <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg> : null}</span>
+            {tx.req[r]}<span className="sr-only">{req[r] ? " (cumprido)" : " (falta)"}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="senha-barra" role="progressbar" aria-label={tx.seguranca} aria-valuemin={0} aria-valuemax={100} aria-valuenow={forca} aria-valuetext={`${tx.nivel[nivel]}, ${forca}%`}>
+        <div className="senha-trilho"><div style={{ width: `${forca}%` }} /></div>
+        <span>{senha ? `${tx.nivel[nivel]} · ${forca}%` : "0%"}</span>
+      </div>
     </div>
   );
 }
@@ -314,7 +341,7 @@ export default function Entrar() {
     const e: Erros = { ...conferirExtras(extras, email) };
     if (nome.trim().length < 2) e.nome = "Informe o seu nome.";
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) e.email = "Informe um e-mail válido.";
-    if (senha.length < 8) e.senha = "Use pelo menos 8 caracteres.";
+    if (!senhaAtende(senha)) e.senha = "A senha precisa cumprir todos os requisitos abaixo.";
     setErros(e); setAlerta(null);
     if (Object.keys(e).length) { focarErro(form.current); return; }
     setIndo(true);
@@ -421,7 +448,7 @@ export default function Entrar() {
               {alertaEl}
               <Campo id="criar-nome" name="nome" rotulo="Nome" autoComplete="name" required maxLength={120} value={nome} onChange={digitar(setNome, "nome")} erro={erros.nome} dica="É o nome que aparece no RONDO." />
               <Campo id="criar-email" name="novo-email" rotulo="E-mail" type="email" inputMode="email" autoComplete="email" required value={email} onChange={digitar(setEmail, "email")} erro={erros.email} />
-              <CampoSenha id="criar-senha" name="nova-senha" rotulo="Senha" nova required value={senha} onChange={digitar(setSenha, "senha")} erro={erros.senha} dica="Pelo menos 8 caracteres." />
+              <CampoSenha id="criar-senha" name="nova-senha" rotulo="Senha" nova required value={senha} onChange={digitar(setSenha, "senha")} erro={erros.senha} />
               <CamposDoCadastro prefixo="criar" v={extras} mudar={mudarExtras} erros={erros} />
               <Btn type="submit" className="entrar-enviar" disabled={indo}>{indo ? "Criando a conta..." : "Criar conta"}</Btn>
               <p className="entrar-troca">Já tem conta? <button type="button" onClick={() => trocar("entrar")}>Entrar</button></p>

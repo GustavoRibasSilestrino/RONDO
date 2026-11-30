@@ -34,7 +34,7 @@ def loja_aberta(monkeypatch):
 
 
 def _conta(cliente, email="ana@x.com"):
-    corpo = {"nome": email.split("@")[0].title(), "email": email, "senha": "segredo1", "nascimento": "1995-04-10",
+    corpo = {"nome": email.split("@")[0].title(), "email": email, "senha": "Segredo#2026", "nascimento": "1995-04-10",
              "aceita_termos": True, "aceita_privacidade": True}
     r = cliente.post("/auth/cadastro", json=corpo)
     assert r.status_code == 201
@@ -156,7 +156,7 @@ def test_exportar_e_apagar_a_conta_levam_os_mascotes(cliente):
     exportado = cliente.get("/me/exportar", headers=h).json()
     assert (m["linha"], m["coluna"]) in {(x["linha"], x["coluna"]) for x in exportado["mascotes_da_loja"]}
     assert [x["codigo"] for x in exportado["codigos_resgatados_na_loja"]] == [codigo.replace("-", "")]
-    assert cliente.request("DELETE", "/me", json={"senha": "segredo1"}, headers=h).status_code == 200
+    assert cliente.request("DELETE", "/me", json={"senha": "Segredo#2026"}, headers=h).status_code == 200
     with Sessao() as s:
         assert s.query(Mascote).count() == 0
         assert s.query(Resgate).count() == 0
@@ -532,7 +532,7 @@ def test_exportar_e_apagar_levam_nome_lapis_e_trocas(cliente):
     assert exportado["mascotes_da_loja"][0]["nome"] == "Tempero"
     assert [(t["sentido"], t["estado"]) for t in exportado["trocas_de_mascotes"]] == [("enviada", "pendente")]
     assert cliente.get("/me/exportar", headers=hb).json()["trocas_de_mascotes"][0]["sentido"] == "recebida"
-    assert cliente.request("DELETE", "/me", json={"senha": "segredo1"}, headers=ha).status_code == 200
+    assert cliente.request("DELETE", "/me", json={"senha": "Segredo#2026"}, headers=ha).status_code == 200
     with Sessao() as s:
         assert s.query(Troca).count() == 0
     assert cliente.get("/loja/trocas", headers=hb).json() == {"trocas": [], "pendentes_recebidas": 0}

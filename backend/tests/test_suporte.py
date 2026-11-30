@@ -32,7 +32,7 @@ def enviados(monkeypatch):
 
 
 def _conta(cliente, email="ana@x.com"):
-    corpo = {"nome": email.split("@")[0].title(), "email": email, "senha": "segredo1", "nascimento": "1995-04-10",
+    corpo = {"nome": email.split("@")[0].title(), "email": email, "senha": "Segredo#2026", "nascimento": "1995-04-10",
              "aceita_termos": True, "aceita_privacidade": True}
     r = cliente.post("/auth/cadastro", json=corpo)
     assert r.status_code == 201
@@ -104,7 +104,7 @@ def test_exportar_apagar_e_reter_um_ano(cliente, enviados):
     cliente.post("/suporte", json={"assunto": "dados", "mensagem": "Quero saber o que vocês guardam.", "email": None}, headers=h)
     exportado = cliente.get("/me/exportar", headers=h).json()["mensagens_de_suporte"]
     assert [x["assunto"] for x in exportado] == ["dados"]
-    assert cliente.request("DELETE", "/me", json={"senha": "segredo1"}, headers=h).status_code == 200
+    assert cliente.request("DELETE", "/me", json={"senha": "Segredo#2026"}, headers=h).status_code == 200
     with Sessao() as s:
         assert s.query(MensagemSuporte).count() == 0
     # sem conta: some depois de um ano

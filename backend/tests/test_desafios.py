@@ -20,7 +20,7 @@ def cliente():
 
 
 def conta(cliente, email, nome):
-    r = cliente.post("/auth/cadastro", json={"nome": nome, "email": email, "senha": "segredo1", "nascimento": "1995-04-10", "aceita_termos": True, "aceita_privacidade": True}).json()
+    r = cliente.post("/auth/cadastro", json={"nome": nome, "email": email, "senha": "Segredo#2026", "nascimento": "1995-04-10", "aceita_termos": True, "aceita_privacidade": True}).json()
     return {"Authorization": f"Bearer {r['token']}"}
 
 
@@ -79,7 +79,7 @@ def test_apagar_conta_leva_os_desafios(cliente):
     d = cliente.post("/desafios", json={"titulo": "Correr 5k", "inicio": dia(1), "fim": dia(10)}, headers=a).json()
     cliente.post(f"/desafios/{d['id']}/entrar", headers=b)
     assert cliente.get("/me/exportar", headers=a).json()["desafios_criados"][0]["titulo"] == "Correr 5k"
-    assert cliente.request("DELETE", "/me", headers=a, json={"senha": "segredo1"}).status_code == 200
+    assert cliente.request("DELETE", "/me", headers=a, json={"senha": "Segredo#2026"}).status_code == 200
     assert cliente.get("/desafios", headers=b).json()["itens"] == []
 
 
