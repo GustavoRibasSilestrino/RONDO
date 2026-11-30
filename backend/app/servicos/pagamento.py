@@ -1,9 +1,12 @@
 """O pagamento dos mascotinhos pela Stripe (desde 2026-11-30, pedido do dono).
 
 Como funciona:
-1. No site, "Comprar" chama POST /loja/checkout: o servidor cria um Pedido "aberto" e uma sessão do Checkout da Stripe (a
-   página de pagamento da própria Stripe, com cartão e, quando ligado no painel dela, Pix) e devolve o endereço dela.
-2. A pessoa paga lá e volta para /loja?pedido=<id>.
+1. No site, "Comprar" chama POST /loja/checkout: o servidor cria um Pedido "aberto" e uma sessão do Checkout da Stripe no
+   modo EMBUTIDO (ui_mode embedded_page, desde 2026-11-30, pedido do dono: o pagamento dentro do site) e devolve o
+   client_secret dela e a chave publicável. O site monta o pagamento da Stripe (cartão, Pix, Apple Pay, Google Pay, Link)
+   dentro da janela de compra da loja, sem sair do site.
+2. Quando o pagamento termina ali, o site pergunta pelo pedido. Se a forma de pagamento precisar sair do site (raro), a
+   pessoa volta para /loja?pedido=<id> (return_url).
 3. A Stripe avisa o servidor (POST /pagamentos/stripe, o webhook, conferido pela assinatura) e o servidor marca o pedido
    como "pago" e põe o mascotinho na coleção. Quando a pessoa volta ao site, o site pergunta pelo pedido (GET
    /loja/pedido/<id>) e o servidor também confere direto na Stripe: assim a entrega acontece mesmo se o aviso atrasar.
@@ -47,13 +50,17 @@ def ativo() -> bool:
     return bool(config().stripe_secret_key)
 
 
+def chave_publica() -> str:
+    return config().stripe_publishable_key
+
+
 def modo_teste() -> bool:
     return config().stripe_secret_key.startswith(("sk_test_", "rk_test_"))
 
 
 def pode_pagar(papel: str) -> bool:
     """quem pode comprar: com a loja aberta (LOJA_ABERTA), todo mundo; fechada, só o dono e só no modo de teste"""
-    return ativo() and (servico_loja.ABERTA or (modo_teste() and papel == "dono"))
+    return ativo() and bool(chave_publica()) and (servico_loja.ABERTA or (modo_teste() and papel == "dono"))
 
 
 def _stripe(metodo: str, caminho: str, dados: dict | None = None) -> dict:
@@ -68,8 +75,8 @@ def _stripe(metodo: str, caminho: str, dados: dict | None = None) -> dict:
 
 
 def criar_checkout(sessao: Session, usuario: Usuario, linha: int, coluna: int, volta: str) -> tuple[Pedido, str]:
-    """Cria o pedido e a página de pagamento da Stripe. Devolve (pedido, endereço da página). `volta` é o site para onde a
-    pessoa volta (o endereço do próprio site, conferido por quem chama)."""
+    """Cria o pedido e o pagamento embutido da Stripe. Devolve (pedido, client_secret da sessão). `volta` é o site para onde
+    a pessoa volta se a forma de pagamento precisar sair dele (o endereço do próprio site, conferido por quem chama)."""
     if not servico_loja.existe(linha, coluna):
         raise servico_loja.MascoteInexistente
     raridade = servico_loja.RARIDADES[linha][0]
@@ -89,8 +96,9 @@ def criar_checkout(sessao: Session, usuario: Usuario, linha: int, coluna: int, v
         "client_reference_id": str(pedido.id),
         "metadata[pedido]": str(pedido.id),
         "payment_intent_data[metadata][pedido]": str(pedido.id),
-        "success_url": f"{volta}/loja?pedido={pedido.id}",
-        "cancel_url": f"{volta}/loja?pedido={pedido.id}&cancelado=1",
+        "ui_mode": "embedded_page",
+        "redirect_on_completion": "if_required",   # termina na própria janela da loja; só sai do site se a forma de pagamento exigir
+        "return_url": f"{volta}/loja?pedido={pedido.id}",
     }
     try:
         s = _stripe("POST", "/checkout/sessions", dados)
@@ -100,7 +108,7 @@ def criar_checkout(sessao: Session, usuario: Usuario, linha: int, coluna: int, v
         raise
     pedido.stripe_sessao = s["id"]
     sessao.commit()
-    return pedido, s["url"]
+    return pedido, s["client_secret"]
 
 
 def confirmar(sessao: Session, sessao_stripe: dict) -> Pedido | None:

@@ -244,9 +244,10 @@ class ColecaoOut(BaseModel):
 
 
 class CheckoutOut(BaseModel):
-    """a página de pagamento da Stripe para este pedido (servicos/pagamento.py)"""
+    """o pagamento embutido da Stripe para este pedido (servicos/pagamento.py): o site monta com a chave e o segredo"""
     pedido: int
-    url: str
+    client_secret: str
+    chave: str                   # a chave publicável da Stripe (pk_...), do mesmo modo (teste ou de verdade) da secreta
 
 
 class PedidoOut(BaseModel):

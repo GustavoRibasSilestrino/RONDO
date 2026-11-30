@@ -6,9 +6,10 @@
    A conta: comprar pede a conta do RONDO, a mesma do app (lib/conta.ts). Sem conta, o "Comprar" mostra o aviso "Você não
    está na sua conta" e o botão "Entrar ou criar conta", que leva à tela do RONDIN do próprio site (/entrar). Depois de
    entrar, a pessoa volta para a loja com este mesmo mascote aberto de novo (`lembrarMascote`).
-   O PAGAMENTO é pela Stripe (desde 2026-11-30): "Comprar" leva para a página de pagamento da Stripe (cartão ou Pix) e, de
-   volta à loja (/loja?pedido=<id>), esta tela abre de novo em "confirmando" e pergunta ao servidor até o pedido ficar pago;
-   aí vem o clarão e a fanfarra. Pix pode demorar: passado um tempo, ela avisa que o mascotinho chega sozinho quando o
+   O PAGAMENTO é pela Stripe (desde 2026-11-30), EMBUTIDO nesta janela (lib/stripeEmbutido.ts): "Comprar" monta ali mesmo o
+   pagamento da Stripe (cartão, Pix com o QR code, Apple Pay, Google Pay, Link), sem sair do site. Quando ele termina, a tela
+   passa a "confirmando" e pergunta ao servidor até o pedido ficar pago; aí vem o clarão e a fanfarra. Se a forma de
+   pagamento precisar sair do site (raro), a pessoa volta para /loja?pedido=<id> e a tela abre de novo em "confirmando". Pix pode demorar: passado um tempo, ela avisa que o mascotinho chega sozinho quando o
    pagamento cair. Com a loja fechada, só a conta do dono compra, e só no modo de teste da Stripe (nada é cobrado). */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RARIDADES, TOTAL_MASCOTES, chaveDe, preco, type Mascote as Escolhido } from "../data/loja";
@@ -16,10 +17,12 @@ import { ErroApi, iniciarPagamento, verPedido, type MascoteDaConta } from "../li
 import { contaRecusada, rotuloDa, useConta } from "../lib/conta";
 import { clarao, recompensa } from "../lib/somLoja";
 import { ENTRAR_LOJA } from "../lib/rotas";
+import { montarPagamento } from "../lib/stripeEmbutido";
 import { reduceMotion } from "../lib/util";
 import { Estrelas, Mascote } from "./LojaPartes";
 
-type Fase = "compra" | "comprando" | "confirmando" | "esperando" | "comprado";
+type Fase = "compra" | "comprando" | "pagando" | "confirmando" | "esperando" | "comprado";
+type Pagamento = { pedido: number; segredo: string; chave: string };
 /* o pedido que voltou da Stripe: o número e se a pessoa desistiu na página de pagamento */
 export type VoltaDoPagamento = { pedido: number; cancelado: boolean };
 const ESPERA_MS = 45_000;   // quanto tempo a tela espera a confirmação antes de dizer que o mascotinho chega sozinho (Pix)
@@ -52,6 +55,9 @@ export function LojaComprar({ mascote, tem = 0, aoFechar, aoGuardar, podeComprar
   const [clareando, setClareando] = useState(false);
   const [erro, setErro] = useState("");
   const [pedindoConta, setPedindoConta] = useState(false);   // tocou em Comprar sem estar na conta
+  const [pagamento, setPagamento] = useState<Pagamento | null>(null);   // o pagamento embutido aberto nesta janela
+  const [confirmar, setConfirmar] = useState<number | null>(null);      // o pedido pago aqui mesmo, esperando a confirmação
+  const caixaPagamento = useRef<HTMLDivElement>(null);
 
   /* abrir e fechar junto com o mascote escolhido */
   useEffect(() => {
@@ -60,18 +66,36 @@ export function LojaComprar({ mascote, tem = 0, aoFechar, aoGuardar, podeComprar
     if (mascote) {
       setAtual(mascote); setFase(volta && !volta.cancelado ? "confirmando" : "compra"); setPedindoConta(false); setClareando(false);
       setErro(volta?.cancelado ? "Pagamento cancelado. Nada foi cobrado; dá para tentar de novo quando quiser." : "");
+      setPagamento(null); setConfirmar(null);
       if (!d.open) d.showModal();
-    } else if (d.open) d.close();
+    } else {
+      setPagamento(null); setConfirmar(null);
+      if (d.open) d.close();
+    }
   }, [mascote, volta]);
 
-  /* de volta da Stripe: pergunta pelo pedido a cada 2 s até ele ficar pago (ou até ESPERA_MS, e aí avisa que chega sozinho) */
+  /* o pagamento embutido: montado na caixa da janela enquanto a fase é "pagando"; terminado, passa a confirmar o pedido */
   useEffect(() => {
-    if (!mascote || !volta || volta.cancelado || !token) return undefined;
+    const el = caixaPagamento.current;
+    if (fase !== "pagando" || !pagamento || !el) return undefined;
+    let vale = true;
+    let desmontar: (() => void) | null = null;
+    montarPagamento(pagamento.chave, pagamento.segredo, el, () => { if (vale) { setConfirmar(pagamento.pedido); setFase("confirmando"); } })
+      .then((d) => { if (vale) desmontar = d; else d(); })
+      .catch((e: Error) => { if (vale) { setFase("compra"); setPagamento(null); setErro(e.message); } });
+    return () => { vale = false; desmontar?.(); };
+  }, [fase, pagamento]);
+
+  /* pago aqui (ou de volta da Stripe): pergunta pelo pedido a cada 2 s até ele ficar pago (ou até ESPERA_MS, e aí avisa que
+     chega sozinho, como no Pix que demora) */
+  const pedidoAlvo = confirmar ?? (volta && !volta.cancelado ? volta.pedido : null);
+  useEffect(() => {
+    if (!mascote || !pedidoAlvo || !token) return undefined;
     let vale = true;
     const fim = Date.now() + ESPERA_MS;
     const perguntar = async () => {
       try {
-        const p = await verPedido(token, volta.pedido);
+        const p = await verPedido(token, pedidoAlvo);
         if (!vale) return;
         if (p.status === "pago") {
           aoGuardar({ linha: p.linha, coluna: p.coluna, raridade: mascote.raridade, quantidade: p.quantidade });
@@ -92,7 +116,7 @@ export function LojaComprar({ mascote, tem = 0, aoFechar, aoGuardar, podeComprar
     void perguntar();
     return () => { vale = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mascote, volta, token]);
+  }, [mascote, pedidoAlvo, token]);
 
   /* o foco vai para a ação principal de cada etapa */
   useEffect(() => { if (mascote) principal.current?.focus({ preventScroll: true }); }, [fase, mascote, pedindoConta]);
@@ -106,7 +130,8 @@ export function LojaComprar({ mascote, tem = 0, aoFechar, aoGuardar, podeComprar
     setFase("comprando");
     try {
       const r = await iniciarPagamento(token, m.linha, m.coluna);
-      window.location.assign(r.url);   // a página de pagamento da Stripe; de lá a pessoa volta para /loja?pedido=<id>
+      setPagamento({ pedido: r.pedido, segredo: r.client_secret, chave: r.chave });
+      setFase("pagando");   // o pagamento da Stripe aparece nesta janela
     } catch (e) {
       const err = e instanceof ErroApi ? e : null;
       setFase("compra");
@@ -125,7 +150,7 @@ export function LojaComprar({ mascote, tem = 0, aoFechar, aoGuardar, podeComprar
     <dialog
       ref={dialogo} className="abre compra" data-fase={fase} data-r={m?.raridade}
       aria-labelledby="abre-titulo" onClose={aoFechar}
-      onClick={(e) => { if (e.target === e.currentTarget && fase !== "comprando") fechar(); }}
+      onClick={(e) => { if (e.target === e.currentTarget && fase !== "comprando" && fase !== "pagando") fechar(); }}
     >
       {m && raridade ? (
         <div className="abre-quadro">
@@ -146,7 +171,16 @@ export function LojaComprar({ mascote, tem = 0, aoFechar, aoGuardar, podeComprar
             <h2 id="abre-titulo">{m.nome}</h2>
             <p className="compra-numero">Nº {m.numero} de {TOTAL_MASCOTES}{tem ? <span> · na sua conta: {tem}</span> : null}</p>
 
-            {fase === "confirmando" || fase === "esperando" ? (
+            {fase === "pagando" ? (
+              <>
+                <p className="abre-preco"><b>{preco(m.centavos)}</b><span>{teste ? "modo de teste: nada é cobrado" : "pagamento seguro pela Stripe"}</span></p>
+                {/* o pagamento da Stripe, montado aqui (lib/stripeEmbutido.ts) */}
+                <div className="compra-pagamento" ref={caixaPagamento} aria-label="Pagamento" />
+                <div className="abre-acoes">
+                  <button type="button" className="px-btn px-btn-escuro" onClick={() => { setPagamento(null); setFase("compra"); }}>Voltar</button>
+                </div>
+              </>
+            ) : fase === "confirmando" || fase === "esperando" ? (
               <div className="abre-em-breve" role="status" aria-live="polite">
                 {fase === "confirmando"
                   ? <p><b>Confirmando o pagamento...</b> Só um instante: assim que a Stripe confirmar, o mascotinho entra na sua conta.</p>

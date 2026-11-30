@@ -189,7 +189,7 @@ export const minhaColecao = (token: string) => chamar<{ total: number; mascotes:
 export type StatusPedido = "aberto" | "pago" | "falhou" | "vencido";
 /* a loja está vendendo de verdade? (público; o site tira o aviso de "prévia" quando ela abre) */
 export const estadoDaLoja = () => chamar<{ aberta: boolean }>("GET", "/loja/estado");
-export const iniciarPagamento = (token: string, linha: number, coluna: number) => chamar<{ pedido: number; url: string }>("POST", "/loja/checkout", { linha, coluna }, token);
+export const iniciarPagamento = (token: string, linha: number, coluna: number) => chamar<{ pedido: number; client_secret: string; chave: string }>("POST", "/loja/checkout", { linha, coluna }, token);
 export const verPedido = (token: string, pedido: number) => chamar<{ id: number; status: StatusPedido; linha: number; coluna: number; quantidade: number }>("GET", `/loja/pedido/${pedido}`, undefined, token);
 
 /* o lápis (desde 2026-11-19): comprado aqui, fica guardado na conta; no app, na aba Coleção, dá um nome próprio a um mascote */

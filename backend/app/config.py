@@ -44,6 +44,9 @@ class Config(BaseSettings):
     # Ficam só no painel do Render. Sem a chave, a loja não cobra (e não vende).
     stripe_secret_key: str = ""
     stripe_webhook_secret: str = ""
+    # a chave PUBLICÁVEL (pk_test_... ou pk_live_..., do mesmo modo da secreta): o site precisa dela para montar o pagamento
+    # embutido na janela da loja (Embedded Checkout, desde 2026-11-30). Não é segredo.
+    stripe_publishable_key: str = ""
     # entrar com Google e com a Apple: o app manda o "id_token" que o provedor deu e o servidor confere a assinatura. Cada variável aceita
     # vários valores separados por vírgula (Google: IDs de cliente web, iOS e Android; Apple: o Services ID da web e o Bundle ID do app).
     google_client_ids: str = ""

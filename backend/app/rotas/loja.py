@@ -72,12 +72,12 @@ def checkout(dados: ComprarMascoteIn, request: Request, usuario: Usuario = Depen
     if usuario.nascimento and idade_em(usuario.nascimento, date.today()) < MAIORIDADE:   # a compra é só para maiores de idade
         raise HTTPException(403, "A compra de mascotinhos é só para maiores de 18 anos.")
     try:
-        pedido, url = pagamento.criar_checkout(sessao, usuario, dados.linha, dados.coluna, _volta(request))
+        pedido, segredo = pagamento.criar_checkout(sessao, usuario, dados.linha, dados.coluna, _volta(request))
     except servico_loja.MascoteInexistente:
         raise HTTPException(404, "Esse mascotinho não está à venda.")
     except pagamento.PagamentoIndisponivel:
         raise HTTPException(503, "O pagamento está fora do ar agora. Tente de novo daqui a pouco.")
-    return CheckoutOut(pedido=pedido.id, url=url)
+    return CheckoutOut(pedido=pedido.id, client_secret=segredo, chave=pagamento.chave_publica())
 
 
 @router.get("/pedido/{pedido_id}", response_model=PedidoOut)

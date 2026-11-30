@@ -31,6 +31,7 @@ def cliente(monkeypatch):
     Base.metadata.create_all(engine)
     monkeypatch.setattr(config(), "stripe_secret_key", "sk_test_simulada")
     monkeypatch.setattr(config(), "stripe_webhook_secret", SEGREDO)
+    monkeypatch.setattr(config(), "stripe_publishable_key", "pk_test_simulada")
     monkeypatch.setattr(servico_loja, "ABERTA", False)
     return TestClient(app)
 
@@ -46,7 +47,7 @@ def stripe(monkeypatch):
         if metodo == "POST" and caminho == "/checkout/sessions":
             sid = f"cs_test_{len(sessoes) + 1}"
             sessoes[sid] = {"id": sid, "url": f"https://checkout.stripe.com/c/pay/{sid}", "payment_status": "unpaid", "status": "open",
-                            "payment_intent": f"pi_test_{len(sessoes) + 1}",
+                            "payment_intent": f"pi_test_{len(sessoes) + 1}", "client_secret": f"cs_test_{len(sessoes) + 1}_secret_x",
                             "amount_total": int(dados["line_items[0][price_data][unit_amount]"])}
             return sessoes[sid]
         if metodo == "GET" and caminho.startswith("/checkout/sessions/"):
@@ -103,11 +104,12 @@ def test_checkout_usa_o_preco_do_servidor_e_a_volta_do_site(cliente, stripe):
     sessoes, chamadas = stripe
     dono = _conta(cliente, "dono@x.com", dono=True)
     r = cliente.post("/loja/checkout", json={"linha": 4, "coluna": 0}, headers={**dono, "origin": "https://evil.example"})
-    assert r.status_code == 201 and r.json()["url"].startswith("https://checkout.stripe.com/")
+    assert r.status_code == 201 and r.json()["client_secret"] == "cs_test_1_secret_x" and r.json()["chave"] == "pk_test_simulada"
     dados = chamadas[-1][2]
     assert dados["line_items[0][price_data][unit_amount]"] == str(servico_loja.PRECOS[4])
     assert dados["line_items[0][price_data][currency]"] == "brl" and dados["customer_email"] == "dono@x.com"
-    assert dados["success_url"].startswith(config().site_url)   # origem desconhecida: volta para o site oficial
+    assert dados["ui_mode"] == "embedded_page" and "success_url" not in dados and "cancel_url" not in dados
+    assert dados["return_url"].startswith(config().site_url)   # origem desconhecida: volta para o site oficial
     with Sessao() as s:
         p = s.query(Pedido).one()
         assert (p.status, p.valor, p.teste, p.stripe_sessao) == ("aberto", servico_loja.PRECOS[4], True, "cs_test_1")
@@ -270,3 +272,11 @@ def test_lapis_nao_sai_de_graca_e_estado_da_loja(cliente, stripe, monkeypatch):
     assert cliente.post("/loja/lapis", headers=ana).status_code == 403
     assert cliente.get("/loja/colecao", headers=ana).json()["pode_comprar"] is False
     assert cliente.post("/loja/lapis", headers=dono).status_code == 201
+
+
+
+def test_sem_chave_publicavel_nao_vende(cliente, stripe, monkeypatch):
+    monkeypatch.setattr(config(), "stripe_publishable_key", "")
+    dono = _conta(cliente, "dono@x.com", dono=True)
+    assert cliente.get("/loja/colecao", headers=dono).json()["pode_comprar_mascote"] is False
+    assert cliente.post("/loja/checkout", json={"linha": 0, "coluna": 0}, headers=dono).status_code == 403
