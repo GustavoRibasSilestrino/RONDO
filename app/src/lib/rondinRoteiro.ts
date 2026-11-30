@@ -227,7 +227,7 @@ export function listarFalas(idioma: Idioma): string[] {
   add(t.fala.apresentacao);   // vai na frente da primeira pergunta do cadastro
   Object.values(t.falas).forEach(add);
   Object.values(t.srv).forEach(add);
-  add(t.erro.email); add(t.erro.senhaLogin);
+  add(t.erro.email); add(t.erro.senhaLogin); add(t.erro.senha);   // o aviso da senha nova no cadastro (requisitos desde 2026-11-30)
   /* a conversa do recado (lib/rondinConversa.ts), as perguntas do dia (lib/perguntas.ts) e a saudação da chegada */
   const voz = (texto: string, ocultar: string[] = []) => trechosParaVoz(texto, ocultar).forEach((x) => { if (!x.dinamico) achadas.add(x.texto); });
   const c = CONVERSA[idioma];
