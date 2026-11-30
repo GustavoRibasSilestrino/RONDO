@@ -46,6 +46,7 @@ def stripe(monkeypatch):
         if metodo == "POST" and caminho == "/checkout/sessions":
             sid = f"cs_test_{len(sessoes) + 1}"
             sessoes[sid] = {"id": sid, "url": f"https://checkout.stripe.com/c/pay/{sid}", "payment_status": "unpaid", "status": "open",
+                            "payment_intent": f"pi_test_{len(sessoes) + 1}",
                             "amount_total": int(dados["line_items[0][price_data][unit_amount]"])}
             return sessoes[sid]
         if metodo == "GET" and caminho.startswith("/checkout/sessions/"):
@@ -196,3 +197,62 @@ def test_menor_de_idade_nao_compra(cliente, stripe, monkeypatch):
     h = {"Authorization": f"Bearer {r.json()['token']}"}
     r = cliente.post("/loja/checkout", json={"linha": 0, "coluna": 0}, headers=h)
     assert r.status_code == 403 and "18 anos" in r.json()["detail"]
+
+
+
+def _pagar(cliente, sessoes, dono, linha=1, coluna=0):
+    pedido = cliente.post("/loja/checkout", json={"linha": linha, "coluna": coluna}, headers=dono).json()["pedido"]
+    sid = f"cs_test_{len(sessoes)}"
+    sessoes[sid].update(payment_status="paid", status="complete")
+    _aviso(cliente, {"type": "checkout.session.completed", "data": {"object": sessoes[sid]}})
+    return pedido, sessoes[sid]["payment_intent"]
+
+
+def test_reembolso_tira_o_mascotinho_uma_vez_so(cliente, stripe):
+    sessoes, _ = stripe
+    dono = _conta(cliente, "dono@x.com", dono=True)
+    a, pi_a = _pagar(cliente, sessoes, dono)
+    b, _ = _pagar(cliente, sessoes, dono)   # dois do mesmo mascote
+    assert _quantos("dono@x.com", 1, 0) == 2
+    parcial = {"type": "charge.refunded", "data": {"object": {"payment_intent": pi_a, "amount": 459, "amount_refunded": 100, "refunded": False}}}
+    _aviso(cliente, parcial)
+    assert _quantos("dono@x.com", 1, 0) == 2   # reembolso parcial não tira
+    total = {"type": "charge.refunded", "data": {"object": {"payment_intent": pi_a, "amount": 459, "amount_refunded": 459, "refunded": True}}}
+    _aviso(cliente, total)
+    _aviso(cliente, total)   # repetido
+    assert _quantos("dono@x.com", 1, 0) == 1
+    assert cliente.get(f"/loja/pedido/{a}", headers=dono).json()["status"] == "reembolsado"
+    assert cliente.get(f"/loja/pedido/{b}", headers=dono).json()["status"] == "pago"
+
+
+def test_contestacao_tira_e_a_ganha_devolve(cliente, stripe):
+    sessoes, _ = stripe
+    dono = _conta(cliente, "dono@x.com", dono=True)
+    pedido, pi = _pagar(cliente, sessoes, dono, 2, 0)
+    assert cliente.get("/loja/colecao", headers=dono).json()["escolhido"] == "2-0"
+    _aviso(cliente, {"type": "charge.dispute.created", "data": {"object": {"payment_intent": pi}}})
+    assert _quantos("dono@x.com", 2, 0) == 0
+    assert cliente.get("/loja/colecao", headers=dono).json()["escolhido"] is None   # era o último: a conta deixa de mostrá-lo
+    assert cliente.get(f"/loja/pedido/{pedido}", headers=dono).json()["status"] == "contestado"
+    _aviso(cliente, {"type": "charge.dispute.closed", "data": {"object": {"payment_intent": pi, "status": "won"}}})
+    assert _quantos("dono@x.com", 2, 0) == 1
+    assert cliente.get(f"/loja/pedido/{pedido}", headers=dono).json()["status"] == "pago"
+
+
+def test_pedidos_saem_depois_de_5_anos(cliente, stripe):
+    from datetime import datetime, timedelta, timezone
+
+    from app.servicos.conta import limpar_vencidos
+
+    sessoes, _ = stripe
+    dono = _conta(cliente, "dono@x.com", dono=True)
+    _pagar(cliente, sessoes, dono)
+    with Sessao() as s:
+        limpar_vencidos(s, forcar=True)
+        s.commit()
+        assert s.query(Pedido).count() == 1
+        s.query(Pedido).update({"criado_em": datetime.now(timezone.utc) - timedelta(days=5 * 365 + 3)})
+        s.commit()
+        limpar_vencidos(s, forcar=True)
+        s.commit()
+        assert s.query(Pedido).count() == 0

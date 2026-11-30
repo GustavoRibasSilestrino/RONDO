@@ -24,8 +24,12 @@ class Pedido(Base):
     linha: Mapped[int] = mapped_column(Integer)
     coluna: Mapped[int] = mapped_column(Integer)
     valor: Mapped[int] = mapped_column(Integer)                  # em centavos de real
-    status: Mapped[str] = mapped_column(String(12), default="aberto", server_default="aberto")   # aberto, pago, falhou, vencido
+    # aberto, pago, falhou, vencido; depois de pago, reembolsado ou contestado (o mascotinho sai da coleção)
+    status: Mapped[str] = mapped_column(String(12), default="aberto", server_default="aberto")
     stripe_sessao: Mapped[str | None] = mapped_column(String(255), unique=True, nullable=True)
+    # o pagamento na Stripe (PaymentIntent, "pi_..."), guardado quando o pedido é pago: os avisos de reembolso e de
+    # contestação chegam com ele
+    stripe_pagamento: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
     teste: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")   # feito com a chave de teste da Stripe
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)
     pago_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

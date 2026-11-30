@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import delete, or_, select, update
 from sqlalchemy.orm import Session
 
-from app.legal import RETENCAO_NOTIFICACOES, RETENCAO_RESGATES, RETENCAO_SUPORTE
+from app.legal import RETENCAO_NOTIFICACOES, RETENCAO_PEDIDOS, RETENCAO_RESGATES, RETENCAO_SUPORTE
 from app.modelos import (
     AparelhoConhecido, Assinatura, CodigoReserva, Bloqueio, Clube, Comentario, Consentimento, Curtida, DadoUsuario, Denuncia, Desafio, Mascote, Membro, MensagemSuporte, Notificacao, Participante, Pedido, Penalidade, Post, Recompensa, RedefinicaoSenha, Resgate, Seguidor, Troca, Usuario,
 )
@@ -154,6 +154,7 @@ def limpar_vencidos(sessao: Session, forcar: bool = False) -> None:
     sessao.execute(delete(Notificacao).where(Notificacao.criado_em < agora - RETENCAO_NOTIFICACOES))
     sessao.execute(delete(RedefinicaoSenha).where(RedefinicaoSenha.criado_em < agora - timedelta(days=1)))   # códigos de redefinição velhos, usados ou não
     sessao.execute(delete(Resgate).where(Resgate.criado_em < agora - RETENCAO_RESGATES))
+    sessao.execute(delete(Pedido).where(Pedido.criado_em < agora - RETENCAO_PEDIDOS))   # compras da loja: 5 anos
     sessao.execute(delete(MensagemSuporte).where(MensagemSuporte.criado_em < agora - RETENCAO_SUPORTE))   # suporte: 1 ano
     sessao.commit()
 

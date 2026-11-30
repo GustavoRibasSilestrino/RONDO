@@ -12,11 +12,11 @@ export type Raridade = "comum" | "incomum" | "rara" | "epica" | "lendaria";
 /* a ordem é a das linhas da folha de mascotes (assets/loja/mascotes.webp): comum em cima, lendária embaixo.
    `centavos`: o preço de cada mascote da raridade. Cada raridade fica numa linha só (o teste do servidor lê assim). */
 export const RARIDADES: { id: Raridade; nome: string; estrelas: number; quantos: number; centavos: number }[] = [
-  { id: "comum", nome: "Comum", estrelas: 1, quantos: 12, centavos: 299 },   // 13 casas, uma vazia (o Browpolicial saiu)
-  { id: "incomum", nome: "Incomum", estrelas: 2, quantos: 13, centavos: 399 },   // 14 casas, uma vazia (o Browdiabinho saiu)
-  { id: "rara", nome: "Rara", estrelas: 3, quantos: 13, centavos: 599 },   // 14 casas, uma vazia (o Browgelo saiu)
-  { id: "epica", nome: "Épica", estrelas: 4, quantos: 11, centavos: 999 },   // 14 casas, três vazias (o Browinferno, o Browcosmonauta e o Browmagma saíram)
-  { id: "lendaria", nome: "Lendária", estrelas: 5, quantos: 8, centavos: 1299 },   // 14 casas, seis vazias (o Browdemônio, o Browglacial, o Browdiamante, o Browciber, o Browglitch e o Browsombra saíram)
+  { id: "comum", nome: "Comum", estrelas: 1, quantos: 12, centavos: 359 },   // 13 casas, uma vazia (o Browpolicial saiu)
+  { id: "incomum", nome: "Incomum", estrelas: 2, quantos: 13, centavos: 459 },   // 14 casas, uma vazia (o Browdiabinho saiu)
+  { id: "rara", nome: "Rara", estrelas: 3, quantos: 13, centavos: 669 },   // 14 casas, uma vazia (o Browgelo saiu)
+  { id: "epica", nome: "Épica", estrelas: 4, quantos: 11, centavos: 1089 },   // 14 casas, três vazias (o Browinferno, o Browcosmonauta e o Browmagma saíram)
+  { id: "lendaria", nome: "Lendária", estrelas: 5, quantos: 8, centavos: 1399 },   // 14 casas, seis vazias (o Browdemônio, o Browglacial, o Browdiamante, o Browciber, o Browglitch e o Browsombra saíram)
 ];
 /* a folha tem 14 colunas por 5 linhas de células iguais (proporção 160 x 176); a linha dos comuns tem 13. Desde 2026-11-25
    cada mascote é o retrato do modelo 3D (brand/mascotes-voxel/exportar_todos.py), e a folha é montada por

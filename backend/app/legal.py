@@ -2,8 +2,8 @@
 os aceites ficam registrados com a versão que a pessoa viu (tabela consentimentos)."""
 from datetime import timedelta
 
-VERSAO_TERMOS = "2026-11-12"
-VERSAO_PRIVACIDADE = "2026-11-26"   # saíram os stories (e o prazo de 24 h); entraram os desafios. Antes: 2026-11-19, mensagens do suporte
+VERSAO_TERMOS = "2026-11-30"   # compras de mascotinhos pela Stripe (preço final, arrependimento de 7 dias, só maiores). Antes: 2026-11-12
+VERSAO_PRIVACIDADE = "2026-11-30"   # pagamentos pela Stripe e os pedidos guardados 5 anos. Antes: 2026-11-26 (saíram os stories; entraram os desafios)
 
 MAIORIDADE = 18   # abaixo disso, o cadastro só vale com o consentimento de um responsável (LGPD, art. 14)
 
@@ -11,3 +11,4 @@ MAIORIDADE = 18   # abaixo disso, o cadastro só vale com o consentimento de um 
 RETENCAO_NOTIFICACOES = timedelta(days=180)
 RETENCAO_RESGATES = timedelta(days=7)   # o código de resgate de um pacote aberto na loja (servicos/loja.py)
 RETENCAO_SUPORTE = timedelta(days=365)  # as mensagens escritas no suporte do site (rotas/suporte.py)
+RETENCAO_PEDIDOS = timedelta(days=5 * 365 + 2)   # as compras da loja (modelos/pedido.py): o registro das vendas que a lei manda guardar

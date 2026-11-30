@@ -8,6 +8,8 @@ Como funciona:
    como "pago" e põe o mascotinho na coleção. Quando a pessoa volta ao site, o site pergunta pelo pedido (GET
    /loja/pedido/<id>) e o servidor também confere direto na Stripe: assim a entrega acontece mesmo se o aviso atrasar.
    Os dois caminhos usam `confirmar`, que entrega o mascotinho uma vez só, por mais avisos que cheguem.
+4. Reembolso (feito no painel da Stripe) e contestação no banco também chegam pelo aviso: o pedido vira "reembolsado" ou
+   "contestado" e o mascotinho sai da coleção (como prometem os Termos de Uso). Contestação ganha devolve o mascotinho.
 
 O preço é sempre o do servidor (servicos/loja.py, PRECOS): o site nunca diz quanto cobrar.
 Fala com a Stripe pela API HTTP (httpx, como o e-mail), sem a biblioteca dela. As chaves vêm de STRIPE_SECRET_KEY e
@@ -112,7 +114,8 @@ def confirmar(sessao: Session, sessao_stripe: dict) -> Pedido | None:
             log.warning("Pedido %s: a Stripe cobrou %s e o pedido era %s", pedido.id, sessao_stripe.get("amount_total"), pedido.valor)
             return pedido
         agora = datetime.now(timezone.utc)
-        virou = sessao.execute(update(Pedido).where(Pedido.id == pedido.id, Pedido.status != "pago").values(status="pago", pago_em=agora)).rowcount
+        virou = sessao.execute(update(Pedido).where(Pedido.id == pedido.id, Pedido.status.in_(("aberto", "falhou", "vencido"))).values(
+            status="pago", pago_em=agora, stripe_pagamento=sessao_stripe.get("payment_intent"))).rowcount
         if virou and pedido.usuario_id is not None:
             servico_loja._somar(sessao, pedido.usuario_id, pedido.linha, pedido.coluna, agora)
         sessao.commit()
@@ -156,7 +159,26 @@ def ler_aviso(corpo: bytes, cabecalho: str) -> dict:
     return json.loads(corpo)
 
 
-EVENTOS = {"checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed", "checkout.session.expired"}
+EVENTOS = {"checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed", "checkout.session.expired",
+           "charge.refunded", "charge.dispute.created", "charge.dispute.closed"}
+
+
+def _trocar(sessao: Session, pagamento_id: str | None, de: tuple[str, ...], para: str, devolver: bool) -> None:
+    """Reembolso ou contestação: muda a situação do pedido pago e tira o mascotinho da coleção (ou, na contestação ganha,
+    devolve). A troca de situação é atômica: dois avisos iguais não tiram dois mascotes."""
+    if not pagamento_id:
+        return
+    pedido = sessao.scalar(select(Pedido).where(Pedido.stripe_pagamento == pagamento_id))
+    if pedido is None:
+        return
+    if not sessao.execute(update(Pedido).where(Pedido.id == pedido.id, Pedido.status.in_(de)).values(status=para)).rowcount:
+        return
+    if pedido.usuario_id is not None:
+        if devolver:
+            servico_loja._somar(sessao, pedido.usuario_id, pedido.linha, pedido.coluna, datetime.now(timezone.utc))
+        else:
+            servico_loja.tirar_mascote(sessao, pedido.usuario_id, pedido.linha, pedido.coluna)
+    sessao.commit()
 
 
 def tratar_aviso(sessao: Session, evento: dict) -> None:
@@ -164,6 +186,17 @@ def tratar_aviso(sessao: Session, evento: dict) -> None:
     if tipo not in EVENTOS:
         return
     obj = evento.get("data", {}).get("object", {})
+    if tipo == "charge.refunded":   # só o reembolso do valor todo tira o mascotinho (o parcial é um acerto de valor)
+        if obj.get("refunded") or obj.get("amount_refunded", 0) >= obj.get("amount", 1):
+            _trocar(sessao, obj.get("payment_intent"), ("pago", "contestado"), "reembolsado", devolver=False)
+        return
+    if tipo == "charge.dispute.created":
+        _trocar(sessao, obj.get("payment_intent"), ("pago",), "contestado", devolver=False)
+        return
+    if tipo == "charge.dispute.closed":
+        if obj.get("status") == "won":
+            _trocar(sessao, obj.get("payment_intent"), ("contestado",), "pago", devolver=True)
+        return
     if tipo == "checkout.session.async_payment_failed":
         sessao.execute(update(Pedido).where(Pedido.stripe_sessao == obj.get("id"), Pedido.status == "aberto").values(status="falhou"))
         sessao.commit()

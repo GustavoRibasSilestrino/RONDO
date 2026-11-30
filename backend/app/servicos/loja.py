@@ -15,7 +15,7 @@ import re
 import secrets
 from datetime import datetime, timezone
 
-from sqlalchemy import func, or_, select, update
+from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -56,7 +56,11 @@ RARIDADES: list[tuple[str, int]] = [(nome, len(COLUNAS[i])) for i, nome in enume
 TOTAL = sum(quantos for _, quantos in RARIDADES)
 
 # o preço de cada mascote, pela raridade, em centavos, na ordem de RARIDADES (estimativas do dono; hoje nada é cobrado)
-PRECOS: tuple[int, ...] = (299, 399, 599, 999, 1299)   # subiram em 2026-11-28 (antes 199, 299, 499, 799 e 999)
+# Desde 2026-11-30 (pedido do dono: "inclua o preço das tarifas nos mascotes, para que eu tenha o mesmo lucro") o preço já
+# cobre a tarifa da Stripe no cartão (3,99% + R$ 0,39, a mais cara): sobra pelo menos o que sobrava antes, sem tarifa
+# (2,99, 3,99, 5,99, 9,99 e 12,99). Preço = (líquido + 0,39) / (1 - 0,0399), arredondado para cima no ,x9. No Pix (1,19%)
+# sobra um pouco mais. Antes: 299, 399, 599, 999, 1299 (2026-11-28) e 199, 299, 499, 799, 999.
+PRECOS: tuple[int, ...] = (359, 459, 669, 1089, 1399)
 
 # o código de resgate: 10 letras e números sem os que se confundem (0 e O, 1, I e L), mostrado em dois blocos de 5
 ALFABETO = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
@@ -96,6 +100,16 @@ def _somar(sessao: Session, usuario_id: int, linha: int, coluna: int, agora: dat
     # o primeiro mascote da conta vira o que ela mostra (ao lado da foto, nos posts, passeando pelo app); o XP dos treinos
     # passa a contar para ele a partir de agora
     sessao.execute(update(Usuario).where(Usuario.id == usuario_id, Usuario.mascote.is_(None)).values(mascote=f"{linha}-{coluna}", xp_treino_ate=_agora_ms()))
+
+
+def tirar_mascote(sessao: Session, usuario_id: int, linha: int, coluna: int) -> None:
+    """Tira um desse mascote da coleção (compra reembolsada ou contestada; servicos/pagamento.py), sem gravar: quem chama faz
+    o commit. Se era o último e a conta o mostrava, ela passa a não mostrar nenhum."""
+    onde = (Mascote.usuario_id == usuario_id, Mascote.linha == linha, Mascote.coluna == coluna)
+    if sessao.execute(update(Mascote).where(*onde, Mascote.quantidade > 1).values(quantidade=Mascote.quantidade - 1)).rowcount:
+        return
+    sessao.execute(delete(Mascote).where(*onde))
+    sessao.execute(update(Usuario).where(Usuario.id == usuario_id, Usuario.mascote == f"{linha}-{coluna}").values(mascote=None, mascote_nome=None))
 
 
 def _quantos(sessao: Session, usuario_id: int, linha: int, coluna: int) -> int:

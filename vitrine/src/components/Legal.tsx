@@ -9,7 +9,7 @@ import { Nome } from "./ui";
 
 export const CONTATO = "rondooficial.dev@gmail.com";
 export const RESPONSAVEL = "Gustavo Ribas Silestrino";
-const ATUALIZADO = "27 de novembro de 2026";   // Brevo nos suboperadores; segurança da conta (avisos e 2FA); saiu a escuta "Olá Rondin"
+const ATUALIZADO = "30 de novembro de 2026";   // compras na loja de mascotinhos pela Stripe (Termos, Privacidade, Reembolso e Suboperadores). Antes: 27/11, Brevo e segurança da conta
 
 const Email = () => <a href={`mailto:${CONTATO}`}>{CONTATO}</a>;
 
@@ -95,10 +95,18 @@ function Privacidade() {
       <h3>Na loja de mascotinhos de treino (site)</h3>
       <p>
         Comprar um mascotinho pede a sua conta do RONDO: o mascote vai direto para ela, e o servidor guarda quais mascotes a
-        conta tem, quantos e quando chegaram. Por enquanto a loja está fechada para compras. A música e os sons da loja são
-        gerados no próprio navegador; a escolha de ligar ou desligar o som fica guardada nele. Se um dia houver códigos de resgate (vale-presente ou promoção), o código
-        resgatado fica ligado à sua conta. Hoje a loja é uma prévia e não cobra nada; quando houver pagamento, esta política
-        será atualizada antes.
+        conta tem, quantos e quando chegaram. A música e os sons da loja são gerados no próprio navegador; a escolha de ligar
+        ou desligar o som fica guardada nele. Se um dia houver códigos de resgate (vale-presente ou promoção), o código
+        resgatado fica ligado à sua conta.
+      </p>
+      <p>
+        <b>Pagamento:</b> o pagamento é feito na página da <b>Stripe</b>, a empresa que processa os pagamentos do RONDO (cartão,
+        Pix, Apple Pay, Google Pay e Link). Os dados do cartão, do Pix e da carteira digital são digitados direto na Stripe e
+        <b> não passam pelo nosso servidor</b>: nós nunca vemos o número do cartão. Mandamos à Stripe o seu e-mail, o número do
+        pedido e o valor. Do nosso lado guardamos o pedido: qual mascotinho, o valor, o e-mail usado, a situação do pagamento
+        (aberto, pago, falhou, vencido ou reembolsado) e as datas. A Stripe também trata os dados do pagamento para prevenir
+        fraudes e cumprir as próprias obrigações legais, como controladora independente, pela política dela
+        (<a href="https://stripe.com/br/privacy" target="_blank" rel="noopener noreferrer">stripe.com/br/privacy</a>).
       </p>
       <h3>No suporte do site</h3>
       <p>
@@ -118,8 +126,8 @@ function Privacidade() {
       <p>Nome, e-mail, conselho (CRN ou CREF), número do registro e UF, para conferir o registro na consulta pública do conselho.</p>
       <h3>O que não coletamos</h3>
       <p>
-        Não usamos ferramentas de análise, publicidade ou rastreamento, não pedimos localização, contatos, CPF nem dados de
-        cartão. Os provedores de hospedagem guardam registros técnicos de acesso (como endereço IP e horário) por segurança.
+        Não usamos ferramentas de análise, publicidade ou rastreamento e não pedimos localização, contatos nem CPF. Os dados
+        de cartão e de Pix das compras na loja ficam só com a Stripe (veja acima). Os provedores de hospedagem guardam registros técnicos de acesso (como endereço IP e horário) por segurança.
       </p>
 
       <h2>3. Para que usamos e com qual base legal</h2>
@@ -127,6 +135,7 @@ function Privacidade() {
         <li><b>Prestar o serviço</b> (conta, sincronização, parte social): execução de contrato (art. 7º, V).</li>
         <li><b>Dados de saúde</b>: consentimento específico e destacado, dado no cadastro (art. 11, I).</li>
         <li><b>Menores de idade</b>: consentimento de um dos pais ou responsável (art. 14).</li>
+        <li><b>Compras na loja</b>: entregar o mascotinho e cuidar de reembolsos é execução de contrato (art. 7º, V); guardar o registro da venda é cumprimento de obrigação legal e fiscal (art. 7º, II); a prevenção de fraudes é legítimo interesse (art. 7º, IX).</li>
         <li><b>Responder ao suporte</b>: atender o pedido que você mesmo fez, por execução de contrato e legítimo interesse (art. 7º, V e IX).</li>
         <li><b>E-mails de novidades</b>: só com consentimento separado, que começa desligado. Você desliga quando quiser no app (Configurações) ou pelo e-mail.</li>
         <li><b>Guardar o registro dos aceites e a segurança</b>: cumprimento de obrigação legal e legítimo interesse (art. 7º, II e IX).</li>
@@ -149,8 +158,9 @@ function Privacidade() {
 
       <h2>5. Transferência internacional</h2>
       <p>
-        O banco de dados, o armazenamento de fotos, o servidor e o site ficam em fornecedores nos Estados Unidos, e os
-        e-mails automáticos saem por um fornecedor na União Europeia (veja <a href="/suboperadores">Suboperadores</a>). Usamos fornecedores que oferecem acordos de tratamento de dados com
+        O banco de dados, o armazenamento de fotos, o servidor e o site ficam em fornecedores nos Estados Unidos, os
+        e-mails automáticos saem por um fornecedor na União Europeia e os pagamentos passam pela Stripe, no Brasil e nos
+        Estados Unidos (veja <a href="/suboperadores">Suboperadores</a>). Usamos fornecedores que oferecem acordos de tratamento de dados com
         garantias de proteção.
       </p>
 
@@ -164,6 +174,7 @@ function Privacidade() {
           <tr><td>Bloqueios e denúncias que você fez</td><td>Enquanto a conta existir. Denúncias contra uma conta apagada ficam, sem ligação com ela, como histórico da moderação.</td></tr>
           <tr><td>Registro dos aceites</td><td>Enquanto a conta existir.</td></tr>
           <tr><td>Mascotes da loja</td><td>Enquanto a conta existir. Ao apagar a conta, saem junto.</td></tr>
+          <tr><td>Compras na loja (pedidos)</td><td>5 anos, porque a lei pede guardar o registro das vendas; depois saem do banco. Ao apagar a conta, o pedido fica só com o e-mail usado na compra, sem ligação com a conta.</td></tr>
           <tr><td>Códigos de resgate da loja</td><td>7 dias; depois saem do banco, resgatados ou não (o mascote resgatado continua na conta).</td></tr>
           <tr><td>Mensagens do suporte</td><td>1 ano; depois saem do banco. Ao apagar a conta, as mensagens ligadas a ela saem junto.</td></tr>
           <tr><td>Cadastro de profissional</td><td>Até você pedir a exclusão.</td></tr>
@@ -245,7 +256,7 @@ function Termos() {
       <h2>2. Quem pode usar</h2>
       <p>
         Qualquer idade. Quem tem menos de 18 anos precisa da autorização de um dos pais ou responsável, informada no
-        cadastro. O responsável responde pelo uso do app pelo menor.
+        cadastro. O responsável responde pelo uso do app pelo menor. <b>Comprar na loja é só para maiores de 18 anos.</b>
       </p>
 
       <h2>3. A sua conta</h2>
@@ -296,11 +307,45 @@ function Termos() {
         só poderá orientar no que a sua profissão permite e responderá pelas próprias orientações.
       </p>
 
-      <h2>7. Planos pagos</h2>
+      <h2>7. Compras na loja e planos pagos</h2>
+      <p>O app é gratuito. O que é pago é opcional:</p>
+      <h3>Mascotinhos de treino (loja do site)</h3>
+      <ul>
+        <li>
+          <b>O que você compra:</b> um item digital colecionável (um mascotinho), que vai na hora para a coleção da sua conta
+          do RONDO e aparece no app. Não é um produto físico, não é assinatura e não se renova: cada compra é avulsa.
+        </li>
+        <li>
+          <b>Preço:</b> o preço mostrado antes de pagar é o preço final, já com as tarifas de pagamento. Não há nenhuma
+          cobrança a mais. Os preços podem mudar, mas a mudança não vale para compras já feitas.
+        </li>
+        <li>
+          <b>Pagamento:</b> feito pela Stripe, a empresa que processa os nossos pagamentos, com cartão, Pix, Apple Pay, Google
+          Pay ou Link. O mascotinho entra na conta quando a Stripe confirma o pagamento; no Pix, isso pode levar alguns minutos.
+        </li>
+        <li><b>Quem pode comprar:</b> só maiores de 18 anos, com uma conta do RONDO.</li>
+        <li>
+          <b>Uso:</b> o mascotinho é para uso dentro do RONDO. Ele não tem valor em dinheiro, não pode ser trocado por dinheiro
+          nem vendido fora do app. Trocar repetidos com outras pessoas, dentro do app, é permitido.
+        </li>
+        <li>
+          <b>Arrependimento e reembolso:</b> você pode desistir em até 7 dias da compra e receber todo o valor de volta, como
+          prevê o Código de Defesa do Consumidor (art. 49). Cobranças indevidas ou em dobro também são devolvidas. Ao
+          reembolsar, o mascotinho sai da sua coleção. Como pedir: veja <a href="/reembolso">Cancelamento e reembolso</a>.
+        </li>
+        <li>
+          <b>Contestação no banco:</b> se a compra for contestada no banco ou no cartão, o mascotinho sai da coleção enquanto a
+          contestação é analisada. Antes de contestar, fale com a gente: o reembolso direto é mais rápido.
+        </li>
+        <li>
+          <b>Se a conta for apagada ou banida:</b> os mascotinhos saem junto com a conta. Compras feitas há menos de 7 dias
+          podem ser reembolsadas mesmo assim, pelo e-mail <Email />.
+        </li>
+      </ul>
+      <h3>Planos PRO e Profissional</h3>
       <p>
-        Hoje o RONDO é gratuito: nenhum plano pago está à venda e nada é cobrado. Quando os planos abrirem, o preço, a
-        renovação automática, o cancelamento e o reembolso seguirão a página <a href="/reembolso">Cancelamento e reembolso</a>,
-        e estes termos serão atualizados antes, com aviso.
+        Ainda não estão à venda. Quando abrirem, o preço, a renovação automática, o cancelamento e o reembolso seguirão a
+        página <a href="/reembolso">Cancelamento e reembolso</a>, e estes termos serão atualizados antes, com aviso.
       </p>
 
       <h2>8. Disponibilidade</h2>
@@ -337,23 +382,36 @@ function Termos() {
 function Reembolso() {
   return (
     <Pagina titulo="Cancelamento e reembolso">
+      <h2>Mascotinhos de treino (loja do site)</h2>
+      <ul>
+        <li><b>Preço:</b> o preço mostrado antes de pagar é o final, já com as tarifas de pagamento. Sem cobranças escondidas.</li>
+        <li><b>Entrega:</b> o mascotinho entra na sua conta assim que a Stripe confirma o pagamento (no Pix, pode levar alguns minutos). Se ele não aparecer em até 1 hora, escreva para <Email />.</li>
+        <li><b>Arrependimento:</b> em até 7 dias da compra, você recebe todo o valor de volta, sem precisar explicar o motivo (Código de Defesa do Consumidor, art. 49). O mascotinho sai da sua coleção.</li>
+        <li><b>Cobrança indevida ou em dobro:</b> devolvemos o valor cobrado a mais, a qualquer tempo.</li>
+        <li>
+          <b>Como pedir:</b> escreva para <Email /> com o e-mail da sua conta e o mascotinho comprado. O valor volta pelo mesmo
+          meio de pagamento: no cartão, aparece na fatura em até 10 dias úteis, conforme o banco; no Pix, volta para a conta de
+          onde saiu.
+        </li>
+      </ul>
+
+      <h2>Planos PRO e Profissional</h2>
       <p className="legal-destaque">
-        Hoje nenhum plano pago está à venda e nada é cobrado. Estas são as regras que vão valer quando os planos PRO e
-        Profissional abrirem.
+        Ainda não estão à venda. Estas são as regras que vão valer quando os planos abrirem.
       </p>
-      <h2>Preço</h2>
+      <h3>Preço</h3>
       <p>O preço mostrado na contratação é o preço final, por mês, com impostos. Não há taxa de adesão, de cancelamento nem qualquer outra cobrança escondida.</p>
-      <h2>Renovação automática</h2>
+      <h3>Renovação automática</h3>
       <p>A assinatura se renova sozinha a cada mês, no mesmo dia da contratação. Antes de cada cobrança, você recebe um e-mail avisando a data e o valor.</p>
-      <h2>Cancelamento</h2>
+      <h3>Cancelamento</h3>
       <p>Você cancela quando quiser, no próprio app, em poucos toques, sem precisar falar com ninguém e sem multa. O plano continua ativo até o fim do mês já pago e não é renovado.</p>
-      <h2>Reembolso</h2>
+      <h3>Reembolso</h3>
       <ul>
         <li><b>Arrependimento:</b> em até 7 dias da primeira contratação, você recebe o valor total de volta (Código de Defesa do Consumidor, art. 49).</li>
         <li><b>Cobrança indevida ou em dobro:</b> devolvemos o valor cobrado a mais.</li>
         <li>Pedidos de reembolso: pelo app ou pelo e-mail <Email />. O valor volta pelo mesmo meio de pagamento.</li>
       </ul>
-      <h2>Mudança de preço</h2>
+      <h3>Mudança de preço</h3>
       <p>Avisaremos com pelo menos 30 dias de antecedência. Você pode cancelar antes de o novo preço valer.</p>
     </Pagina>
   );
@@ -365,6 +423,7 @@ const SUBOPERADORES = [
   { nome: "Render", faz: "Servidor da API (processa as requisições do app e do site)", onde: "Estados Unidos (Oregon)", dpa: "https://render.com/dpa" },
   { nome: "Vercel", faz: "Hospedagem do site e da versão web do app", onde: "Estados Unidos e rede global de entrega", dpa: "https://vercel.com/legal/dpa" },
   { nome: "Brevo", faz: "Envia os e-mails automáticos do RONDO, como o código de recuperação de senha e o aviso das mensagens do suporte", onde: "França e Bélgica (União Europeia)", dpa: "https://www.brevo.com/legal/termsofuse/#appendix-3-data-processing-agreement-dpa" },
+  { nome: "Stripe", faz: "Processa os pagamentos da loja de mascotinhos (cartão, Pix, Apple Pay, Google Pay e Link): recebe os dados do pagamento, o seu e-mail, o número do pedido e o valor", onde: "Brasil (Stripe Brasil Soluções de Pagamento Ltda.) e Estados Unidos", dpa: "https://stripe.com/br/legal/dpa" },
   { nome: "Google (Gmail)", faz: "Recebe os e-mails que você manda para o nosso contato e as mensagens do suporte do site", onde: "Estados Unidos e outros países", dpa: "https://policies.google.com/privacy" },
 ];
 

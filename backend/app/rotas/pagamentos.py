@@ -2,7 +2,8 @@
 do Checkout termina (pago, Pix caído, falhou ou venceu). O servidor confere a assinatura (STRIPE_WEBHOOK_SECRET) e entrega o
 mascotinho (servicos/pagamento.py). No painel da Stripe: Desenvolvedores › Webhooks › endereço
 https://rondo-api-mt29.onrender.com/pagamentos/stripe, com os eventos checkout.session.completed,
-checkout.session.async_payment_succeeded, checkout.session.async_payment_failed e checkout.session.expired."""
+checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, checkout.session.expired, charge.refunded,
+charge.dispute.created e charge.dispute.closed (os três últimos tiram ou devolvem o mascotinho no reembolso e na contestação)."""
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Request
