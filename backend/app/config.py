@@ -33,7 +33,7 @@ class Config(BaseSettings):
     # basta confirmar o e-mail remetente) ou Resend. Sem nenhuma chave, o código não é enviado (no modo de teste ele vai para o log).
     brevo_api_key: str = ""
     resend_api_key: str = ""
-    email_remetente: str = ""          # ex.: rondooficial.dev@gmail.com (tem de estar confirmado no provedor)
+    email_remetente: str = ""          # ex.: nao-responda@userondo.com.br (tem de estar confirmado no provedor)
     email_remetente_nome: str = "RONDO"
     email_modo_teste: bool = False     # só em desenvolvimento: escreve a mensagem no log em vez de enviar
     site_url: str = "https://www.userondo.com.br"   # o site: a logo dos e-mails e o link da Política de Privacidade vêm dele

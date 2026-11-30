@@ -22,7 +22,7 @@ services:
       # e-mail da recuperação de senha (API HTTP: o plano grátis do Render bloqueia SMTP). Veja docs/login-social.md
       - key: BREVO_API_KEY
         sync: false
-      - key: EMAIL_REMETENTE   # o e-mail confirmado no Brevo, ex.: rondooficial.dev@gmail.com
+      - key: EMAIL_REMETENTE   # o remetente confirmado na Brevo: nao-responda@userondo.com.br desde 2026-11-30 (domínio autenticado)
         sync: false
       # entrar com Google e Apple: os IDs de cliente (separados por vírgula). Veja docs/login-social.md
       - key: GOOGLE_CLIENT_IDS
