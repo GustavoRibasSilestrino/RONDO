@@ -154,6 +154,10 @@ function ForcaSenha({ senha }: { senha: string }) {
   const nivel = nivelDe(forca);
   return (
     <div className="senha-forca" data-nivel={senha ? nivel : "vazia"}>
+      <div className="senha-barra" role="progressbar" aria-label={tx.seguranca} aria-valuemin={0} aria-valuemax={100} aria-valuenow={forca} aria-valuetext={`${tx.nivel[nivel]}, ${forca}%`}>
+        <div className="senha-trilho"><div style={{ width: `${forca}%` }} /></div>
+        <span>{senha ? `${tx.nivel[nivel]} · ${forca}%` : "0%"}</span>
+      </div>
       <ul>
         {REQUISITOS.map((r) => (
           <li key={r} className={req[r] ? "ok" : undefined}>
@@ -162,10 +166,6 @@ function ForcaSenha({ senha }: { senha: string }) {
           </li>
         ))}
       </ul>
-      <div className="senha-barra" role="progressbar" aria-label={tx.seguranca} aria-valuemin={0} aria-valuemax={100} aria-valuenow={forca} aria-valuetext={`${tx.nivel[nivel]}, ${forca}%`}>
-        <div className="senha-trilho"><div style={{ width: `${forca}%` }} /></div>
-        <span>{senha ? `${tx.nivel[nivel]} · ${forca}%` : "0%"}</span>
-      </div>
     </div>
   );
 }

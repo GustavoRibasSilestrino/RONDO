@@ -1,5 +1,5 @@
-/* Os requisitos da senha nova (cada um com o seu tique) e a barrinha da segurança em %, logo abaixo do campo da senha
-   (pedido do dono, 2026-11-30). A regra e os textos ficam em lib/forcaSenha.ts. Usado no cadastro (telas/Rondin.tsx), em
+/* A barrinha da segurança em %, colada embaixo do campo da senha, e logo abaixo dela os requisitos da senha nova (cada um
+   com o seu tique) (pedido do dono, 2026-11-30). A regra e os textos ficam em lib/forcaSenha.ts. Usado no cadastro (telas/Rondin.tsx), em
    "Esqueci a senha" (telas/RecuperarSenha.tsx) e em "Alterar a senha" (telas/perfil/ContaSeguranca.tsx).
 
    Acompanha a tela: na escura (o RONDIN) usa a paleta escura, como o CampoFlutuante. A cor da barra vai do vermelho (fraca) ao
@@ -27,6 +27,15 @@ export function ForcaSenha({ senha, idioma = 'pt' }: Props) {
 
   return (
     <View style={st.caixa}>
+      <View
+        style={st.linhaBarra} accessible accessibilityRole="progressbar"
+        accessibilityLabel={tx.seguranca} accessibilityValue={{ min: 0, max: 100, now: forca, text: `${tx.nivel[nivel]}, ${forca}%` }}
+      >
+        <View style={[st.trilho, { backgroundColor: naTelaEscura ? 'rgba(255,255,255,0.1)' : `rgba(${cores.tinta},0.1)` }]}>
+          <View style={[st.barra, { width: `${forca}%`, backgroundColor: corNivel }, transicao]} />
+        </View>
+        <T tam={12.5} peso="500" cor={corNivel} style={st.nota}>{senha ? `${tx.nivel[nivel]} · ${forca}%` : '0%'}</T>
+      </View>
       <View style={st.lista}>
         {REQUISITOS.map((r) => (
           <View key={r} style={st.item} accessible accessibilityRole="text" accessibilityLabel={`${tx.req[r]}: ${req[r] ? '✓' : '✗'}`}>
@@ -36,15 +45,6 @@ export function ForcaSenha({ senha, idioma = 'pt' }: Props) {
             <T tam={13} cor={req[r] ? cores.texto : cores.texto3}>{tx.req[r]}</T>
           </View>
         ))}
-      </View>
-      <View
-        style={st.linhaBarra} accessible accessibilityRole="progressbar"
-        accessibilityLabel={tx.seguranca} accessibilityValue={{ min: 0, max: 100, now: forca, text: `${tx.nivel[nivel]}, ${forca}%` }}
-      >
-        <View style={[st.trilho, { backgroundColor: naTelaEscura ? 'rgba(255,255,255,0.1)' : `rgba(${cores.tinta},0.1)` }]}>
-          <View style={[st.barra, { width: `${forca}%`, backgroundColor: corNivel }, transicao]} />
-        </View>
-        <T tam={12.5} peso="500" cor={corNivel} style={st.nota}>{senha ? `${tx.nivel[nivel]} · ${forca}%` : '0%'}</T>
       </View>
     </View>
   );
