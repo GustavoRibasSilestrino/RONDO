@@ -181,41 +181,128 @@ def _rodape_texto() -> str:
     return f"Precisa de ajuda? Fale com a gente em {config().email_contato}.\n{_site()}"
 
 
-# ---------- o código de "Esqueci a senha" ----------
+# ---------- o código de "Esqueci a senha", em PIXEL ART (pedido do dono, 2026-11-30: "nessa pegada de pixel art igual ao site") ----------
+# O mundo da loja do site (vitrine/src/styles/loja.css): a noite roxa, o dourado de lanterna, o contorno quase preto e as bordas
+# em degraus (luz em cima e à esquerda, sombra embaixo e à direita, sem cantos arredondados). A imagem do mago com o cadeado e o
+# título "ESQUECEU A SENHA?" (desenhado em Press Start 2P) são arquivos do site, em vitrine/public/assets/email/. As letras de
+# pixel (Pixelify Sans e Press Start 2P, também servidas pelo site) aparecem no Apple Mail e no iPhone; o Gmail não carrega
+# fontes, e lá ficam as letras de reserva (Verdana e Courier), sem estragar o desenho.
+PX_NOITE = "#120a26"       # o fundo
+PX_PAINEL = "#1a1035"      # o quadro
+PX_LUZ = "#33205e"         # a borda clara do quadro (em cima e à esquerda)
+PX_SOMBRA = "#0b0618"      # a borda escura do quadro (embaixo e à direita) e a faixa de ajuda
+PX_CONTORNO = "#1b0d06"
+PX_TINTA = "#fff4dc"       # o texto (15:1 sobre o quadro)
+PX_TINTA2 = "#cbb8e8"      # o texto apagado (9:1)
+PX_TINTA3 = "#9d8cc4"      # o rodapé (6:1 sobre a noite)
+PX_OURO = "#ffc83d"
+PX_LETRA = "'Pixelify Sans', Verdana, Geneva, sans-serif"
+PX_8BIT = "'Press Start 2P', 'Courier New', Courier, monospace"
+
+
+def _quadro_pixel(conteudo: str, face: str, luz: str, sombra: str, contorno: str = PX_CONTORNO, borda: int = 4, folga: str = "0") -> str:
+    """um quadro de pixel: o contorno escuro por fora e, por dentro, a luz em cima/à esquerda e a sombra embaixo/à direita"""
+    return (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
+            f'<td bgcolor="{contorno}" style="background:{contorno};padding:{borda}px;">'
+            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
+            f'<td bgcolor="{face}" style="background:{face};border-top:{borda}px solid {luz};border-left:{borda}px solid {luz};'
+            f'border-bottom:{borda}px solid {sombra};border-right:{borda}px solid {sombra};padding:{folga};">{conteudo}</td>'
+            f'</tr></table></td></tr></table>')
+
+
 def codigo_redefinicao(nome: str, email: str, codigo: str, minutos: int = 15) -> Mensagem:
-    """O código de 6 dígitos de "Esqueci a senha"."""
+    """O código de 6 dígitos de "Esqueci a senha", no desenho de pixel art."""
+    site, contato = _site(), config().email_contato
     assunto = "Seu código para redefinir a senha do RONDO"
     texto = _texto(
         _ola(nome),
-        "Recebemos um pedido para redefinir a senha da sua conta no RONDO.",
+        "Esqueceu a senha? Sem problema: até os magos esquecem. Use este código no app ou no site para criar uma senha nova.",
         f"Seu código é: {codigo}",
-        f"Ele vale por {minutos} minutos e só pode ser usado uma vez. Não compartilhe este código com ninguém.",
+        f"Ele vale por {minutos} minutos e só pode ser usado uma vez. Não compartilhe este código com ninguém: a equipe do RONDO nunca pede o seu código ou a sua senha.",
         "Não foi você? É só ignorar este e-mail: a sua senha continua a mesma.",
         "Abraços,\nEquipe RONDO",
         _rodape_texto(),
         f"Você recebeu este e-mail porque alguém pediu para redefinir a senha da conta RONDO ligada a {email}. "
         "Este é um e-mail automático, não é preciso responder.",
     )
-    corpo = f"""      {_titulo("Redefinir a senha")}
-      {_p(escape(_ola(nome)))}
-      {_p("Recebemos um pedido para redefinir a senha da sua conta no RONDO. Use este código no app ou no site:", 20)}
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
-        <tr><td align="center" bgcolor="{CAIXA}" style="background:{CAIXA};border:1px solid {LINHA};border-radius:12px;padding:24px 12px 20px;">
-          <div style="font-family:{MONO};font-size:36px;line-height:44px;font-weight:700;letter-spacing:12px;color:{TEXTO};padding-left:12px;">{escape(codigo)}</div>
-          <div style="margin-top:10px;font-family:{FONTE};font-size:13px;line-height:18px;color:{VERDE};font-weight:600;">Vale por {minutos} minutos e só pode ser usado uma vez</div>
-        </td></tr>
-      </table>
-      {_p("Por segurança, não compartilhe este código com ninguém. A equipe do RONDO nunca pede o seu código ou a sua senha.")}
-      <p style="margin:24px 0 0;padding-top:20px;border-top:1px solid {LINHA};font-family:{FONTE};font-size:14px;line-height:22px;color:{TEXTO3};">
-        <strong style="color:{TEXTO2};">Não foi você?</strong> É só ignorar este e-mail: a sua senha continua a mesma.
-      </p>
-      {_assinatura()}"""
-    rodape = (
-        f"Você recebeu este e-mail porque alguém pediu para redefinir a senha da conta RONDO ligada a "
-        f'<span style="color:{TEXTO2};">{escape(email)}</span>. Este é um e-mail automático, não é preciso responder.'
+    p = f"margin:0 0 16px;font-family:{PX_LETRA};font-size:17px;line-height:26px;color:{PX_TINTA};"
+    codigo_html = _quadro_pixel(
+        f'<div style="font-family:{PX_8BIT};font-size:30px;line-height:38px;letter-spacing:10px;color:#2a1505;padding-left:10px;font-weight:700;">{escape(codigo)}</div>'
+        f'<div style="margin-top:12px;font-family:{PX_8BIT};font-size:9px;line-height:14px;letter-spacing:1px;color:#6b3a08;">VALE {minutos} MIN · 1 USO</div>',
+        PX_OURO, "#ffe9a0", "#d2921a", folga="22px 12px 18px",
     )
+    divisor = f'<div style="height:4px;line-height:4px;font-size:0;background:{PX_LUZ};margin:28px 0 22px;">&nbsp;</div>'
+    painel = f"""
+          <img src="{site}/assets/email/titulo-esqueci.png" width="344" height="24" alt="ESQUECEU A SENHA?" style="display:block;border:0;outline:none;width:344px;max-width:100%;height:auto;margin:0 0 24px;">
+          <p style="{p}">{escape(_ola(nome))}</p>
+          <p style="{p}margin-bottom:22px;">Sem problema: até os magos esquecem. Use este código no app ou no site para criar uma senha nova:</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="text-align:center;">{codigo_html}</td></tr></table>
+          <p style="{p}margin:22px 0 0;font-size:15px;line-height:23px;color:{PX_TINTA2};">Por segurança, não compartilhe este código com ninguém. A equipe do RONDO nunca pede o seu código ou a sua senha.</p>
+          {divisor}
+          <p style="{p}font-size:15px;line-height:23px;color:{PX_TINTA2};"><strong style="color:{PX_TINTA};">Não foi você?</strong> É só ignorar este e-mail: a sua senha continua a mesma.</p>
+          <p style="{p}margin:24px 0 0;">Abraços,<br><strong style="font-family:{PX_8BIT};font-size:11px;line-height:22px;color:{PX_OURO};font-weight:400;">EQUIPE RONDO</strong></p>"""
+    ajuda = (f'<p style="margin:0;font-family:{PX_LETRA};font-size:15px;line-height:22px;color:{PX_TINTA2};">'
+             f'<strong style="color:{PX_TINTA};">Precisa de ajuda?</strong> Fale com a gente em '
+             f'<a href="mailto:{escape(contato, quote=True)}" style="color:{PX_OURO};font-weight:600;text-decoration:none;">{escape(contato)}</a>.</p>')
+    link = f"color:{PX_TINTA3};text-decoration:underline;"
+    rodape = (f"Você recebeu este e-mail porque alguém pediu para redefinir a senha da conta RONDO ligada a "
+              f'<span style="color:{PX_TINTA2};">{escape(email)}</span>. Este é um e-mail automático, não é preciso responder.')
     previa = f"Seu código é {codigo}. Ele vale por {minutos} minutos."
-    return Mensagem(assunto, texto, _pagina(previa, "Acesso à conta", corpo, rodape))
+    imagem = (f'<img src="{site}/assets/email/esqueci-senha.jpg" width="536" alt="Um mascote mago do RONDO, de chapéu roxo e cajado, '
+              f'pensando ao lado de um cadeado dourado com uma senha escondida, numa floresta ao pôr do sol." '
+              f'style="display:block;border:0;outline:none;width:100%;max-width:536px;height:auto;">')
+    cartao = (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">'
+              f'<tr><td class="borda" style="padding:34px 32px 30px;">{painel}</td></tr>'
+              f'<tr><td class="borda" bgcolor="{PX_SOMBRA}" style="background:{PX_SOMBRA};padding:18px 32px;">{ajuda}</td></tr></table>')
+    html = f"""<!DOCTYPE html>
+<html lang="pt-BR" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title>RONDO</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+  @font-face {{ font-family: 'Press Start 2P'; font-style: normal; font-weight: 400; src: url('{site}/assets/email/press-start-2p.woff2') format('woff2'); }}
+  @font-face {{ font-family: 'Pixelify Sans'; font-style: normal; font-weight: 400 700; src: url('{site}/assets/email/pixelify-sans.woff2') format('woff2'); }}
+  @font-face {{ font-family: 'Pixelify Sans'; font-style: normal; font-weight: 400 700; src: url('{site}/assets/email/pixelify-sans-ext.woff2') format('woff2'); unicode-range: U+0100-024F; }}
+  @media only screen and (max-width: 600px) {{
+    .borda {{ padding-left: 20px !important; padding-right: 20px !important; }}
+    .fora {{ padding: 20px 10px !important; }}
+  }}
+</style>
+</head>
+<body style="margin:0;padding:0;background:{PX_NOITE};-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+<div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:{PX_NOITE};">{escape(previa)}&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{PX_NOITE}" style="background:{PX_NOITE};">
+<tr><td align="center" class="fora" style="padding:36px 16px;">
+  <!--[if mso]><table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td><![endif]-->
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+    <tr><td align="center" style="padding:0 0 22px;">
+      <a href="{site}" target="_blank" style="text-decoration:none;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td style="vertical-align:middle;padding-right:12px;"><img src="{_logo_url()}" width="30" height="27" alt="RONDO" style="display:block;border:0;outline:none;width:30px;height:27px;"></td>
+        <td style="vertical-align:middle;font-family:{PX_8BIT};font-size:14px;line-height:18px;letter-spacing:3px;color:{PX_TINTA};">RONDO</td>
+      </tr></table></a>
+    </td></tr>
+    <tr><td bgcolor="{PX_CONTORNO}" style="background:{PX_CONTORNO};padding:4px;">{imagem}</td></tr>
+    <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
+    <tr><td>{_quadro_pixel(cartao, PX_PAINEL, PX_LUZ, PX_SOMBRA)}</td></tr>
+    <tr><td style="padding:28px 24px 0;font-family:{PX_LETRA};font-size:12px;line-height:19px;color:{PX_TINTA3};" align="center">{rodape}</td></tr>
+    <tr><td style="padding:16px 24px 0;font-family:{PX_LETRA};font-size:12px;line-height:19px;color:{PX_TINTA3};" align="center">
+      <a href="{site}" target="_blank" style="{link}">userondo.com.br</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="{site}/termos" target="_blank" style="{link}">Termos de Uso</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="{site}/privacidade" target="_blank" style="{link}">Política de Privacidade</a>
+    </td></tr>
+    <tr><td style="padding:10px 24px 0;font-family:{PX_8BIT};font-size:9px;line-height:16px;letter-spacing:1px;color:{PX_TINTA3};" align="center">© {datetime.now().year} RONDO <span style="font-family:{PX_LETRA};font-size:12px;letter-spacing:0;">· Vença o você de ontem.</span></td></tr>
+  </table>
+  <!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>"""
+    return Mensagem(assunto, texto, html)
 
 
 # ---------- avisos de segurança (com o botão "Proteger minha conta") ----------
