@@ -25,8 +25,9 @@ def cliente():
 
 @pytest.fixture()
 def enviados(monkeypatch):
-    caixa: list[tuple[str, str, str]] = []
-    monkeypatch.setattr(servico_email, "enviar", lambda para, assunto, texto: caixa.append((para, assunto, texto)))
+    """os e-mails "enviados": (para, assunto, texto, extras), em que extras traz html, responder_a e nome"""
+    caixa: list[tuple[str, str, str, dict]] = []
+    monkeypatch.setattr(servico_email, "enviar", lambda para, assunto, texto, **kw: caixa.append((para, assunto, texto, kw)))
     return caixa
 
 
@@ -50,8 +51,17 @@ def test_sem_conta_com_email_guarda_e_encaminha(cliente, enviados):
     with Sessao() as s:
         m = s.query(MensagemSuporte).one()
         assert (m.assunto, m.email, m.nome, m.usuario_id) == ("reclamacao", "bia@x.com", "Bia", None)
-    assert [p for p, *_ in enviados] == ["rondooficial.dev@gmail.com"]
-    assert "Reclamação" in enviados[0][1] and "bia@x.com" in enviados[0][2] and "demorou muito" in enviados[0][2]
+    # a equipe recebe a mensagem (o Responder vai para a pessoa) e a pessoa recebe a confirmação com o protocolo
+    assert [p for p, *_ in enviados] == ["rondooficial.dev@gmail.com", "bia@x.com"]
+    equipe, pessoa = enviados
+    assert equipe[1] == f"[Suporte #{m.id}] Reclamação: Bia"
+    assert "bia@x.com" in equipe[2] and "demorou muito" in equipe[2] and "demorou muito" in equipe[3]["html"]
+    assert equipe[3]["responder_a"] == "bia@x.com"
+    assert pessoa[1] == f"Recebemos sua mensagem (protocolo #{m.id})"
+    assert pessoa[3]["responder_a"] == "suporte@userondo.com.br" and pessoa[3]["nome"] == "Suporte RONDO"
+    # sem conta, a confirmação não repete o texto nem o nome digitados (senão viraria um jeito de mandar spam pelo RONDO)
+    for parte in (pessoa[2], pessoa[3]["html"]):
+        assert "demorou muito" not in parte and "Bia" not in parte
 
 
 def test_na_conta_usa_o_email_da_conta_e_avisa_o_dono(cliente, enviados):
@@ -65,7 +75,11 @@ def test_na_conta_usa_o_email_da_conta_e_avisa_o_dono(cliente, enviados):
     with Sessao() as s:
         m = s.query(MensagemSuporte).one()
         assert m.email == "ana@x.com" and m.usuario_id is not None   # o e-mail da conta, não o digitado
-    assert sorted(p for p, *_ in enviados) == ["dono@x.com", "rondooficial.dev@gmail.com"]
+    assert sorted(p for p, *_ in enviados) == ["ana@x.com", "dono@x.com", "rondooficial.dev@gmail.com"]
+    # na conta (e-mail confirmado), a confirmação traz o primeiro nome e a cópia da mensagem
+    pessoa = next(e for e in enviados if e[0] == "ana@x.com")
+    assert "Olá, Ana!" in pessoa[2] and "Quando a loja vai abrir?" in pessoa[2] and "Quando a loja vai abrir?" in pessoa[3]["html"]
+    assert all(e[3]["responder_a"] == "ana@x.com" for e in enviados if e[0] != "ana@x.com")
 
 
 def test_mensagem_curta_ou_assunto_invalido(cliente, enviados):
@@ -76,7 +90,7 @@ def test_mensagem_curta_ou_assunto_invalido(cliente, enviados):
 
 
 def test_sem_email_configurado_a_mensagem_fica_guardada(cliente, monkeypatch):
-    def falha(*_):
+    def falha(*_, **__):
         raise servico_email.EmailIndisponivel("E-mail não configurado.")
     monkeypatch.setattr(servico_email, "enviar", falha)
     r = cliente.post("/suporte", json={"assunto": "problema", "mensagem": "A tela travou na loja.", "email": "c@x.com"})

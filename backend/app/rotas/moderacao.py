@@ -20,6 +20,7 @@ from app.esquemas_social import PaginaPessoas, PessoaOut
 from app.modelos import Bloqueio, Comentario, Denuncia, Notificacao, Post, Seguidor, Usuario
 from app.servicos import conta as servico_conta
 from app.servicos import email as servico_email
+from app.servicos import email_modelos
 from app.servicos import penalidades
 from app.servicos.social import ha_bloqueio, ms, pessoas_out, post_visivel
 
@@ -93,7 +94,8 @@ def _alvo(sessao: Session, uid: int, tipo: str, alvo_id: int) -> tuple[int, str 
 def _avisar_moderadores(emails: list[str], tipo: str, motivo: str) -> None:
     for para in emails:
         try:
-            servico_email.enviar(para, "RONDO: nova denúncia", f"Chegou uma denúncia ({tipo}, motivo: {motivo}). Abra o app em Perfil > Configurações > Denúncias para analisar.")
+            m = email_modelos.denuncia_equipe(tipo, motivo)
+            servico_email.enviar(para, m.assunto, m.texto, html=m.html)
         except servico_email.EmailIndisponivel:
             log.warning("Denúncia nova, mas o e-mail não está configurado para avisar o moderador.")
 

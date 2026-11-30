@@ -157,7 +157,9 @@ def test_redefinir_a_senha_por_codigo_tambem_avisa(cliente, caixa):
 
 def test_nome_no_aviso_nao_vira_html():
     from app.servicos.email_modelos import entrada_nova
-    m = entrada_nova("<img src=x>", "a@x.com", "hoje", "Chrome no Windows", "https://site/proteger-conta#t=abc")
+    # a saudação usa só o primeiro nome (até o primeiro espaço): por isso o "nome" de teste não tem espaço
+    m = entrada_nova("<b>Ana</b>", "a@x.com", "hoje", "<img src=x>", "https://site/proteger-conta#t=abc")
+    assert "<b>Ana</b>" not in m.html and "&lt;b&gt;Ana&lt;/b&gt;" in m.html
     assert "<img src=x>" not in m.html and "&lt;img src=x&gt;" in m.html
 
 
