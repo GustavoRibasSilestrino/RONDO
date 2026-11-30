@@ -32,6 +32,7 @@ export function ColecaoMascotes({ aoVerMissoes }: { aoVerMissoes: () => void }) 
   const avisar = useAviso();
   const [tenho, setTenho] = useState<Record<string, MascoteDaColecao> | null>(null);
   const [erro, setErro] = useState('');
+  const [demorando, setDemorando] = useState(false);
   const [aberto, setAberto] = useState<MascoteInfo | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [lapis, setLapis] = useState(0);                                  // lápis guardados na conta
@@ -62,6 +63,13 @@ export function ColecaoMascotes({ aoVerMissoes }: { aoVerMissoes: () => void }) 
   useEffect(() => { void carregar(); }, [estado.recompensasPedidas?.length]);   // eslint-disable-line react-hooks/exhaustive-deps
   // e quando o mascote escolhido ganha XP de um treino (a barra de nível dele anda)
   useEffect(() => aoGanharXp(() => { void carregar(); }), [carregar]);
+
+  // a coleção não chegou em 4 s: o servidor estava dormindo (avisa, para não parecer travado)
+  useEffect(() => {
+    if (tenho !== null || erro) { setDemorando(false); return undefined; }
+    const t = setTimeout(() => setDemorando(true), 4000);
+    return () => clearTimeout(t);
+  }, [tenho, erro]);
 
   const n = tenho ? Object.keys(tenho).length : 0;
   const escolher = async (chave: string | null) => {
@@ -161,7 +169,13 @@ export function ColecaoMascotes({ aoVerMissoes }: { aoVerMissoes: () => void }) 
             <T tam={14} centro>{erro}</T>
             <Botao pequeno tipo="fantasma" titulo="Tentar de novo" aoPressionar={carregar} />
           </View>
-        ) : <ActivityIndicator color={cores.destaque2} style={{ marginVertical: 24 }} />
+        ) : (
+          <View style={{ alignItems: 'center', gap: 10, paddingVertical: 20 }}>
+            <ActivityIndicator color={cores.destaque2} />
+            {/* o servidor dorme quando ninguém usa (plano grátis) e leva até um minuto para acordar: depois de 4 s, avisa */}
+            {demorando ? <T tam={13} cor={cores.texto2} centro style={{ lineHeight: 18 }}>O servidor está acordando. Isso pode levar até um minuto, só na primeira vez.</T> : null}
+          </View>
+        )
       ) : (
         RARIDADES.map((r, linha) => {
           const daLinha = TODOS_MASCOTES.filter((m) => m.linha === linha);
