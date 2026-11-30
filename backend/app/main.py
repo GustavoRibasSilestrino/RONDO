@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 
+from app import acordado
 from app.concorrencia import LimiteDeConcorrencia
 from app.config import config
 from app.limite import LimiteDeRequisicoes
@@ -67,3 +68,9 @@ app.include_router(suporte.router)
 @app.get("/saude")
 def saude():
     return {"status": "ok"}
+
+
+@app.on_event("startup")
+async def manter_acordado():
+    """no Render, o servidor chama o próprio endereço público a cada 10 minutos para não dormir (veja app/acordado.py)"""
+    app.state.acordado = acordado.iniciar()
