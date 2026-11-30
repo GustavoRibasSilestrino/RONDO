@@ -256,3 +256,17 @@ def test_pedidos_saem_depois_de_5_anos(cliente, stripe):
         limpar_vencidos(s, forcar=True)
         s.commit()
         assert s.query(Pedido).count() == 0
+
+
+def test_lapis_nao_sai_de_graca_e_estado_da_loja(cliente, stripe, monkeypatch):
+    ana = _conta(cliente)
+    dono = _conta(cliente, "dono@x.com", dono=True)
+    assert cliente.get("/loja/estado").json() == {"aberta": False}   # chave de teste: não é venda de verdade
+    monkeypatch.setattr(servico_loja, "ABERTA", True)
+    assert cliente.get("/loja/estado").json() == {"aberta": False}
+    monkeypatch.setattr(config(), "stripe_secret_key", "sk_live_simulada")
+    assert cliente.get("/loja/estado").json() == {"aberta": True}
+    # com a Stripe ligada, o lápis (ainda sem pagamento) não sai de graça para ninguém além do dono
+    assert cliente.post("/loja/lapis", headers=ana).status_code == 403
+    assert cliente.get("/loja/colecao", headers=ana).json()["pode_comprar"] is False
+    assert cliente.post("/loja/lapis", headers=dono).status_code == 201

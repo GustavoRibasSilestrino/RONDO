@@ -187,6 +187,8 @@ export const minhaColecao = (token: string) => chamar<{ total: number; mascotes:
 /* o pagamento pela Stripe (desde 2026-11-30; backend/app/servicos/pagamento.py): começar a compra devolve a página de pagamento
    da Stripe; de volta ao site (/loja?pedido=<id>), a loja pergunta como está o pedido até ele ficar pago */
 export type StatusPedido = "aberto" | "pago" | "falhou" | "vencido";
+/* a loja está vendendo de verdade? (público; o site tira o aviso de "prévia" quando ela abre) */
+export const estadoDaLoja = () => chamar<{ aberta: boolean }>("GET", "/loja/estado");
 export const iniciarPagamento = (token: string, linha: number, coluna: number) => chamar<{ pedido: number; url: string }>("POST", "/loja/checkout", { linha, coluna }, token);
 export const verPedido = (token: string, pedido: number) => chamar<{ id: number; status: StatusPedido; linha: number; coluna: number; quantidade: number }>("GET", `/loja/pedido/${pedido}`, undefined, token);
 

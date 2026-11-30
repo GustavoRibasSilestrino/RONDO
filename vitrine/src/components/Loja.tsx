@@ -17,6 +17,7 @@ import { minhaColecao, verPedido, type MascoteDaConta } from "../lib/api";
 import { contaRecusada, useConta } from "../lib/conta";
 import { ENTRAR_LOJA } from "../lib/rotas";
 import { ContaMenu } from "./Conta";
+import { useLojaAberta } from "../lib/lojaAberta";
 import { LojaComprar, mascoteLembrado, type VoltaDoPagamento } from "./LojaComprar";
 import { LojaLapis } from "./LojaExtras";
 import { Estrelas, Mascote } from "./LojaPartes";
@@ -100,6 +101,7 @@ export default function Loja() {
   const { conta, token } = useConta();
   const { colecao, nomes, somar, podeComprar, podeComprarMascote, lapis, setLapis, teste } = useColecao();
   const [volta, setVolta] = useState<VoltaDoPagamento | null>(null);
+  const aberta = useLojaAberta();
 
   /* de volta da página de pagamento da Stripe (/loja?pedido=<id>): a tela de compra abre de novo nesse mascotinho, para
      confirmar o pagamento (ou dizer que a pessoa desistiu). O endereço volta a ser só /loja. */
@@ -173,7 +175,9 @@ export default function Loja() {
               </nav>
               <p className="loja-nota" aria-live="polite">
                 {conta ? <>Na sua conta: <b>{colecao.size} de {TOTAL_MASCOTES}</b>. Os seus ficam marcados na vitrine. </> : null}
-                Loja em prévia: nada é cobrado. Quando a venda abrir, a compra será só para maiores de 18 anos.
+                {aberta
+                  ? "Pagamento seguro pela Stripe: cartão, Pix, Apple Pay ou Google Pay. Compra só para maiores de 18 anos."
+                  : "Loja em prévia: nada é cobrado. Quando a venda abrir, a compra será só para maiores de 18 anos."}
               </p>
             </div>
           </div>
@@ -227,7 +231,7 @@ export default function Loja() {
       </main>
 
       <footer className="loja-rodape">
-        <p>Os preços são uma estimativa e podem mudar até a abertura da loja.</p>
+        <p>{aberta ? <>Preços finais, já com as tarifas de pagamento. Arrependimento em até 7 dias: <a href="/reembolso">Cancelamento e reembolso</a>.</> : "Os preços são uma estimativa e podem mudar até a abertura da loja."}</p>
         <p><a href="/">Voltar ao site</a><a href="/termos">Termos de Uso</a><a href="/privacidade">Privacidade</a></p>
       </footer>
 

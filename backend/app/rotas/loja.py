@@ -45,6 +45,18 @@ def comprar(dados: ComprarMascoteIn, usuario: Usuario = Depends(usuario_atual), 
         raise HTTPException(404, "Esse mascotinho não está à venda.")
 
 
+def _pode_lapis(papel: str) -> bool:
+    """o lápis ainda não passa pela Stripe: com o pagamento ligado, só o dono pega (de graça, para testar), mesmo com a loja
+    aberta; sem a Stripe vale a regra antiga (loja aberta: todos; fechada: só o dono)"""
+    return papel == "dono" or (servico_loja.ABERTA and not pagamento.ativo())
+
+
+@router.get("/estado")
+def estado():
+    """A loja está vendendo de verdade? (público: o site mostra ou tira o aviso de "prévia" antes de a pessoa entrar)"""
+    return {"aberta": servico_loja.ABERTA and pagamento.ativo() and not pagamento.modo_teste()}
+
+
 def _volta(request: Request) -> str:
     """para onde a pessoa volta depois de pagar: o site de onde ela veio, se for um dos endereços do RONDO; senão, o site"""
     origem = (request.headers.get("origin") or "").rstrip("/")
@@ -96,7 +108,7 @@ def colecao(usuario: Usuario = Depends(usuario_atual), sessao: Session = Depends
     return ColecaoOut(
         total=servico_loja.TOTAL,
         mascotes=[_mascote(m.linha, m.coluna, m.quantidade, m.nome, m.xp) for m in servico_loja.colecao(sessao, usuario.id)],
-        pode_comprar=servico_loja.pode_comprar(usuario.papel),
+        pode_comprar=_pode_lapis(usuario.papel),
         pode_comprar_mascote=pagamento.pode_pagar(usuario.papel) if pagamento.ativo() else servico_loja.pode_comprar_mascote(),
         pagamento_teste=pagamento.ativo() and pagamento.modo_teste(),
         escolhido=usuario.mascote,
@@ -134,7 +146,7 @@ def escolher_mascote(dados: EscolherMascoteIn, usuario: Usuario = Depends(usuari
 def comprar_lapis(usuario: Usuario = Depends(usuario_atual), sessao: Session = Depends(obter_sessao)):
     """Compra um lápis: ele fica guardado na conta e aparece na aba Coleção do app. Segue a mesma regra dos pacotes:
     com a loja fechada, só o dono compra."""
-    if not servico_loja.pode_comprar(usuario.papel):
+    if not _pode_lapis(usuario.papel):
         raise HTTPException(403, servico_loja.MSG_FECHADA)
     return LapisOut(lapis=servico_loja.comprar_lapis(sessao, usuario.id))
 
