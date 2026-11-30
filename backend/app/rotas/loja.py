@@ -8,17 +8,22 @@ O resgate de código fica pronto para vales-presente e promoções (hoje ningué
 
 Desde 2026-11-19: o lápis (comprado aqui, dá um nome próprio a um mascote da coleção) e a troca de repetidos entre duas
 contas (proposta, aceite, recusa e cancelamento)."""
-from fastapi import APIRouter, Depends, HTTPException
+from datetime import date
+
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from app.banco import obter_sessao
+from app.config import config
 from app.deps import usuario_atual
 from app.esquemas import (
-    CasaMascote, ColecaoOut, ComprarMascoteIn, EscolherMascoteIn, LapisOut, MascoteOut, NomeMascoteIn, NomeMascoteOut, PessoaDaTroca,
-    RecompensaIn, RecompensaOut, RepetidosOut, ResgatarIn, TrocaIn, TrocaOut, TrocasOut, XpTreinosIn, XpTreinosOut,
+    CasaMascote, CheckoutOut, ColecaoOut, ComprarMascoteIn, EscolherMascoteIn, LapisOut, MascoteOut, NomeMascoteIn, NomeMascoteOut, PessoaDaTroca,
+    PedidoOut, RecompensaIn, RecompensaOut, RepetidosOut, ResgatarIn, TrocaIn, TrocaOut, TrocasOut, XpTreinosIn, XpTreinosOut, idade_em,
 )
-from app.modelos import Troca, Usuario
+from app.legal import MAIORIDADE
+from app.modelos import Pedido, Troca, Usuario
 from app.servicos import loja as servico_loja
+from app.servicos import pagamento
 from app.servicos.social import ha_bloqueio, notificar
 
 router = APIRouter(prefix="/loja", tags=["loja"])
@@ -30,12 +35,49 @@ def _mascote(linha: int, coluna: int, quantidade: int, nome: str | None = None, 
 
 @router.post("/comprar", response_model=MascoteOut, status_code=201)
 def comprar(dados: ComprarMascoteIn, usuario: Usuario = Depends(usuario_atual), sessao: Session = Depends(obter_sessao)):
+    if pagamento.ativo():   # com a Stripe ligada, o mascotinho só sai pago (POST /loja/checkout); nunca de graça por aqui
+        raise HTTPException(403, "A compra é feita pelo pagamento. Atualize a página e tente de novo.")
     if not servico_loja.pode_comprar_mascote():   # fechada para todas as contas (até a do dono) enquanto a loja não abre
         raise HTTPException(403, servico_loja.MSG_FECHADA)
     try:
         return _mascote(*servico_loja.comprar_mascote(sessao, usuario.id, dados.linha, dados.coluna))
     except servico_loja.MascoteInexistente:
         raise HTTPException(404, "Esse mascotinho não está à venda.")
+
+
+def _volta(request: Request) -> str:
+    """para onde a pessoa volta depois de pagar: o site de onde ela veio, se for um dos endereços do RONDO; senão, o site"""
+    origem = (request.headers.get("origin") or "").rstrip("/")
+    permitidas = {o.strip().rstrip("/") for o in config().origens_permitidas.split(",") if o.strip()}
+    return origem if origem in permitidas else config().site_url.rstrip("/")
+
+
+@router.post("/checkout", response_model=CheckoutOut, status_code=201)
+def checkout(dados: ComprarMascoteIn, request: Request, usuario: Usuario = Depends(usuario_atual), sessao: Session = Depends(obter_sessao)):
+    """Começa a compra de um mascotinho: cria o pedido e devolve a página de pagamento da Stripe (servicos/pagamento.py)."""
+    if not pagamento.pode_pagar(usuario.papel):
+        raise HTTPException(403, servico_loja.MSG_FECHADA)
+    if usuario.nascimento and idade_em(usuario.nascimento, date.today()) < MAIORIDADE:   # a compra é só para maiores de idade
+        raise HTTPException(403, "A compra de mascotinhos é só para maiores de 18 anos.")
+    try:
+        pedido, url = pagamento.criar_checkout(sessao, usuario, dados.linha, dados.coluna, _volta(request))
+    except servico_loja.MascoteInexistente:
+        raise HTTPException(404, "Esse mascotinho não está à venda.")
+    except pagamento.PagamentoIndisponivel:
+        raise HTTPException(503, "O pagamento está fora do ar agora. Tente de novo daqui a pouco.")
+    return CheckoutOut(pedido=pedido.id, url=url)
+
+
+@router.get("/pedido/{pedido_id}", response_model=PedidoOut)
+def ver_pedido(pedido_id: int, usuario: Usuario = Depends(usuario_atual), sessao: Session = Depends(obter_sessao)):
+    """Como está o pagamento de um pedido da conta (o site pergunta quando a pessoa volta da Stripe). Ainda aberto, o
+    servidor confere direto na Stripe e, se já foi pago, entrega o mascotinho."""
+    pedido = sessao.get(Pedido, pedido_id)
+    if pedido is None or pedido.usuario_id != usuario.id:
+        raise HTTPException(404, "Pedido não encontrado.")
+    pedido = pagamento.conferir(sessao, pedido)
+    quantidade = servico_loja._quantos(sessao, usuario.id, pedido.linha, pedido.coluna) if pedido.status == "pago" else 0
+    return PedidoOut(id=pedido.id, status=pedido.status, linha=pedido.linha, coluna=pedido.coluna, quantidade=quantidade)
 
 
 @router.post("/resgatar", response_model=MascoteOut)
@@ -55,7 +97,8 @@ def colecao(usuario: Usuario = Depends(usuario_atual), sessao: Session = Depends
         total=servico_loja.TOTAL,
         mascotes=[_mascote(m.linha, m.coluna, m.quantidade, m.nome, m.xp) for m in servico_loja.colecao(sessao, usuario.id)],
         pode_comprar=servico_loja.pode_comprar(usuario.papel),
-        pode_comprar_mascote=servico_loja.pode_comprar_mascote(),
+        pode_comprar_mascote=pagamento.pode_pagar(usuario.papel) if pagamento.ativo() else servico_loja.pode_comprar_mascote(),
+        pagamento_teste=pagamento.ativo() and pagamento.modo_teste(),
         escolhido=usuario.mascote,
         lapis=usuario.lapis,
     )

@@ -175,14 +175,20 @@ export type AssuntoSuporte = "problema" | "conta" | "loja" | "dados" | "denuncia
 export const enviarSuporte = (d: { assunto: AssuntoSuporte; mensagem: string; email?: string; nome?: string }, token: string | null) =>
   chamar<{ status: string }>("POST", "/suporte", d, token);
 
-/* ---------- loja de browniezinhos (backend/app/rotas/loja.py) ----------
+/* ---------- loja de mascotinhos de treino (backend/app/rotas/loja.py) ----------
    Comprar e ver a coleção pedem a conta (o token da sessão, o mesmo do app; ver lib/conta.ts). */
 export type MascoteDaConta = { linha: number; coluna: number; raridade: Raridade; quantidade: number; nome?: string | null };
 
 /* compra o mascote escolhido (desde 2026-11-27 a loja vende cada um separado, sem sorteio): ele já vai para a conta */
 export const comprarMascote = (token: string, linha: number, coluna: number) => chamar<MascoteDaConta>("POST", "/loja/comprar", { linha, coluna }, token);
 /* a coleção e o que a conta pode comprar: o lápis (fechado, só o dono compra) e os mascotes (fechados para todos até a venda abrir) */
-export const minhaColecao = (token: string) => chamar<{ total: number; mascotes: MascoteDaConta[]; pode_comprar?: boolean; pode_comprar_mascote?: boolean; lapis?: number }>("GET", "/loja/colecao", undefined, token);
+export const minhaColecao = (token: string) => chamar<{ total: number; mascotes: MascoteDaConta[]; pode_comprar?: boolean; pode_comprar_mascote?: boolean; lapis?: number; pagamento_teste?: boolean }>("GET", "/loja/colecao", undefined, token);
+
+/* o pagamento pela Stripe (desde 2026-11-30; backend/app/servicos/pagamento.py): começar a compra devolve a página de pagamento
+   da Stripe; de volta ao site (/loja?pedido=<id>), a loja pergunta como está o pedido até ele ficar pago */
+export type StatusPedido = "aberto" | "pago" | "falhou" | "vencido";
+export const iniciarPagamento = (token: string, linha: number, coluna: number) => chamar<{ pedido: number; url: string }>("POST", "/loja/checkout", { linha, coluna }, token);
+export const verPedido = (token: string, pedido: number) => chamar<{ id: number; status: StatusPedido; linha: number; coluna: number; quantidade: number }>("GET", `/loja/pedido/${pedido}`, undefined, token);
 
 /* o lápis (desde 2026-11-19): comprado aqui, fica guardado na conta; no app, na aba Coleção, dá um nome próprio a um mascote */
 export const comprarLapis = (token: string) => chamar<{ lapis: number }>("POST", "/loja/lapis", undefined, token);

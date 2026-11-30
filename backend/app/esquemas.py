@@ -240,6 +240,22 @@ class ColecaoOut(BaseModel):
     pode_comprar_mascote: bool = False   # a compra de mascotes está liberada (fechada para todas as contas até a loja abrir)
     escolhido: str | None = None # o mascote que a conta mostra, "linha-coluna"
     lapis: int = 0               # lápis guardados na conta (cada um dá um nome novo a um mascote)
+    pagamento_teste: bool = False   # a compra passa pela Stripe no modo de teste (nada é cobrado de verdade)
+
+
+class CheckoutOut(BaseModel):
+    """a página de pagamento da Stripe para este pedido (servicos/pagamento.py)"""
+    pedido: int
+    url: str
+
+
+class PedidoOut(BaseModel):
+    """como está um pedido: aberto (esperando o pagamento), pago (o mascotinho já está na coleção), falhou ou vencido"""
+    id: int
+    status: str
+    linha: int
+    coluna: int
+    quantidade: int = 0          # pago: quantos desse mascote a conta tem agora
 
 
 class LapisOut(BaseModel):

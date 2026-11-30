@@ -33,5 +33,11 @@ services:
         sync: false
       - key: AZURE_SPEECH_REGION   # ex.: brazilsouth ou eastus (a região do recurso Speech)
         sync: false
+      # pagamento dos mascotinhos pela Stripe (backend/app/servicos/pagamento.py): a chave secreta (sk_test_... ou sk_live_...)
+      # e o segredo do webhook (whsec_..., do endereço /pagamentos/stripe). Preencha no painel; nunca no código
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
       - key: ORIGENS_PERMITIDAS
         value: https://yesteryou.vercel.app,https://rondo-app-eight.vercel.app,https://userondo.vercel.app,https://userondo.com.br,https://www.userondo.com.br

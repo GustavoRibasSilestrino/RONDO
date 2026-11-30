@@ -13,11 +13,11 @@
 import { useCallback, useEffect, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { alternarSom, assinarSom, clique, pararMusica, somLigado, tocarMusica } from "../lib/somLoja";
 import { COLUNAS, RARIDADES, TOTAL_MASCOTES, chaveDe, mascoteDe, nomeDe, preco, type Mascote as MascoteDaLoja } from "../data/loja";
-import { minhaColecao, type MascoteDaConta } from "../lib/api";
+import { minhaColecao, verPedido, type MascoteDaConta } from "../lib/api";
 import { contaRecusada, useConta } from "../lib/conta";
 import { ENTRAR_LOJA } from "../lib/rotas";
 import { ContaMenu } from "./Conta";
-import { LojaComprar, mascoteLembrado } from "./LojaComprar";
+import { LojaComprar, mascoteLembrado, type VoltaDoPagamento } from "./LojaComprar";
 import { LojaLapis } from "./LojaExtras";
 import { Estrelas, Mascote } from "./LojaPartes";
 import { Nome } from "./ui";
@@ -32,8 +32,9 @@ function useColecao() {
   const [podeComprar, setPodeComprar] = useState<boolean | null>(null);
   const [podeComprarMascote, setPodeComprarMascote] = useState<boolean | null>(null);
   const [lapis, setLapis] = useState(0);
+  const [teste, setTeste] = useState(false);   // o pagamento está no modo de teste da Stripe
   useEffect(() => {
-    if (!token) { setColecao(new Map()); setNomes(new Map()); setPodeComprar(null); setPodeComprarMascote(null); setLapis(0); return; }
+    if (!token) { setColecao(new Map()); setNomes(new Map()); setPodeComprar(null); setPodeComprarMascote(null); setLapis(0); setTeste(false); return; }
     let vale = true;
     minhaColecao(token)
       .then((c) => {
@@ -43,12 +44,13 @@ function useColecao() {
         setPodeComprar(c.pode_comprar ?? true);
         setPodeComprarMascote(c.pode_comprar_mascote ?? false);
         setLapis(c.lapis ?? 0);
+        setTeste(!!c.pagamento_teste);
       })
       .catch((e: { status?: number }) => { if (vale && e.status === 401) contaRecusada(); });
     return () => { vale = false; };
   }, [token]);
   const somar = useCallback((m: MascoteDaConta) => setColecao((c) => new Map(c).set(chaveDe(m.linha, m.coluna), m.quantidade)), []);
-  return { colecao, nomes, somar, podeComprar, podeComprarMascote, lapis, setLapis };
+  return { colecao, nomes, somar, podeComprar, podeComprarMascote, lapis, setLapis, teste };
 }
 
 /* no topo da loja: a conta (com o menu de abrir o app e sair) ou um "Entrar" discreto, para quem quer entrar antes de
@@ -94,9 +96,29 @@ export default function Loja() {
   /* a música de jogo toca enquanto a pessoa está na loja (pedido do dono em 2026-11-19) */
   useEffect(() => { tocarMusica(); return () => pararMusica(); }, []);
   const [escolhido, setEscolhido] = useState<MascoteDaLoja | null>(null);
-  const fechar = useCallback(() => setEscolhido(null), []);
-  const { conta } = useConta();
-  const { colecao, nomes, somar, podeComprar, podeComprarMascote, lapis, setLapis } = useColecao();
+  const fechar = useCallback(() => { setEscolhido(null); setVolta(null); }, []);
+  const { conta, token } = useConta();
+  const { colecao, nomes, somar, podeComprar, podeComprarMascote, lapis, setLapis, teste } = useColecao();
+  const [volta, setVolta] = useState<VoltaDoPagamento | null>(null);
+
+  /* de volta da página de pagamento da Stripe (/loja?pedido=<id>): a tela de compra abre de novo nesse mascotinho, para
+     confirmar o pagamento (ou dizer que a pessoa desistiu). O endereço volta a ser só /loja. */
+  useEffect(() => {
+    const busca = new URLSearchParams(window.location.search);
+    const pedido = Number(busca.get("pedido"));
+    if (!pedido || !token) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    mascoteLembrado();   // o lembrete da ida para a Stripe já cumpriu o papel
+    verPedido(token, pedido)
+      .then((p) => {
+        if (!COLUNAS[p.linha]?.includes(p.coluna)) return;
+        setVolta({ pedido, cancelado: busca.get("cancelado") === "1" && p.status !== "pago" });
+        setEscolhido(mascoteDe(p.linha, p.coluna));
+      })
+      .catch(() => undefined);
+    // só ao chegar na loja (com a conta já carregada)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
   useEffect(() => { document.title = "Mascotinhos de treino · RONDO"; }, []);
 
   /* de volta da tela de entrar: o mascote que a pessoa ia comprar abre de novo, já com a conta (se ela voltou sem entrar,
@@ -211,7 +233,7 @@ export default function Loja() {
 
       <LojaComprar
         mascote={escolhido} tem={escolhido ? colecao.get(chaveDe(escolhido.linha, escolhido.coluna)) ?? 0 : 0}
-        aoFechar={fechar} aoGuardar={somar} podeComprar={podeComprarMascote}
+        aoFechar={fechar} aoGuardar={somar} podeComprar={podeComprarMascote} teste={teste} volta={volta}
       />
     </div>
   );

@@ -74,7 +74,7 @@ def test_loja_fechada_ninguem_compra_mascote(cliente, monkeypatch):
     for h in (ana, dono):
         r = cliente.post("/loja/comprar", json={"linha": 2, "coluna": 5}, headers=h)
         assert r.status_code == 403 and "em breve" in r.json()["detail"]
-    assert cliente.get("/loja/colecao", headers=ana).json() == {"total": 57, "mascotes": [], "pode_comprar": False, "pode_comprar_mascote": False, "escolhido": None, "lapis": 0}
+    assert cliente.get("/loja/colecao", headers=ana).json() == {"total": 57, "mascotes": [], "pode_comprar": False, "pode_comprar_mascote": False, "escolhido": None, "lapis": 0, "pagamento_teste": False}
     do_dono = cliente.get("/loja/colecao", headers=dono).json()
     assert do_dono["pode_comprar_mascote"] is False and do_dono["pode_comprar"] is True
     with Sessao() as s:

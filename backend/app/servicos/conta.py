@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.legal import RETENCAO_NOTIFICACOES, RETENCAO_RESGATES, RETENCAO_SUPORTE
 from app.modelos import (
-    AparelhoConhecido, Assinatura, CodigoReserva, Bloqueio, Clube, Comentario, Consentimento, Curtida, DadoUsuario, Denuncia, Desafio, Mascote, Membro, MensagemSuporte, Notificacao, Participante, Penalidade, Post, Recompensa, RedefinicaoSenha, Resgate, Seguidor, Troca, Usuario,
+    AparelhoConhecido, Assinatura, CodigoReserva, Bloqueio, Clube, Comentario, Consentimento, Curtida, DadoUsuario, Denuncia, Desafio, Mascote, Membro, MensagemSuporte, Notificacao, Participante, Pedido, Penalidade, Post, Recompensa, RedefinicaoSenha, Resgate, Seguidor, Troca, Usuario,
 )
 from app.servicos.loja import RARIDADES
 from app.servicos import midia as servico_midia
@@ -77,6 +77,11 @@ def exportar(sessao: Session, u: Usuario) -> dict:
             {"assunto": m.assunto, "mensagem": m.mensagem, "email": m.email, "enviada_em": _data(m.criado_em)}
             for m in todos(MensagemSuporte, MensagemSuporte.usuario_id == uid)
         ],
+        "compras_na_loja": [
+            {"pedido": p.id, "linha": p.linha, "coluna": p.coluna, "valor_centavos": p.valor, "status": p.status,
+             "email": p.email, "criado_em": _data(p.criado_em), "pago_em": _data(p.pago_em)}
+            for p in todos(Pedido, Pedido.usuario_id == uid)
+        ],
         "codigos_resgatados_na_loja": [
             {"codigo": r.codigo, "pacote": r.pacote, "linha": r.linha, "coluna": r.coluna, "aberto_em": _data(r.criado_em), "resgatado_em": _data(r.resgatado_em)}
             for r in todos(Resgate, Resgate.usuario_id == uid)
@@ -116,6 +121,8 @@ def apagar_conta(sessao: Session, u: Usuario) -> None:
     sessao.execute(delete(Troca).where(or_(Troca.de_id == uid, Troca.para_id == uid)))
     sessao.execute(delete(Resgate).where(Resgate.usuario_id == uid))
     sessao.execute(delete(MensagemSuporte).where(MensagemSuporte.usuario_id == uid))
+    # as compras ficam (são o registro das vendas, que a lei manda guardar), só sem o vínculo com a conta
+    sessao.execute(update(Pedido).where(Pedido.usuario_id == uid).values(usuario_id=None))
     sessao.execute(delete(Consentimento).where(Consentimento.usuario_id == uid))
     sessao.execute(delete(RedefinicaoSenha).where(RedefinicaoSenha.usuario_id == uid))
     sessao.execute(delete(AparelhoConhecido).where(AparelhoConhecido.usuario_id == uid))
