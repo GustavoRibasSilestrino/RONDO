@@ -229,3 +229,8 @@ def test_foto_de_perfil_recusa_endereco_de_fora_e_de_outra_pessoa(cliente, monke
     for foto in ("https://evil.example.com/x.jpg", f"{prefixo}99999/x.jpg", "javascript:alert(1)"):
         assert cliente.patch("/me/perfil", json={"foto": foto}, headers=ana).status_code == 422
     assert cliente.get("/auth/eu", headers=ana).json()["foto"] is None
+
+
+def test_saude_do_banco_para_o_monitor(cliente):
+    r = cliente.get("/saude/banco")
+    assert r.status_code == 200 and r.json() == {"status": "ok"}

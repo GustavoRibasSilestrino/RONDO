@@ -71,6 +71,21 @@ def saude():
     return {"status": "ok"}
 
 
+@app.get("/saude/banco")
+def saude_do_banco():
+    """Para o monitor de queda (UptimeRobot, desde 2026-12-01): além de a API estar no ar, confere que o banco responde.
+    503 se o banco não responder (ex.: o Supabase pausado ou fora do ar). O /saude continua leve (o auto-ping usa ele)."""
+    from sqlalchemy import text
+
+    from app.banco import engine
+    try:
+        with engine.connect() as c:
+            c.execute(text("SELECT 1"))
+    except Exception:   # qualquer falha de conexão vira 503, sem detalhe para fora
+        return JSONResponse({"status": "banco fora do ar"}, status_code=503)
+    return {"status": "ok"}
+
+
 @app.on_event("startup")
 async def manter_acordado():
     """no Render, o servidor chama o próprio endereço público a cada 10 minutos para não dormir (veja app/acordado.py)"""
