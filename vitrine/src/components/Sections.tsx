@@ -192,7 +192,12 @@ export function Footer() {
         <div className="footer-grid">
           <div>
             <a href="#" className="logo" aria-label="RONDO"><Mark /></a>
-            <p style={{ marginTop: ".7rem" }}>Compita com quem você foi ontem.</p>
+            {/* uma referência discreta à fé do dono (pedido dele, 2026-12-01): Filipenses 3.13-14, que é a ideia do RONDO
+                ("vença o você de ontem"). Só a citação, sem destaque; o texto aparece ao passar o mouse */}
+            <p style={{ marginTop: ".7rem" }}>
+              Compita com quem você foi ontem.{" "}
+              <span className="versiculo" title="Esquecendo o que ficou para trás e avançando para o que está à frente, sigo em direção ao alvo.">Fp 3.13-14</span>
+            </p>
           </div>
           <nav className="footer-links" aria-label="Rodapé"><a href="#recursos">Recursos</a><a href="#recado">Recado de voz</a><a href="#profissionais">Profissionais</a><a href="#planos">Planos</a><a href="#suporte">Suporte</a></nav>
           <nav className="footer-links" aria-label="Legal">

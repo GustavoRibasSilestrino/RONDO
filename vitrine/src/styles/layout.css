@@ -94,3 +94,7 @@
   .footer { margin-top: 4rem; padding-top: 2.6rem; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 2.5rem); }
   .footer-grid { gap: 1.6rem; }
 }
+
+/* a citação discreta de Filipenses 3.13-14 no rodapé (2026-12-01): pequena e apagada, como uma assinatura */
+.versiculo { font-size: .78em; letter-spacing: .04em; color: var(--ink-3); opacity: .75; white-space: nowrap; cursor: help; }
+.loja-rodape .versiculo { display: block; margin-top: .9rem; color: inherit; opacity: .55; }
