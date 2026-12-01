@@ -98,7 +98,7 @@ export function LojaComprar({ mascote, tem = 0, aoFechar, aoGuardar, podeComprar
         const p = await verPedido(token, pedidoAlvo);
         if (!vale) return;
         if (p.status === "pago") {
-          aoGuardar({ linha: p.linha, coluna: p.coluna, raridade: mascote.raridade, quantidade: p.quantidade });
+          aoGuardar({ linha: p.linha ?? mascote.linha, coluna: p.coluna ?? mascote.coluna, raridade: mascote.raridade, quantidade: p.quantidade });
           setQuantos(p.quantidade);
           if (!reduceMotion) { setClareando(true); clarao(); window.setTimeout(() => setClareando(false), CLARAO_MS); }
           recompensa(mascote.raridade);

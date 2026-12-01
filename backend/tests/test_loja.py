@@ -209,6 +209,8 @@ def test_precos_iguais_aos_do_site():
         assert linha, raridade
         assert re.search(rf"quantos:\s*{quantos}\b", linha.group(0)), raridade
         assert re.search(rf"centavos:\s*{centavos}\b", linha.group(0)), raridade
+    lapis = re.search(r"LAPIS\s*=\s*\{[^}]*centavos:\s*(\d+)", texto)   # o lápis também (pago desde 2026-12-01)
+    assert lapis and int(lapis.group(1)) == loja.PRECO_LAPIS
 
 
 # ---------- brownies de recompensa (no lugar das medalhas, desde 2026-11-19) ----------

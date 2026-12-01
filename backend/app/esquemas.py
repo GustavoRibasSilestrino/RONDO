@@ -251,12 +251,13 @@ class CheckoutOut(BaseModel):
 
 
 class PedidoOut(BaseModel):
-    """como está um pedido: aberto (esperando o pagamento), pago (o mascotinho já está na coleção), falhou ou vencido"""
+    """como está um pedido: aberto (esperando o pagamento), pago (já entregue), falhou, vencido, reembolsado ou contestado"""
     id: int
     status: str
-    linha: int
-    coluna: int
-    quantidade: int = 0          # pago: quantos desse mascote a conta tem agora
+    item: str = "mascote"        # mascote ou lapis
+    linha: int | None = None     # o mascotinho (vazio no lápis)
+    coluna: int | None = None
+    quantidade: int = 0          # pago: quantos desse mascote (ou quantos lápis) a conta tem agora
 
 
 class LapisOut(BaseModel):

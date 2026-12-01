@@ -75,13 +75,26 @@ def _stripe(metodo: str, caminho: str, dados: dict | None = None) -> dict:
 
 
 def criar_checkout(sessao: Session, usuario: Usuario, linha: int, coluna: int, volta: str) -> tuple[Pedido, str]:
-    """Cria o pedido e o pagamento embutido da Stripe. Devolve (pedido, client_secret da sessão). `volta` é o site para onde
-    a pessoa volta se a forma de pagamento precisar sair dele (o endereço do próprio site, conferido por quem chama)."""
+    """Cria o pedido de um mascotinho e o pagamento embutido da Stripe. Devolve (pedido, client_secret da sessão). `volta` é
+    o site para onde a pessoa volta se a forma de pagamento precisar sair dele (o endereço do próprio site, conferido por
+    quem chama)."""
     if not servico_loja.existe(linha, coluna):
         raise servico_loja.MascoteInexistente
     raridade = servico_loja.RARIDADES[linha][0]
-    valor = servico_loja.PRECOS[linha]
-    pedido = Pedido(usuario_id=usuario.id, email=usuario.email, linha=linha, coluna=coluna, valor=valor, teste=modo_teste())
+    pedido = Pedido(usuario_id=usuario.id, email=usuario.email, item="mascote", linha=linha, coluna=coluna,
+                    valor=servico_loja.PRECOS[linha], teste=modo_teste())
+    return _abrir(sessao, usuario, pedido, f"Mascotinho de treino {NOMES_RARIDADE.get(raridade, raridade)}",
+                  "Item digital colecionável do RONDO, entregue na hora na sua conta.", volta)
+
+
+def criar_checkout_lapis(sessao: Session, usuario: Usuario, volta: str) -> tuple[Pedido, str]:
+    """O mesmo, para um lápis de nome (desde 2026-12-01)."""
+    pedido = Pedido(usuario_id=usuario.id, email=usuario.email, item="lapis", valor=servico_loja.PRECO_LAPIS, teste=modo_teste())
+    return _abrir(sessao, usuario, pedido, "Lápis de nome",
+                  "Item digital do RONDO: dá um nome próprio a um mascotinho da sua coleção. Entregue na hora na sua conta.", volta)
+
+
+def _abrir(sessao: Session, usuario: Usuario, pedido: Pedido, nome: str, descricao: str, volta: str) -> tuple[Pedido, str]:
     sessao.add(pedido)
     sessao.commit()
     dados = {
@@ -89,9 +102,9 @@ def criar_checkout(sessao: Session, usuario: Usuario, linha: int, coluna: int, v
         "locale": "pt-BR",
         "line_items[0][quantity]": "1",
         "line_items[0][price_data][currency]": "brl",
-        "line_items[0][price_data][unit_amount]": str(valor),
-        "line_items[0][price_data][product_data][name]": f"Mascotinho de treino {NOMES_RARIDADE.get(raridade, raridade)}",
-        "line_items[0][price_data][product_data][description]": "Item digital colecionável do RONDO, entregue na hora na sua conta.",
+        "line_items[0][price_data][unit_amount]": str(pedido.valor),
+        "line_items[0][price_data][product_data][name]": nome,
+        "line_items[0][price_data][product_data][description]": descricao,
         "customer_email": usuario.email,
         "client_reference_id": str(pedido.id),
         "metadata[pedido]": str(pedido.id),
@@ -125,13 +138,20 @@ def confirmar(sessao: Session, sessao_stripe: dict) -> Pedido | None:
         virou = sessao.execute(update(Pedido).where(Pedido.id == pedido.id, Pedido.status.in_(("aberto", "falhou", "vencido"))).values(
             status="pago", pago_em=agora, stripe_pagamento=sessao_stripe.get("payment_intent"))).rowcount
         if virou and pedido.usuario_id is not None:
-            servico_loja._somar(sessao, pedido.usuario_id, pedido.linha, pedido.coluna, agora)
+            _entregar(sessao, pedido, agora)
         sessao.commit()
         sessao.refresh(pedido)
     elif sessao_stripe.get("status") == "expired" and pedido.status == "aberto":
         pedido.status = "vencido"
         sessao.commit()
     return pedido
+
+
+def _entregar(sessao: Session, pedido: Pedido, agora: datetime) -> None:
+    if pedido.item == "lapis":
+        sessao.execute(update(Usuario).where(Usuario.id == pedido.usuario_id).values(lapis=Usuario.lapis + 1))
+    else:
+        servico_loja._somar(sessao, pedido.usuario_id, pedido.linha, pedido.coluna, agora)
 
 
 def conferir(sessao: Session, pedido: Pedido) -> Pedido:
@@ -183,7 +203,9 @@ def _trocar(sessao: Session, pagamento_id: str | None, de: tuple[str, ...], para
         return
     if pedido.usuario_id is not None:
         if devolver:
-            servico_loja._somar(sessao, pedido.usuario_id, pedido.linha, pedido.coluna, datetime.now(timezone.utc))
+            _entregar(sessao, pedido, datetime.now(timezone.utc))
+        elif pedido.item == "lapis":
+            servico_loja.tirar_lapis(sessao, pedido.usuario_id)
         else:
             servico_loja.tirar_mascote(sessao, pedido.usuario_id, pedido.linha, pedido.coluna)
     sessao.commit()

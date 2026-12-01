@@ -7,7 +7,8 @@ from app.banco import Base
 
 
 class Pedido(Base):
-    """Uma compra de mascotinho paga pela Stripe (desde 2026-11-30): o mascote escolhido, o valor e o estado do pagamento.
+    """Uma compra na loja paga pela Stripe (desde 2026-11-30): um mascotinho ou, desde 2026-12-01, um lápis; o valor e o
+    estado do pagamento.
 
     O pedido nasce "aberto" quando a pessoa toca em Comprar e vai para a página de pagamento da Stripe (Checkout). Vira "pago"
     quando a Stripe confirma (pelo aviso dela, o webhook, ou pela conferência quando a pessoa volta ao site), e só então o
@@ -21,8 +22,9 @@ class Pedido(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     usuario_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id", ondelete="SET NULL"), nullable=True, index=True)
     email: Mapped[str] = mapped_column(String(254))
-    linha: Mapped[int] = mapped_column(Integer)
-    coluna: Mapped[int] = mapped_column(Integer)
+    item: Mapped[str] = mapped_column(String(10), default="mascote", server_default="mascote")   # mascote ou lapis
+    linha: Mapped[int | None] = mapped_column(Integer, nullable=True)    # o mascotinho comprado (vazio no lápis)
+    coluna: Mapped[int | None] = mapped_column(Integer, nullable=True)
     valor: Mapped[int] = mapped_column(Integer)                  # em centavos de real
     # aberto, pago, falhou, vencido; depois de pago, reembolsado ou contestado (o mascotinho sai da coleção)
     status: Mapped[str] = mapped_column(String(12), default="aberto", server_default="aberto")

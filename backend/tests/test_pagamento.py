@@ -268,10 +268,10 @@ def test_lapis_nao_sai_de_graca_e_estado_da_loja(cliente, stripe, monkeypatch):
     assert cliente.get("/loja/estado").json() == {"aberta": False}
     monkeypatch.setattr(config(), "stripe_secret_key", "sk_live_simulada")
     assert cliente.get("/loja/estado").json() == {"aberta": True}
-    # com a Stripe ligada, o lápis (ainda sem pagamento) não sai de graça para ninguém além do dono
+    # com a Stripe ligada, o lápis só sai pago: o de graça recusa para todos, até o dono
     assert cliente.post("/loja/lapis", headers=ana).status_code == 403
-    assert cliente.get("/loja/colecao", headers=ana).json()["pode_comprar"] is False
-    assert cliente.post("/loja/lapis", headers=dono).status_code == 201
+    assert cliente.post("/loja/lapis", headers=dono).status_code == 403
+    assert cliente.get("/loja/colecao", headers=ana).json()["pode_comprar"] is True   # aberta: compra pelo pagamento
 
 
 
@@ -280,3 +280,47 @@ def test_sem_chave_publicavel_nao_vende(cliente, stripe, monkeypatch):
     dono = _conta(cliente, "dono@x.com", dono=True)
     assert cliente.get("/loja/colecao", headers=dono).json()["pode_comprar_mascote"] is False
     assert cliente.post("/loja/checkout", json={"linha": 0, "coluna": 0}, headers=dono).status_code == 403
+
+
+
+def _lapis(email):
+    with Sessao() as s:
+        return s.query(Usuario.lapis).filter(Usuario.email == email).scalar()
+
+
+def test_lapis_pago_entrega_uma_vez_e_reembolso_tira(cliente, stripe):
+    sessoes, chamadas = stripe
+    dono = _conta(cliente, "dono@x.com", dono=True)
+    r = cliente.post("/loja/checkout-lapis", headers=dono)
+    assert r.status_code == 201
+    dados = chamadas[-1][2]
+    assert dados["line_items[0][price_data][unit_amount]"] == str(servico_loja.PRECO_LAPIS)
+    assert dados["line_items[0][price_data][product_data][name]"] == "Lápis de nome"
+    pedido = r.json()["pedido"]
+    assert cliente.get(f"/loja/pedido/{pedido}", headers=dono).json()["status"] == "aberto" and _lapis("dono@x.com") == 0
+    sessoes["cs_test_1"].update(payment_status="paid", status="complete")
+    evento = {"type": "checkout.session.completed", "data": {"object": sessoes["cs_test_1"]}}
+    _aviso(cliente, evento)
+    _aviso(cliente, evento)   # repetido
+    assert _lapis("dono@x.com") == 1
+    p = cliente.get(f"/loja/pedido/{pedido}", headers=dono).json()
+    assert (p["status"], p["item"], p["linha"], p["quantidade"]) == ("pago", "lapis", None, 1)
+    assert cliente.get("/loja/colecao", headers=dono).json()["lapis"] == 1
+    reembolso = {"type": "charge.refunded", "data": {"object": {"payment_intent": "pi_test_1", "amount": 1089, "amount_refunded": 1089, "refunded": True}}}
+    _aviso(cliente, reembolso)
+    assert _lapis("dono@x.com") == 0
+    _aviso(cliente, reembolso)
+    assert _lapis("dono@x.com") == 0   # não fica negativo
+    compras = cliente.get("/me/exportar", headers=dono).json()["compras_na_loja"]
+    assert [(c["item"], c["status"]) for c in compras] == [("lapis", "reembolsado")]
+
+
+def test_lapis_fechado_e_menor_de_idade(cliente, stripe, monkeypatch):
+    ana = _conta(cliente)
+    assert cliente.post("/loja/checkout-lapis", headers=ana).status_code == 403   # loja fechada
+    monkeypatch.setattr(servico_loja, "ABERTA", True)
+    corpo = {"nome": "Teen", "email": "teen@x.com", "senha": "Segredo#2026", "nascimento": "2012-01-10", "aceita_termos": True,
+             "aceita_privacidade": True, "responsavel": {"nome": "Mae", "email": "mae@x.com", "autoriza": True}}
+    h = {"Authorization": f"Bearer {cliente.post('/auth/cadastro', json=corpo).json()['token']}"}
+    r = cliente.post("/loja/checkout-lapis", headers=h)
+    assert r.status_code == 403 and "18 anos" in r.json()["detail"]

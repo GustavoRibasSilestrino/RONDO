@@ -78,7 +78,7 @@ def exportar(sessao: Session, u: Usuario) -> dict:
             for m in todos(MensagemSuporte, MensagemSuporte.usuario_id == uid)
         ],
         "compras_na_loja": [
-            {"pedido": p.id, "linha": p.linha, "coluna": p.coluna, "valor_centavos": p.valor, "status": p.status,
+            {"pedido": p.id, "item": p.item, "linha": p.linha, "coluna": p.coluna, "valor_centavos": p.valor, "status": p.status,
              "email": p.email, "criado_em": _data(p.criado_em), "pago_em": _data(p.pago_em)}
             for p in todos(Pedido, Pedido.usuario_id == uid)
         ],

@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { alternarSom, assinarSom, clique, pararMusica, somLigado, tocarMusica } from "../lib/somLoja";
 import { COLUNAS, RARIDADES, TOTAL_MASCOTES, chaveDe, mascoteDe, nomeDe, preco, type Mascote as MascoteDaLoja } from "../data/loja";
-import { minhaColecao, verPedido, type MascoteDaConta } from "../lib/api";
+import { esperarPedido, minhaColecao, verPedido, type MascoteDaConta } from "../lib/api";
 import { contaRecusada, useConta } from "../lib/conta";
 import { ENTRAR_LOJA } from "../lib/rotas";
 import { ContaMenu } from "./Conta";
@@ -113,7 +113,11 @@ export default function Loja() {
     mascoteLembrado();   // o lembrete da ida para a Stripe já cumpriu o papel
     verPedido(token, pedido)
       .then((p) => {
-        if (!COLUNAS[p.linha]?.includes(p.coluna)) return;
+        if (p.item === "lapis") {   // o lápis: espera o pagamento cair e atualiza quantos a conta tem
+          void esperarPedido(token, pedido).then((f) => { if (f?.status === "pago") setLapis(f.quantidade); });
+          return;
+        }
+        if (p.linha == null || p.coluna == null || !COLUNAS[p.linha]?.includes(p.coluna)) return;
         setVolta({ pedido, cancelado: busca.get("cancelado") === "1" && p.status !== "pago" });
         setEscolhido(mascoteDe(p.linha, p.coluna));
       })
@@ -218,7 +222,7 @@ export default function Loja() {
           </section>
         ))}
 
-        <LojaLapis lapis={lapis} aoComprar={setLapis} podeComprar={podeComprar} />
+        <LojaLapis lapis={lapis} aoComprar={setLapis} podeComprar={podeComprar} teste={teste} />
 
         <section className="loja-prateleira loja-fim" aria-label="Repetidos e trocas">
           <div className="loja-in">

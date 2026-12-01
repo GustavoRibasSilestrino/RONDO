@@ -28,7 +28,8 @@ export const MAIS_BARATO = Math.min(...RARIDADES.map((r) => r.centavos));
 /* O lápis (desde 2026-11-19, pedido do dono): dá um nome próprio a um browniezinho da coleção. Compra-se aqui, fica guardado
    na conta e é usado no app, na aba Coleção do perfil. Cada lápis vale um nome. Preço escolhido pelo dono: R$ 10,00
    (hoje é prévia e nada é cobrado). */
-export const LAPIS = { nome: "Lápis de nome", centavos: 1000 };
+/* o lápis: o preço já cobre a tarifa do cartão, como os mascotinhos (o servidor confere: backend/app/servicos/loja.py, PRECO_LAPIS) */
+export const LAPIS = { nome: "Lápis de nome", centavos: 1089 };
 
 export const preco = (centavos: number) => `R$ ${(centavos / 100).toFixed(2).replace(".", ",")}`;
 

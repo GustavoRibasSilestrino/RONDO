@@ -190,7 +190,25 @@ export type StatusPedido = "aberto" | "pago" | "falhou" | "vencido";
 /* a loja está vendendo de verdade? (público; o site tira o aviso de "prévia" quando ela abre) */
 export const estadoDaLoja = () => chamar<{ aberta: boolean }>("GET", "/loja/estado");
 export const iniciarPagamento = (token: string, linha: number, coluna: number) => chamar<{ pedido: number; client_secret: string; chave: string }>("POST", "/loja/checkout", { linha, coluna }, token);
-export const verPedido = (token: string, pedido: number) => chamar<{ id: number; status: StatusPedido; linha: number; coluna: number; quantidade: number }>("GET", `/loja/pedido/${pedido}`, undefined, token);
+export const iniciarPagamentoLapis = (token: string) => chamar<{ pedido: number; client_secret: string; chave: string }>("POST", "/loja/checkout-lapis", undefined, token);
+export type Pedido = { id: number; status: StatusPedido | "reembolsado" | "contestado"; item: "mascote" | "lapis"; linha: number | null; coluna: number | null; quantidade: number };
+export const verPedido = (token: string, pedido: number) => chamar<Pedido>("GET", `/loja/pedido/${pedido}`, undefined, token);
+
+/* pergunta pelo pedido a cada 2 s até ele sair de "aberto" ou o tempo acabar (null: ainda aberto, como o Pix que demora) */
+export async function esperarPedido(token: string, pedido: number, ms = 45_000, vivo: () => boolean = () => true): Promise<Pedido | null> {
+  const fim = Date.now() + ms;
+  while (vivo()) {
+    try {
+      const p = await verPedido(token, pedido);
+      if (p.status !== "aberto") return p;
+    } catch (e) {
+      if (e instanceof ErroApi && e.status === 404) return null;
+    }
+    if (Date.now() > fim) return null;
+    await new Promise((ok) => window.setTimeout(ok, 2000));
+  }
+  return null;
+}
 
 /* o lápis (desde 2026-11-19): comprado aqui, fica guardado na conta; no app, na aba Coleção, dá um nome próprio a um mascote */
 export const comprarLapis = (token: string) => chamar<{ lapis: number }>("POST", "/loja/lapis", undefined, token);

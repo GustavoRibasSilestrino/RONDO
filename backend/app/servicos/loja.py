@@ -337,6 +337,17 @@ def limpar_nome(nome: str) -> str:
     return limpo
 
 
+# o preço do lápis em centavos (desde 2026-12-01, quando passou a ser pago pela Stripe). Como os mascotinhos, já cobre a
+# tarifa do cartão (3,99% + R$ 0,39): sobra pelo menos o R$ 10,00 de antes. O site mostra o mesmo (vitrine/src/data/loja.ts, LAPIS).
+PRECO_LAPIS = 1089
+
+
+def tirar_lapis(sessao: Session, usuario_id: int) -> None:
+    """Tira um lápis da conta (compra reembolsada ou contestada), sem gravar. Se ele já foi usado, não há o que tirar: o nome
+    dado continua."""
+    sessao.execute(update(Usuario).where(Usuario.id == usuario_id, Usuario.lapis > 0).values(lapis=Usuario.lapis - 1))
+
+
 def comprar_lapis(sessao: Session, usuario_id: int) -> int:
     """Guarda mais um lápis na conta. Devolve quantos ela tem agora."""
     sessao.execute(update(Usuario).where(Usuario.id == usuario_id).values(lapis=Usuario.lapis + 1))

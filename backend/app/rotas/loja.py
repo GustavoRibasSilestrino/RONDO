@@ -46,9 +46,14 @@ def comprar(dados: ComprarMascoteIn, usuario: Usuario = Depends(usuario_atual), 
 
 
 def _pode_lapis(papel: str) -> bool:
-    """o lápis ainda não passa pela Stripe: com o pagamento ligado, só o dono pega (de graça, para testar), mesmo com a loja
-    aberta; sem a Stripe vale a regra antiga (loja aberta: todos; fechada: só o dono)"""
-    return papel == "dono" or (servico_loja.ABERTA and not pagamento.ativo())
+    """quem compra o lápis: com a Stripe ligada, a mesma regra dos mascotinhos (pago, POST /loja/checkout-lapis); sem ela, a
+    regra antiga (loja aberta: todos; fechada: só o dono, de graça)"""
+    return pagamento.pode_pagar(papel) if pagamento.ativo() else (servico_loja.ABERTA or papel == "dono")
+
+
+def _maior_de_idade(usuario: Usuario) -> None:
+    if usuario.nascimento and idade_em(usuario.nascimento, date.today()) < MAIORIDADE:
+        raise HTTPException(403, "As compras na loja são só para maiores de 18 anos.")
 
 
 @router.get("/estado")
@@ -69,12 +74,24 @@ def checkout(dados: ComprarMascoteIn, request: Request, usuario: Usuario = Depen
     """Começa a compra de um mascotinho: cria o pedido e devolve a página de pagamento da Stripe (servicos/pagamento.py)."""
     if not pagamento.pode_pagar(usuario.papel):
         raise HTTPException(403, servico_loja.MSG_FECHADA)
-    if usuario.nascimento and idade_em(usuario.nascimento, date.today()) < MAIORIDADE:   # a compra é só para maiores de idade
-        raise HTTPException(403, "A compra de mascotinhos é só para maiores de 18 anos.")
+    _maior_de_idade(usuario)
     try:
         pedido, segredo = pagamento.criar_checkout(sessao, usuario, dados.linha, dados.coluna, _volta(request))
     except servico_loja.MascoteInexistente:
         raise HTTPException(404, "Esse mascotinho não está à venda.")
+    except pagamento.PagamentoIndisponivel:
+        raise HTTPException(503, "O pagamento está fora do ar agora. Tente de novo daqui a pouco.")
+    return CheckoutOut(pedido=pedido.id, client_secret=segredo, chave=pagamento.chave_publica())
+
+
+@router.post("/checkout-lapis", response_model=CheckoutOut, status_code=201)
+def checkout_lapis(request: Request, usuario: Usuario = Depends(usuario_atual), sessao: Session = Depends(obter_sessao)):
+    """Começa a compra de um lápis de nome, pelo mesmo pagamento embutido da Stripe (desde 2026-12-01)."""
+    if not pagamento.pode_pagar(usuario.papel):
+        raise HTTPException(403, servico_loja.MSG_FECHADA)
+    _maior_de_idade(usuario)
+    try:
+        pedido, segredo = pagamento.criar_checkout_lapis(sessao, usuario, _volta(request))
     except pagamento.PagamentoIndisponivel:
         raise HTTPException(503, "O pagamento está fora do ar agora. Tente de novo daqui a pouco.")
     return CheckoutOut(pedido=pedido.id, client_secret=segredo, chave=pagamento.chave_publica())
@@ -88,8 +105,11 @@ def ver_pedido(pedido_id: int, usuario: Usuario = Depends(usuario_atual), sessao
     if pedido is None or pedido.usuario_id != usuario.id:
         raise HTTPException(404, "Pedido não encontrado.")
     pedido = pagamento.conferir(sessao, pedido)
-    quantidade = servico_loja._quantos(sessao, usuario.id, pedido.linha, pedido.coluna) if pedido.status == "pago" else 0
-    return PedidoOut(id=pedido.id, status=pedido.status, linha=pedido.linha, coluna=pedido.coluna, quantidade=quantidade)
+    quantidade = 0
+    if pedido.status == "pago":
+        sessao.refresh(usuario)
+        quantidade = usuario.lapis if pedido.item == "lapis" else servico_loja._quantos(sessao, usuario.id, pedido.linha, pedido.coluna)
+    return PedidoOut(id=pedido.id, status=pedido.status, item=pedido.item, linha=pedido.linha, coluna=pedido.coluna, quantidade=quantidade)
 
 
 @router.post("/resgatar", response_model=MascoteOut)
@@ -144,8 +164,10 @@ def escolher_mascote(dados: EscolherMascoteIn, usuario: Usuario = Depends(usuari
 # ---------- o lápis: comprar na loja e dar um nome próprio a um mascote ----------
 @router.post("/lapis", response_model=LapisOut, status_code=201)
 def comprar_lapis(usuario: Usuario = Depends(usuario_atual), sessao: Session = Depends(obter_sessao)):
-    """Compra um lápis: ele fica guardado na conta e aparece na aba Coleção do app. Segue a mesma regra dos pacotes:
-    com a loja fechada, só o dono compra."""
+    """O lápis de graça, de antes do pagamento: só vale com a Stripe desligada (loja fechada: só o dono). Com a Stripe
+    ligada, o lápis é pago (POST /loja/checkout-lapis) e esta rota recusa, como /loja/comprar."""
+    if pagamento.ativo():
+        raise HTTPException(403, "A compra é feita pelo pagamento. Atualize a página e tente de novo.")
     if not _pode_lapis(usuario.papel):
         raise HTTPException(403, servico_loja.MSG_FECHADA)
     return LapisOut(lapis=servico_loja.comprar_lapis(sessao, usuario.id))

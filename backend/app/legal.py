@@ -2,8 +2,8 @@
 os aceites ficam registrados com a versão que a pessoa viu (tabela consentimentos)."""
 from datetime import timedelta
 
-VERSAO_TERMOS = "2026-11-30"   # compras de mascotinhos pela Stripe (preço final, arrependimento de 7 dias, só maiores). Antes: 2026-11-12
-VERSAO_PRIVACIDADE = "2026-11-30"   # pagamentos pela Stripe e os pedidos guardados 5 anos. Antes: 2026-11-26 (saíram os stories; entraram os desafios)
+VERSAO_TERMOS = "2026-12-01"   # lápis pago e contato de pagamento. Antes: 2026-11-30   # compras de mascotinhos pela Stripe (preço final, arrependimento de 7 dias, só maiores). Antes: 2026-11-12
+VERSAO_PRIVACIDADE = "2026-12-01"   # pagamento dentro do site: script e cookies da Stripe. Antes: 2026-11-30   # pagamentos pela Stripe e os pedidos guardados 5 anos. Antes: 2026-11-26 (saíram os stories; entraram os desafios)
 
 MAIORIDADE = 18   # abaixo disso, o cadastro só vale com o consentimento de um responsável (LGPD, art. 14)
 
