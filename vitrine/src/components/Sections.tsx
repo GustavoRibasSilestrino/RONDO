@@ -138,7 +138,7 @@ const FAQ = [
   ["O RONDO substitui treinador ou nutricionista?", "Não. O app organiza o plano, facilita os registros e mantém a evolução visível. A avaliação individual continua sendo do profissional."],
   ["Meus dados de saúde ficam públicos?", "Não. Peso, medidas e treinos são privados. Só aparece para os outros o que você publica no feed. Quando o acompanhamento por profissionais abrir, eles só verão os dados de quem aceitar."],
   ["Quem escuta os meus recados de voz?", "Só você. Os áudios ficam só no seu aparelho e não vão para o nosso servidor. Você pode apagar tudo a qualquer momento. O recado é um diário, não um serviço de terapia."],
-  ["Como vejo ou apago os meus dados?", "No app, em Configurações, você baixa uma cópia de tudo o que o servidor guarda sobre você e pode apagar a conta com todos os dados. Também dá para pedir pelo e-mail rondooficial.dev@gmail.com."],
+  ["Como vejo ou apago os meus dados?", "No app, em Configurações, você baixa uma cópia de tudo o que o servidor guarda sobre você e pode apagar a conta com todos os dados. Também dá para pedir pelo e-mail contato@userondo.com.br."],
   ["Vocês usam os meus dados para treinar inteligência artificial?", "Não. Os seus dados não são usados para treinar IA, nossa nem de terceiros. Hoje o RONDO não usa IA; quando usar, o que for gerado por IA vai aparecer identificado."],
   ["Menores de idade podem usar?", "Podem, com a autorização de um responsável. No cadastro, quem tem menos de 18 anos informa o nome e o e-mail do responsável e confirma que ele autoriza."],
   ["E se eu perder um dia de treino?", "O streak tem um dia de folga por semana. Uma falha não zera sua sequência."],
@@ -207,8 +207,8 @@ export function Footer() {
           </nav>
           <div className="footer-links">
             <b>Contato</b>
-            <a href="mailto:rondooficial.dev@gmail.com">rondooficial.dev@gmail.com</a>
-            <span>Responsável: Gustavo Ribas Silestrino</span>
+            <a href="mailto:contato@userondo.com.br">contato@userondo.com.br</a>
+            <span>Responsável: Equipe RONDO</span>
             {identificacao() ? <span>{identificacao()}</span> : null}
           </div>
         </div>

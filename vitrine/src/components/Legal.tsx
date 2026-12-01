@@ -8,7 +8,7 @@ import { ProtegerConta } from "./ProtegerConta";
 import { identificacao } from "../lib/vendedor";
 import { Nome } from "./ui";
 
-export const CONTATO = "rondooficial.dev@gmail.com";
+export const CONTATO = "contato@userondo.com.br";   // o contato público do RONDO (chega no Gmail da equipe), desde 2026-12-01
 export const RESPONSAVEL = "Gustavo Ribas Silestrino";
 const ATUALIZADO = "1º de dezembro de 2026";   // lápis pago, pagamento dentro do site (script e cookies da Stripe), e-mail de pagamento. Antes: 30/11   // compras na loja de mascotinhos pela Stripe (Termos, Privacidade, Reembolso e Suboperadores). Antes: 27/11, Brevo e segurança da conta
 
@@ -39,7 +39,7 @@ export function Pagina({ titulo, children, semData }: { titulo: string; children
             <a href="/excluir-conta">Excluir conta</a>
             <button type="button" className="link-botao" onClick={() => abrirPreferenciasCookies()}>Preferências de cookies</button>
           </nav>
-          <p className="disclaimer">Responsável: {RESPONSAVEL}{identificacao() ? ` · ${identificacao()}` : ""} · Contato: <Email /></p>
+          <p className="disclaimer">Responsável: Equipe RONDO{identificacao() ? ` · ${identificacao()}` : ""} · Contato: <Email /></p>
         </div>
       </footer>
     </>

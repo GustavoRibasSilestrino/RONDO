@@ -239,7 +239,7 @@ export default function Loja() {
         <p>{aberta ? <>Preços finais, já com as tarifas de pagamento. Arrependimento em até 7 dias: <a href="/reembolso">Cancelamento e reembolso</a>.</> : "Os preços são uma estimativa e podem mudar até a abertura da loja."}</p>
         <p><a href="/">Voltar ao site</a><a href="/termos">Termos de Uso</a><a href="/privacidade">Privacidade</a><a href="/reembolso">Reembolso</a></p>
         <p className="versiculo" title="Esquecendo o que ficou para trás e avançando para o que está à frente, sigo em direção ao alvo.">Fp 3.13-14</p>
-        <p>Vendido por Gustavo Ribas Silestrino{identificacao() ? ` · ${identificacao()}` : ""} · <a href="mailto:pagamento@userondo.com.br">pagamento@userondo.com.br</a></p>
+        <p>Vendido por Equipe RONDO{identificacao() ? ` · ${identificacao()}` : ""} · <a href="mailto:pagamento@userondo.com.br">pagamento@userondo.com.br</a></p>
       </footer>
 
       <LojaComprar
