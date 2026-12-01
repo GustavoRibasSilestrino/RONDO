@@ -7,13 +7,13 @@
    - PopupPropostas: as propostas recebidas (aceitar ou recusar) e enviadas (cancelar).
    Só repetidos entram em troca, dos dois lados: ninguém fica sem um mascote que tinha (o servidor confere de novo no aceite). */
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { darNome, lerRepetidosDe, lerTrocas, proporTroca, responderTroca, type Casa, type MascoteDaColecao, type Troca } from '../../api/mascotes';
 import { buscarPessoas, lerSeguindo, type Pessoa } from '../../api/social';
 import { Mascote } from '../../componentes/Mascote';
 import { BotaoPixel, CampoPixel, ErroPixel, EstrelasPixel, LapisPixel, Moldura, PopupPixel, PX, TP } from '../../componentes/Pixel';
 import { mascoteDe, TODOS_MASCOTES, type MascoteInfo } from '../../lib/mascotes';
-import { SITE } from '../Login';
+import { abrirLoja, podeAbrirLoja } from '../../lib/lojaSite';
 
 export type Tenho = Record<string, MascoteDaColecao>;
 const erroDe = (e: unknown, padrao: string) => (e instanceof Error ? e.message : padrao);
@@ -106,7 +106,7 @@ export function PopupLapis({ aberto, inicial, tenho, lapis, aoFechar, aoRenomead
             <TP tam={16} centro>Você não tem lápis.</TP>
             <TP tam={15} cor={PX.tinta2} centro style={{ lineHeight: 20 }}>O lápis dá um nome só seu a um mascote. Ele é vendido na loja do site e fica guardado na sua conta.</TP>
           </View>
-          <BotaoPixel titulo="Abrir a loja" aoPressionar={() => { void Linking.openURL(`${SITE}/loja`); }} />
+          {podeAbrirLoja ? <BotaoPixel titulo="Abrir a loja" aoPressionar={abrirLoja} /> : <BotaoPixel titulo="Fechar" aoPressionar={aoFechar} />}
         </>
       ) : !escolhido ? (
         <>

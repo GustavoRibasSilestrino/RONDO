@@ -18,6 +18,7 @@ import { LapisPixel, Moldura, PX, TP } from '../../componentes/Pixel';
 import { Barra, Botao, T } from '../../componentes/Ui';
 import { useLoja } from '../../estado/loja';
 import { fmt } from '../../lib/datas';
+import { abrirLoja, podeAbrirLoja } from '../../lib/lojaSite';
 import { mascoteDe, RARIDADES, TODOS_MASCOTES, TOTAL_MASCOTES, type MascoteInfo } from '../../lib/mascotes';
 import { missoesDe } from '../../lib/missoes';
 import { progressoNivel, xpTotal } from '../../lib/nivel';
@@ -217,6 +218,10 @@ export function ColecaoMascotes({ aoVerMissoes }: { aoVerMissoes: () => void }) 
       )}
 
       <Botao tipo="fantasma" icone="brownie" titulo={`Ver missões (${cumpridas}/${missoes.length})`} aoPressionar={aoVerMissoes} style={{ alignSelf: 'stretch' }} />
+      {/* a loja de mascotinhos do site (só no app do navegador: lib/lojaSite.ts) */}
+      {podeAbrirLoja ? (
+        <Botao tipo="fantasma" icone="estrela" titulo="Ver a loja de mascotinhos" aoPressionar={abrirLoja} style={{ alignSelf: 'stretch', marginTop: 8 }} />
+      ) : null}
 
       {/* o 3D e os modelos da conta, carregados em segundo plano: a tela do mascote abre na hora */}
       {tenho ? <PreCarregar3D chaves={Object.keys(tenho).filter((k) => mascoteDe(k))} /> : null}
