@@ -70,14 +70,17 @@ export function Configuracoes({ aberto, aoFechar, aoEditarPerfil, secaoInicial }
   const nivel = progressoNivel(xpTotal(estado)).nivel;
   const titulo = secao ? ITENS_CONFIG.find((i) => i.id === secao)!.titulo : 'Configurações';
   const sair = () => { setSecao(null); aoFechar(); };
+  /* aberto direto numa seção pelos três pontinhos do perfil: voltar fecha e volta ao perfil, sem passar pela lista antiga de
+     Configurações (pedido do dono, 2026-12-01). A lista só aparece se um dia abrirem sem seção */
+  const voltar = () => (secao && !secaoInicial ? setSecao(null) : sair());
 
   return (
-    <Modal visible={aberto} animationType="slide" onRequestClose={() => (secao ? setSecao(null) : sair())} statusBarTranslucent>
-      <DeslizarParaVoltar aoVoltar={() => (secao ? setSecao(null) : sair())}>
+    <Modal visible={aberto} animationType="slide" onRequestClose={voltar} statusBarTranslucent>
+      <DeslizarParaVoltar aoVoltar={voltar}>
       <View style={st.tela}>
         <View style={[st.coluna, { paddingTop: insets.top + 8 }]}>
           <View style={st.topo}>
-            <Pressable accessibilityRole="button" accessibilityLabel={secao ? 'Voltar às configurações' : 'Fechar'} onPress={() => (secao ? setSecao(null) : sair())} style={st.voltar}>
+            <Pressable accessibilityRole="button" accessibilityLabel={secao ? (secaoInicial ? 'Voltar ao perfil' : 'Voltar às configurações') : 'Fechar'} onPress={voltar} style={st.voltar}>
               <Icone nome={secao ? 'voltar' : 'fechar'} tamanho={22} cor={cores.texto} />
             </Pressable>
             <T tam={17} peso="500" style={{ flex: 1 }}>{titulo}</T>
