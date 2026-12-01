@@ -59,6 +59,7 @@ export async function chamar<T>(metodo: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELE
     try {
       const d = (await resposta.json()) as { detail?: unknown };
       if (typeof d.detail === 'string') mensagem = d.detail;
+      else if (d.detail && typeof d.detail === 'object' && typeof (d.detail as { mensagem?: unknown }).mensagem === 'string') mensagem = (d.detail as { mensagem: string }).mensagem;
       else if (Array.isArray(d.detail) && d.detail[0] && typeof (d.detail[0] as { msg?: unknown }).msg === 'string') mensagem = String((d.detail[0] as { msg: string }).msg).replace(/^Value error, /, '');
     } catch { /* corpo sem JSON: fica a mensagem padrão */ }
     /* conta banida pela política de conteúdo: avisa uma vez e sai da conta neste aparelho */

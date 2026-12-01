@@ -12,12 +12,12 @@ from app.banco import obter_sessao
 from app.deps import usuario_atual
 from app.config import config
 import jwt
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field
 
 from app.esquemas import CadastroIn, CadastroSocialIn, EsqueciSenhaIn, LoginIn, LoginOut, RedefinirSenhaIn, SenhaIn, SenhaOut, SocialIn, StatusOut, UsuarioOut, conferir_cadastro
 from app.legal import VERSAO_PRIVACIDADE, VERSAO_TERMOS
 from app.protecao import conta_travada, registrar_falha, zerar_falhas
-from app.modelos import CodigoReserva, Consentimento, RedefinicaoSenha, Usuario
+from app.modelos import CodigoReserva, Consentimento, RedefinicaoSenha, TrocaEmail, Usuario
 from app.servicos import conta as servico_conta
 from app.servicos import avisos_conta, penalidades
 from app.servicos import dois_fatores as d2f
@@ -323,6 +323,92 @@ def trocar_senha(dados: SenhaIn, request: Request, tarefas: BackgroundTasks, usu
     return SenhaOut(status="ok", token=criar_token(usuario.id, usuario.senha_hash))
 
 
+# ---------- trocar o e-mail da conta (desde 2026-12-01, pedido do dono) ----------
+# 1. POST /auth/email/pedir: a senha (e o código da 2FA, se ligada) e o e-mail novo; o código de 6 dígitos vai para o e-mail
+#    NOVO (prova que ele é da pessoa). 2. POST /auth/email/confirmar: o código; o e-mail muda e o antigo recebe um aviso com
+#    "Proteger minha conta", que por 7 dias devolve a conta a ele (rota /auth/proteger). O token continua valendo.
+JANELA_DESFAZER_EMAIL = timedelta(days=7)
+
+
+class PedirEmailIn(BaseModel):
+    novo: EmailStr
+    senha: str = Field(max_length=128)
+    codigo: str | None = Field(default=None, max_length=20)   # o da verificação em duas etapas, se ligada
+
+
+class ConfirmarEmailIn(BaseModel):
+    codigo: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+
+
+class EmailOut(BaseModel):
+    email: str
+
+
+@router.post("/email/pedir", response_model=StatusOut)
+def pedir_troca_email(dados: PedirEmailIn, tarefas: BackgroundTasks, usuario: Usuario = Depends(usuario_atual), sessao: Session = Depends(obter_sessao)):
+    chave = f"email:{usuario.id}"
+    if conta_travada(chave):
+        raise HTTPException(429, "Muitas tentativas. Espere 15 minutos e tente de novo.", headers={"Retry-After": "900"})
+    if not conferir_senha(dados.senha, usuario.senha_hash):
+        registrar_falha(chave)
+        # 400, como na troca de senha: um 401 derrubaria a sessão no app
+        raise HTTPException(400, "A senha está incorreta. Se você entra com o Google ou a Apple, crie uma senha antes em \"Esqueci a senha\".")
+    if usuario.totp_ativo:
+        if not (dados.codigo or "").strip():
+            raise HTTPException(400, {"dois_fatores": True, "mensagem": "Digite o código de 6 números do seu aplicativo autenticador."})
+        if not conferir_segundo_fator(sessao, usuario, dados.codigo or ""):
+            registrar_falha(chave)
+            raise HTTPException(400, {"dois_fatores": True, "mensagem": "Código incorreto ou vencido. Confira o aplicativo e tente de novo."})
+    zerar_falhas(chave)
+    novo = dados.novo.lower()
+    if novo == usuario.email:
+        raise HTTPException(422, "Esse já é o e-mail da sua conta.")
+    if sessao.scalar(select(Usuario.id).where(Usuario.email == novo)):
+        raise HTTPException(409, "Este e-mail já tem conta.")
+    agora = datetime.now(timezone.utc)
+    recentes = sessao.scalar(select(func.count()).select_from(TrocaEmail).where(
+        TrocaEmail.usuario_id == usuario.id, TrocaEmail.criado_em > agora - timedelta(hours=1))) or 0
+    if recentes >= MAX_CODIGOS_POR_HORA:
+        raise HTTPException(429, "Você já pediu vários códigos. Espere um pouco e tente de novo.")
+    for p in sessao.scalars(select(TrocaEmail).where(TrocaEmail.usuario_id == usuario.id, TrocaEmail.usado.is_(False))):
+        p.usado = True   # só vale o pedido mais novo
+    codigo = f"{secrets.randbelow(10**6):06d}"
+    sessao.add(TrocaEmail(usuario_id=usuario.id, email_novo=novo, codigo_hash=_hash_codigo(codigo), expira_em=agora + VALIDADE_CODIGO))
+    sessao.commit()
+    tarefas.add_task(avisos_conta.mandar_codigo_troca, novo, usuario.nome.split()[0], codigo, int(VALIDADE_CODIGO.total_seconds() // 60))
+    return StatusOut(status="ok")
+
+
+@router.post("/email/confirmar", response_model=EmailOut)
+def confirmar_troca_email(dados: ConfirmarEmailIn, request: Request, tarefas: BackgroundTasks, usuario: Usuario = Depends(usuario_atual), sessao: Session = Depends(obter_sessao)):
+    erro = HTTPException(400, "Código inválido ou vencido. Peça um novo.")
+    agora = datetime.now(timezone.utc)
+    pedido = sessao.scalar(select(TrocaEmail).where(TrocaEmail.usuario_id == usuario.id, TrocaEmail.usado.is_(False))
+                           .order_by(TrocaEmail.id.desc()).limit(1))
+    if not pedido or _aware(pedido.expira_em) < agora or pedido.tentativas >= MAX_TENTATIVAS:
+        raise erro
+    if not hmac.compare_digest(pedido.codigo_hash, _hash_codigo(dados.codigo)):
+        pedido.tentativas += 1
+        if pedido.tentativas >= MAX_TENTATIVAS:
+            pedido.usado = True
+        sessao.commit()
+        raise erro
+    pedido.usado = True
+    if sessao.scalar(select(Usuario.id).where(Usuario.email == pedido.email_novo)):   # alguém criou conta com ele no meio do caminho
+        sessao.commit()
+        raise HTTPException(409, "Este e-mail já tem conta.")
+    antigo = usuario.email
+    usuario.email_anterior, usuario.email_trocado_em = antigo, agora
+    usuario.email = pedido.email_novo
+    usuario.email_confirmado = True   # o código chegou no e-mail novo: ele é desta pessoa
+    for p in sessao.scalars(select(RedefinicaoSenha).where(RedefinicaoSenha.usuario_id == usuario.id, RedefinicaoSenha.usado.is_(False))):
+        p.usado = True   # códigos de "Esqueci a senha" mandados ao e-mail antigo deixam de valer
+    sessao.commit()
+    log.warning("Conta %s trocou de e-mail", usuario.id)
+    tarefas.add_task(avisos_conta.avisar_email_alterado, avisos_conta.dados_do_aviso(usuario, _ua(request)), antigo, usuario.email)
+    return EmailOut(email=usuario.email)
+
+
 @router.get("/eu", response_model=UsuarioOut)
 def eu(usuario: Usuario = Depends(usuario_atual)):
     return usuario
@@ -345,6 +431,13 @@ def proteger(dados: ProtegerIn, sessao: Session = Depends(obter_sessao)):
     usuario.senha_hash = gerar_hash(secrets.token_urlsafe(32))
     for p in sessao.scalars(select(RedefinicaoSenha).where(RedefinicaoSenha.usuario_id == usuario.id, RedefinicaoSenha.usado.is_(False))):
         p.usado = True
+    for p in sessao.scalars(select(TrocaEmail).where(TrocaEmail.usuario_id == usuario.id, TrocaEmail.usado.is_(False))):
+        p.usado = True
+    # o e-mail foi trocado há pouco (por alguém que pegou a senha?): a conta volta para o e-mail de antes, se ele ainda estiver livre
+    if usuario.email_anterior and usuario.email_trocado_em and datetime.now(timezone.utc) - _aware(usuario.email_trocado_em) < JANELA_DESFAZER_EMAIL:
+        if not sessao.scalar(select(Usuario.id).where(Usuario.email == usuario.email_anterior)):
+            log.warning("Conta %s: troca de e-mail desfeita pelo link do aviso", usuario.id)
+            usuario.email, usuario.email_anterior, usuario.email_trocado_em = usuario.email_anterior, None, None
     sessao.commit()
     log.warning("Conta %s protegida pelo link do aviso de segurança", usuario.id)
     return StatusOut(status="ok")

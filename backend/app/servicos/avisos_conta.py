@@ -129,6 +129,15 @@ def avisar_senha_alterada(d: dict) -> None:
     _mandar(d["para"], email_modelos.senha_alterada(d["nome"], d["para"], d["quando"], d["aparelho"], d["link"]))
 
 
+def avisar_email_alterado(d: dict, email_antigo: str, email_novo: str) -> None:
+    """vai para o e-mail ANTIGO: é lá que a pessoa ainda lê, se alguém trocou o e-mail sem ela saber"""
+    _mandar(email_antigo, email_modelos.email_alterado(d["nome"], email_antigo, email_novo, d["quando"], d["aparelho"], d["link"]))
+
+
+def mandar_codigo_troca(email_novo: str, nome: str, codigo: str, minutos: int) -> None:
+    _mandar(email_novo, email_modelos.codigo_troca_email(nome, email_novo, codigo, minutos))
+
+
 def avisar_entrada_nova(d: dict) -> None:
     _mandar(d["para"], email_modelos.entrada_nova(d["nome"], d["para"], d["quando"], d["aparelho"], d["link"]))
 

@@ -23,6 +23,13 @@ export async function alterarSenha(atual: string, nova: string): Promise<void> {
   if (r?.token) await guardarToken(r.token);
 }
 
+/* ---------- trocar o e-mail da conta (backend/app/rotas/auth.py, desde 2026-12-01) ----------
+   1. a senha (e o código da 2FA, se ligada) e o e-mail novo: o servidor manda um código de 6 números para o e-mail NOVO.
+   2. o código: o e-mail muda, a sessão continua e o e-mail antigo recebe um aviso com "Proteger minha conta". */
+export const pedirTrocaEmail = (novo: string, senha: string, codigo?: string) =>
+  chamar<{ status: string }>('POST', '/auth/email/pedir', { novo: novo.trim(), senha, codigo: codigo?.trim() || undefined });
+export const confirmarTrocaEmail = (codigo: string) => chamar<{ email: string }>('POST', '/auth/email/confirmar', { codigo: codigo.trim() });
+
 /* ---------- verificação em duas etapas (backend/app/rotas/dois_fatores.py) ----------
    Ligar: a senha → o segredo e o QR code → o primeiro código do aplicativo liga e devolve os 8 códigos de reserva. */
 export type Situacao2f = { ativo: boolean; reservas_restantes: number };

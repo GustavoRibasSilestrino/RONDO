@@ -51,6 +51,8 @@ TITULOS: dict[str, tuple[str, str]] = {
     "2fa-ligada": ("DUAS ETAPAS: ON", PX_OURO),
     "2fa-desligada": ("DUAS ETAPAS: OFF", PX_OURO),
     "recebido": ("MENSAGEM RECEBIDA", PX_OURO),
+    "confirme-email": ("CONFIRME O E-MAIL", PX_OURO),
+    "email-alterado": ("E-MAIL ALTERADO", PX_OURO),
     "suporte": ("NOVA MENSAGEM", PX_TINTA),
     "denuncia": ("NOVA DENUNCIA", PX_TINTA),
 }
@@ -285,6 +287,41 @@ def codigo_redefinicao(nome: str, email: str, codigo: str, minutos: int = 15) ->
     return Mensagem(assunto, texto, _pagina(previa, corpo, rodape, imagem="esqueci-senha"))
 
 
+# ---------- a troca do e-mail da conta: o código vai para o e-mail novo ----------
+def codigo_troca_email(nome: str, email_novo: str, codigo: str, minutos: int = 15) -> Mensagem:
+    """O código de 6 dígitos que confirma o e-mail novo da conta (o pedido foi feito no app, com a senha)."""
+    assunto = "Confirme o seu novo e-mail no RONDO"
+    texto = _texto(
+        _ola(nome),
+        "Você pediu para trocar o e-mail da sua conta do RONDO para este endereço. Use este código no app para confirmar:",
+        f"Seu código é: {codigo}",
+        f"Ele vale por {minutos} minutos e só pode ser usado uma vez. Não compartilhe este código com ninguém.",
+        "Não foi você? É só ignorar este e-mail: nada muda na conta.",
+        "Abraços,\nEquipe RONDO",
+        _rodape_texto(),
+        f"Você recebeu este e-mail porque alguém pediu para usar {email_novo} numa conta do RONDO. "
+        "Este é um e-mail automático, não é preciso responder.",
+    )
+    codigo_html = _quadro_pixel(
+        f'<div style="font-family:{PX_8BIT};font-size:30px;line-height:38px;letter-spacing:10px;color:{PX_MARROM};padding-left:10px;font-weight:700;">{escape(codigo)}</div>'
+        f'<div style="margin-top:12px;font-family:{PX_8BIT};font-size:9px;line-height:14px;letter-spacing:1px;color:#6b3a08;">VALE {minutos} MIN · 1 USO</div>',
+        PX_OURO, PX_OURO_LUZ, PX_OURO_SOMBRA, folga="22px 12px 18px",
+    )
+    corpo = f"""
+          {_titulo("confirme-email")}
+          {_p(escape(_ola(nome)))}
+          {_p("Você pediu para trocar o e-mail da sua conta do RONDO para este endereço. Use este código no app para confirmar:", 22)}
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="text-align:center;">{codigo_html}</td></tr></table>
+          <div style="height:22px;line-height:22px;font-size:0;">&nbsp;</div>
+          {_p("Por segurança, não compartilhe este código com ninguém. A equipe do RONDO nunca pede o seu código ou a sua senha.", 0, fraco=True)}
+          {_divisor()}
+          {_p(f'{_forte("Não foi você?")} É só ignorar este e-mail: nada muda na conta.', 0, fraco=True)}
+          {_assinatura()}"""
+    rodape = (f"Você recebeu este e-mail porque alguém pediu para usar {_span(email_novo)} numa conta do RONDO. "
+              "Este é um e-mail automático, não é preciso responder.")
+    return Mensagem(assunto, texto, _pagina(f"Seu código é {codigo}. Ele vale por {minutos} minutos.", corpo, rodape))
+
+
 # ---------- avisos de segurança (com o botão "Proteger minha conta") ----------
 def _aviso(assunto: str, titulo: str, chave_titulo: str, nome: str, email: str, linhas: list[tuple[str, str]], explicacao: str,
            link_proteger: str, motivo: str) -> Mensagem:
@@ -323,6 +360,17 @@ def senha_alterada(nome: str, email: str, quando: str, aparelho: str, link_prote
         [("Quando", quando), ("Onde", aparelho)],
         "A senha da sua conta no RONDO acabou de ser trocada. Os outros aparelhos saíram da conta e precisam da senha nova para entrar.",
         link_proteger, "a senha foi alterada",
+    )
+
+
+def email_alterado(nome: str, email_antigo: str, email_novo: str, quando: str, aparelho: str, link_proteger: str) -> Mensagem:
+    """O aviso mandado ao e-mail ANTIGO quando o e-mail da conta muda. O botão devolve a conta a este e-mail (por 7 dias)."""
+    return _aviso(
+        "O e-mail da sua conta RONDO foi alterado", "O e-mail da sua conta foi alterado", "email-alterado", nome, email_antigo,
+        [("Novo e-mail", email_novo), ("Quando", quando), ("Onde", aparelho)],
+        "O e-mail da sua conta no RONDO acabou de ser trocado. A partir de agora, a conta entra e recebe os avisos pelo e-mail "
+        "novo. Se não foi você, o botão abaixo devolve a conta para este e-mail e tira ela de todos os aparelhos.",
+        link_proteger, "o e-mail foi alterado",
     )
 
 

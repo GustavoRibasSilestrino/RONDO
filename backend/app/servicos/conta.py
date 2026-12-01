@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.legal import RETENCAO_NOTIFICACOES, RETENCAO_PEDIDOS, RETENCAO_RESGATES, RETENCAO_SUPORTE
 from app.modelos import (
-    AparelhoConhecido, Assinatura, CodigoReserva, Bloqueio, Clube, Comentario, Consentimento, Curtida, DadoUsuario, Denuncia, Desafio, Mascote, Membro, MensagemSuporte, Notificacao, Participante, Pedido, Penalidade, Post, Recompensa, RedefinicaoSenha, Resgate, Seguidor, Troca, Usuario,
+    AparelhoConhecido, Assinatura, CodigoReserva, Bloqueio, Clube, Comentario, Consentimento, Curtida, DadoUsuario, Denuncia, Desafio, Mascote, Membro, MensagemSuporte, Notificacao, Participante, Pedido, Penalidade, Post, Recompensa, RedefinicaoSenha, Resgate, Seguidor, Troca, TrocaEmail, Usuario,
 )
 from app.servicos.loja import RARIDADES
 from app.servicos import midia as servico_midia
@@ -125,6 +125,7 @@ def apagar_conta(sessao: Session, u: Usuario) -> None:
     sessao.execute(update(Pedido).where(Pedido.usuario_id == uid).values(usuario_id=None))
     sessao.execute(delete(Consentimento).where(Consentimento.usuario_id == uid))
     sessao.execute(delete(RedefinicaoSenha).where(RedefinicaoSenha.usuario_id == uid))
+    sessao.execute(delete(TrocaEmail).where(TrocaEmail.usuario_id == uid))
     sessao.execute(delete(AparelhoConhecido).where(AparelhoConhecido.usuario_id == uid))
     sessao.execute(delete(CodigoReserva).where(CodigoReserva.usuario_id == uid))
     sessao.execute(delete(Penalidade).where(Penalidade.usuario_id == uid))
@@ -153,6 +154,7 @@ def limpar_vencidos(sessao: Session, forcar: bool = False) -> None:
     _ultima_limpeza = agora
     sessao.execute(delete(Notificacao).where(Notificacao.criado_em < agora - RETENCAO_NOTIFICACOES))
     sessao.execute(delete(RedefinicaoSenha).where(RedefinicaoSenha.criado_em < agora - timedelta(days=1)))   # códigos de redefinição velhos, usados ou não
+    sessao.execute(delete(TrocaEmail).where(TrocaEmail.criado_em < agora - timedelta(days=1)))   # códigos de troca de e-mail velhos
     sessao.execute(delete(Resgate).where(Resgate.criado_em < agora - RETENCAO_RESGATES))
     sessao.execute(delete(Pedido).where(Pedido.criado_em < agora - RETENCAO_PEDIDOS))   # compras da loja: 5 anos
     sessao.execute(delete(MensagemSuporte).where(MensagemSuporte.criado_em < agora - RETENCAO_SUPORTE))   # suporte: 1 ano

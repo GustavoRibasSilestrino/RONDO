@@ -63,6 +63,10 @@ class Usuario(Base):
     # Conta criada com senha começa sem prova; se alguém criou a conta com o e-mail de outra pessoa, o primeiro login social do
     # dono de verdade toma a conta de volta (rotas/auth.py, _entrada_social).
     email_confirmado: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # a troca de e-mail (desde 2026-12-01, rotas/auth.py): o e-mail de antes e quando mudou. Por 7 dias, o botão "Proteger
+    # minha conta" do aviso mandado ao e-mail antigo devolve a conta para ele (se alguém trocou o e-mail sem a pessoa saber)
+    email_anterior: Mapped[str | None] = mapped_column(String(254), nullable=True)
+    email_trocado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     # XP somado ao das atividades no nível da conta (o app soma em lib/nivel.ts). Só o banco define (a conta do dono, 2026-11-27):
     # o app não consegue mudar, porque não vem na sincronia (/me/dados).
     xp_extra: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
