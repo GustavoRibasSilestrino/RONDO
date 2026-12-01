@@ -18,6 +18,7 @@ import { contaRecusada, useConta } from "../lib/conta";
 import { ENTRAR_LOJA } from "../lib/rotas";
 import { ContaMenu } from "./Conta";
 import { useLojaAberta } from "../lib/lojaAberta";
+import { identificacao } from "../lib/vendedor";
 import { LojaComprar, mascoteLembrado, type VoltaDoPagamento } from "./LojaComprar";
 import { LojaLapis } from "./LojaExtras";
 import { Estrelas, Mascote } from "./LojaPartes";
@@ -236,7 +237,8 @@ export default function Loja() {
 
       <footer className="loja-rodape">
         <p>{aberta ? <>Preços finais, já com as tarifas de pagamento. Arrependimento em até 7 dias: <a href="/reembolso">Cancelamento e reembolso</a>.</> : "Os preços são uma estimativa e podem mudar até a abertura da loja."}</p>
-        <p><a href="/">Voltar ao site</a><a href="/termos">Termos de Uso</a><a href="/privacidade">Privacidade</a></p>
+        <p><a href="/">Voltar ao site</a><a href="/termos">Termos de Uso</a><a href="/privacidade">Privacidade</a><a href="/reembolso">Reembolso</a></p>
+        <p>Vendido por Gustavo Ribas Silestrino{identificacao() ? ` · ${identificacao()}` : ""} · <a href="mailto:pagamento@userondo.com.br">pagamento@userondo.com.br</a></p>
       </footer>
 
       <LojaComprar

@@ -2,6 +2,7 @@ import { CadastroProfissional } from "./Cadastro";
 import { abrirPreferenciasCookies } from "../lib/consentimento";
 import { APP_CRIAR, APP_ENTRAR } from "../lib/rotas";
 import { Btn, Reveal, Section, Spot, Title, Mark } from "./ui";
+import { identificacao } from "../lib/vendedor";
 
 /* ---------- clube ---------- */
 const POD = [
@@ -203,6 +204,7 @@ export function Footer() {
             <b>Contato</b>
             <a href="mailto:rondooficial.dev@gmail.com">rondooficial.dev@gmail.com</a>
             <span>Responsável: Gustavo Ribas Silestrino</span>
+            {identificacao() ? <span>{identificacao()}</span> : null}
           </div>
         </div>
         <p className="disclaimer">O RONDO organiza e acompanha, mas não substitui avaliação profissional. O recado de voz é um diário, não um serviço de terapia. Hoje o RONDO não usa inteligência artificial; quando usar, o conteúdo gerado por IA será identificado e será sempre sugestão, nunca prescrição. As telas mostradas nesta página são ilustrativas, com nomes e números fictícios.</p>

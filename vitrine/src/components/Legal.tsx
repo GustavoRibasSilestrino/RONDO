@@ -5,6 +5,7 @@ import type { ComponentType, ReactNode } from "react";
 import { abrirPreferenciasCookies } from "../lib/consentimento";
 import { ExcluirConta } from "./ExcluirConta";
 import { ProtegerConta } from "./ProtegerConta";
+import { identificacao } from "../lib/vendedor";
 import { Nome } from "./ui";
 
 export const CONTATO = "rondooficial.dev@gmail.com";
@@ -38,7 +39,7 @@ export function Pagina({ titulo, children, semData }: { titulo: string; children
             <a href="/excluir-conta">Excluir conta</a>
             <button type="button" className="link-botao" onClick={() => abrirPreferenciasCookies()}>Preferências de cookies</button>
           </nav>
-          <p className="disclaimer">Responsável: {RESPONSAVEL} · Contato: <Email /></p>
+          <p className="disclaimer">Responsável: {RESPONSAVEL}{identificacao() ? ` · ${identificacao()}` : ""} · Contato: <Email /></p>
         </div>
       </footer>
     </>
@@ -255,7 +256,7 @@ function Termos() {
   return (
     <Pagina titulo="Termos de Uso">
       <p>
-        Estes termos valem para o site e o app RONDO, oferecidos por {RESPONSAVEL}. Ao criar a conta, você confirma que leu
+        Estes termos valem para o site e o app RONDO, oferecidos por {RESPONSAVEL}, pessoa física{identificacao() ? ` (${identificacao()})` : ""}. Ao criar a conta, você confirma que leu
         e aceita estes termos e a <a href="/privacidade">Política de Privacidade</a>. O aceite fica registrado com a data e a versão.
       </p>
 
