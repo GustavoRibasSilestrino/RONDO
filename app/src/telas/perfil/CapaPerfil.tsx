@@ -2,7 +2,8 @@
    Quem tem capa vê a imagem; quem não tem, um CINZA, e no próprio perfil um botão "Adicionar capa" no meio, para escolher uma
    (no perfil dos outros, só o cinza). Trocar ou tirar fica em Configurações > Editar perfil. A imagem sobe para a pasta da própria
    pessoa no Storage e o perfil guarda o endereço (PATCH /me/perfil, campo `capa`), como a foto de perfil.
-   Desde 2026-12-04 (pedido do dono) a capa também pode ser um GIF, que fica animado no perfil (lib/midia.ts, escolherCapa). */
+   Desde 2026-12-04 (pedido do dono) a capa também pode ser um GIF, que fica animado no perfil (lib/midia.ts, escolherCapa), ou
+   um vídeo curto, que fica repetindo sem som (escolherGifCapa e CapaAnimada.tsx): é o botão "GIF" da edição do perfil. */
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useState } from 'react';
 import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, View } from 'react-native';
@@ -12,8 +13,9 @@ import { Icone } from '../../componentes/Icone';
 import { T } from '../../componentes/Ui';
 import { Vidro } from '../../componentes/Vidro';
 import { useLoja } from '../../estado/loja';
-import { enviarMidia, escolherCapa, removerMidia } from '../../lib/midia';
+import { enviarMidia, escolherCapa, escolherGifCapa, removerMidia } from '../../lib/midia';
 import { cores, estilos } from '../../tema';
+import { CapaAnimada, ehVideo } from './CapaAnimada';
 
 /* escolher, enviar e tirar a capa da conta: salva na hora (não espera o "Salvar" da edição do perfil) */
 export function useCapaPerfil() {
@@ -24,11 +26,12 @@ export function useCapaPerfil() {
     await salvarPerfilNoServidor({ capa });
     commit((e) => { if (e.usuario) e.usuario.capa = capa ?? undefined; });
   };
-  const escolher = async () => {
+  /* 'foto': uma foto (ou um GIF), com o recorte largo; 'gif': um GIF ou um vídeo curto, do jeito que está na galeria */
+  const trocar = async (tipo: 'foto' | 'gif') => {
     if (enviando) return;
     let local: string | null = null;
     try {
-      const m = await escolherCapa();   // uma foto ou um GIF animado (desde 2026-12-04), larga como a capa
+      const m = tipo === 'gif' ? await escolherGifCapa() : await escolherCapa();
       if (!m) return;
       local = m.id;
       setEnviando(true);
@@ -55,7 +58,9 @@ export function useCapaPerfil() {
       setEnviando(false);
     }
   };
-  return { capa: estado.usuario?.capa ?? null, enviando, escolher, remover };
+  const escolher = () => { void trocar('foto'); };
+  const escolherGif = () => { void trocar('gif'); };
+  return { capa: estado.usuario?.capa ?? null, enviando, escolher, escolherGif, remover };
 }
 
 type Props = {
@@ -71,7 +76,8 @@ type Props = {
 export function CapaPerfil({ capa, altura, aoAdicionar, enviando, arredondada, fundo }: Props) {
   return (
     <View style={[st.capa, { height: altura }, arredondada ? st.arredondada : Platform.OS === 'web' ? st.somePeloPe : null]}>
-      {capa ? <Image source={{ uri: capa }} resizeMode="cover" accessibilityIgnoresInvertColors accessibilityLabel="Capa do perfil" style={StyleSheet.absoluteFill} /> : null}
+      {capa && ehVideo(capa) ? <CapaAnimada key={capa} uri={capa} /> : null}
+      {capa && !ehVideo(capa) ? <Image source={{ uri: capa }} resizeMode="cover" accessibilityIgnoresInvertColors accessibilityLabel="Capa do perfil" style={StyleSheet.absoluteFill} /> : null}
       {!capa && aoAdicionar ? (
         <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, st.centro]}>
           <Vidro interativo style={st.botao}>

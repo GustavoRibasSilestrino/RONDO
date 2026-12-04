@@ -285,10 +285,13 @@ export function Perfil({ ir }: { ir: (tela: string) => void }) {
         <T tam={13} cor={cores.texto2} style={{ marginBottom: 8 }}>Capa</T>
         <CapaPerfil capa={capaConta.capa} altura={110} arredondada />
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, marginBottom: 18, flexWrap: 'wrap' }}>
-          <Botao pequeno tipo="fantasma" icone="imagem" titulo={capaConta.capa ? 'Trocar capa' : 'Escolher capa'} carregando={capaConta.enviando} aoPressionar={capaConta.escolher} />
-          {capaConta.capa ? <Botao pequeno tipo="discreto" icone="lixo" titulo="Tirar capa" aoPressionar={capaConta.remover} /> : null}
+          {/* a foto e o GIF têm cada um o seu botão (2026-12-04, pedido do dono): o do GIF abre a galeria com os vídeos também,
+              porque no iPhone os GIFs salvos ficam guardados como vídeo */}
+          <Botao pequeno tipo="fantasma" icone="imagem" titulo="Foto" carregando={capaConta.enviando} aoPressionar={capaConta.escolher} />
+          <Botao pequeno tipo="fantasma" icone="video" titulo="GIF" carregando={capaConta.enviando} aoPressionar={capaConta.escolherGif} />
+          {capaConta.capa ? <Botao pequeno tipo="discreto" icone="lixo" titulo="Tirar" aoPressionar={capaConta.remover} /> : null}
         </View>
-        <T tam={12.5} cor={cores.texto3} style={{ marginTop: -10, marginBottom: 18 }}>Pode ser uma foto ou um GIF animado (até 8 MB).</T>
+        <T tam={12.5} cor={cores.texto3} style={{ marginTop: -10, marginBottom: 18, lineHeight: 18 }}>Em "GIF" vale um GIF (até 8 MB) ou um vídeo curto (até 30 segundos), que fica repetindo sem som.</T>
         <T tam={13} cor={cores.texto2} style={{ marginBottom: 8 }}>Foto</T>
         <View style={{ alignItems: 'center', marginBottom: 16 }}>
           <Avatar nome={nomeEd || nome} voce foto={fotoEd ?? undefined} tamanho={96} semFoto={fotoEd === null} />

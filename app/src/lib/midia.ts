@@ -16,6 +16,8 @@ const CHAVE = 'yy.midia.';
 const LIMITE_VIDEO_WEB = 3_000_000;   // caracteres do data URI: acima disso o navegador não guardaria
 const LIMITE_GIF = 8 * 1024 * 1024;   // a capa em GIF (2026-12-04): até 8 MB
 const LIMITE_CAPA = 15 * 1024 * 1024; // a capa em foto, no Android (lá ela vai sem recorte nem compressão: ver escolherCapa)
+const LIMITE_VIDEO_CAPA = 12 * 1024 * 1024;   // a capa em vídeo curto (escolherGifCapa): até 12 MB
+const DURACAO_VIDEO_CAPA = 30_000;            // e até 30 segundos
 
 /* o arquivo escolhido é um GIF? (pelo tipo, pelo nome ou pelo endereço) */
 const ehGif = (a: ImagePicker.ImagePickerAsset): boolean =>
@@ -65,7 +67,8 @@ const extensao = (a: ImagePicker.ImagePickerAsset, video: boolean): string => {
   return doTipo && doTipo.length <= 5 ? doTipo : video ? 'mp4' : 'jpg';
 };
 
-async function guardar(a: ImagePicker.ImagePickerAsset): Promise<Midia> {
+/* `direto`: o arquivo sobe logo em seguida e não precisa caber no armazenamento do navegador (a capa em vídeo) */
+async function guardar(a: ImagePicker.ImagePickerAsset, direto = false): Promise<Midia> {
   const video = a.type === 'video' || (a.mimeType ?? '').startsWith('video');
   const id = novoId();
   let uri = a.uri;
@@ -74,7 +77,7 @@ async function guardar(a: ImagePicker.ImagePickerAsset): Promise<Midia> {
 
   if (Platform.OS === 'web') {
     if (video) {
-      if (uri.startsWith('data:') && uri.length > LIMITE_VIDEO_WEB) throw new Error('No navegador, vídeos grandes não cabem no modo demonstração. Escolha um vídeo menor.');
+      if (!direto && uri.startsWith('data:') && uri.length > LIMITE_VIDEO_WEB) throw new Error('No navegador, vídeos grandes não cabem no modo demonstração. Escolha um vídeo menor.');
     } else if (ehGif(a)) {
       /* GIF fica como veio: reduzir pelo canvas o deixaria parado (só o primeiro quadro) */
       if (uri.startsWith('data:') && uri.length > LIMITE_GIF * 1.37) throw new Error('Esse GIF passa de 8 MB. Escolha um GIF menor.');
@@ -141,6 +144,30 @@ export async function escolherCapa(): Promise<Midia | null> {
   if (ehGif(a) && a.fileSize && a.fileSize > LIMITE_GIF) throw new Error('Esse GIF passa de 8 MB. Escolha um GIF menor.');
   if (a.fileSize && a.fileSize > LIMITE_CAPA) throw new Error('Essa imagem é grande demais para a capa. Escolha outra.');
   return guardar(a);
+}
+
+/* a capa ANIMADA do perfil (2026-12-04, pedido do dono: "coloque a opção de colocar o GIF, porque não está dando para colocar
+   pelo que o usuário vê"). Na galeria do iPhone quase todo "GIF" é, na verdade, um vídeo curto (os GIFs do WhatsApp são
+   salvos como vídeo), e a galeria da capa só mostrava fotos: a pessoa não achava o GIF dela. Aqui a galeria abre com fotos E
+   vídeos, sem recorte e sem compressão (o GIF continua animado), e vale um GIF (até 8 MB) ou um vídeo curto (até 30 s e 12 MB),
+   que no perfil fica repetindo sem som, como um GIF (telas/perfil/CapaAnimada.tsx). Foto parada não entra por aqui. */
+export async function escolherGifCapa(): Promise<Midia | null> {
+  const r = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ['images', 'videos'], allowsEditing: false, quality: 1,
+    /* no iPhone: o formato mais aceito (o vídeo em H.264, que toca em qualquer aparelho; o GIF continua GIF) */
+    preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
+  });
+  if (r.canceled || !r.assets[0]) return null;
+  const a = r.assets[0];
+  const video = a.type === 'video' || (a.mimeType ?? '').startsWith('video') || a.uri.startsWith('data:video');
+  if (!video && !ehGif(a)) throw new Error('Esse arquivo é uma foto parada. Escolha um GIF ou um vídeo curto, ou use o botão "Foto".');
+  if (video) {
+    if (a.duration && a.duration > DURACAO_VIDEO_CAPA) throw new Error('Esse vídeo passa de 30 segundos. Escolha um mais curto.');
+    if ((a.fileSize && a.fileSize > LIMITE_VIDEO_CAPA) || (a.uri.startsWith('data:') && a.uri.length > LIMITE_VIDEO_CAPA * 1.37)) throw new Error('Esse vídeo passa de 12 MB. Escolha um mais curto.');
+  } else if (a.fileSize && a.fileSize > LIMITE_GIF) {
+    throw new Error('Esse GIF passa de 8 MB. Escolha um GIF menor.');
+  }
+  return guardar(a, true);
 }
 
 /* No navegador a foto fica guardada como data URI. Ela vira arquivo aqui, sem `fetch`: a política de conteúdo do app (CSP,

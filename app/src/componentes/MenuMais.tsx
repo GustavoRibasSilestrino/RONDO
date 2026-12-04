@@ -5,7 +5,11 @@
    nos dois temas e em todos os lugares que usam este menu (antes era o vidro cinza escuro, ou claro no tema claro).
    No mesmo dia, depois: VIDRO verde. No navegador, o verde fica translúcido e desfoca o que está atrás, com o brilho de luz na
    borda de cima; no iPhone com iOS 26+, o Liquid Glass tingido de verde (componentes/Vidro.tsx); no resto (Android, iOS antigo),
-   onde não há desfoque, o verde fica quase fechado, para o texto branco ler bem. */
+   onde não há desfoque, o verde fica quase fechado, para o texto branco ler bem.
+   Ao FECHAR o menu fica parado e só some (2026-12-04, o dono mandou um vídeo: "o pop up desce na hora que a pessoa clica na tela
+   para sair"). Eram duas coisas: quem abre o menu por uma âncora (os três pontinhos do perfil) apaga a âncora ao fechar, e o
+   menu pulava para o lugar do + enquanto sumia; e a saída ainda escorregava 16 px para baixo. Agora ele guarda a última âncora
+   até sumir, e na saída só a opacidade muda. */
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -29,6 +33,11 @@ export function MenuMais({ aberto, aoFechar, itens, rotulo, ancora }: { aberto: 
   const reduzido = useMovimentoReduzido();
   const v = useRef(new Animated.Value(0)).current;
   const [visivel, setVisivel] = useState(aberto);
+  /* a âncora e as opções de quando estava aberto: valem até o menu sumir */
+  const ultimo = useRef({ ancora: ancora ?? null, itens });
+  if (aberto) ultimo.current = { ancora: ancora ?? null, itens };
+  const saindo = !aberto;
+  if (saindo) { ancora = ultimo.current.ancora; itens = ultimo.current.itens; }
 
   useEffect(() => {
     if (aberto) setVisivel(true);
@@ -64,7 +73,7 @@ export function MenuMais({ aberto, aoFechar, itens, rotulo, ancora }: { aberto: 
           { minWidth: tam.min, maxWidth: tam.max, opacity: v },
           aEsquerda ? { left: Math.max(8, (ancora as Retangulo).x) } : { right: lateral },
           ancora && ancora.y + ancora.h + 8 + itens.length * tam.linha < height - insets.bottom - 90 ? { top: ancora.y + ancora.h + 8 } : { bottom: fundo },
-          { transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }, { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }] },
+          saindo ? null : { transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }, { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }] },
           Platform.OS === 'web' ? ({ transformOrigin: `${ancora && ancora.y + ancora.h + 8 + itens.length * tam.linha < height - insets.bottom - 90 ? 'top' : 'bottom'} ${aEsquerda ? 'left' : 'right'}` } as object) : null,
         ]}
       >
