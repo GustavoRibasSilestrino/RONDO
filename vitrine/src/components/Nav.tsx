@@ -20,6 +20,77 @@ function posicionar(item: HTMLElement) {
   mega.style.setProperty("--mx", `${(ajustada - esquerda).toFixed(1)}px`);
 }
 
+/* ---------- a lente de vidro líquido (desde 2026-12-04, pedido do dono, a partir de vídeos do "Liquid Glass" do iPhone) ----------
+   Uma bolha de vidro dentro da barra: fica parada sobre a opção da parte da página que está na tela e escorrega, esticando como
+   líquido, até a opção sob o mouse (ou com o foco do teclado). Ao apertar, ela incha um pouco. */
+/* a opção do menu que corresponde à seção na tela: a última opção que vem antes dela na página (-1 no começo da página) */
+function opcaoDaSecao(secao: number): number {
+  let achada = -1;
+  for (let i = 0; i <= secao; i++) {
+    const j = MENU.findIndex((m) => m.href === SECTIONS[i]?.href);
+    if (j >= 0) achada = j;
+  }
+  return achada;
+}
+
+function useLente(current: number) {
+  const links = useRef<HTMLElement>(null);
+  const lente = useRef<HTMLSpanElement>(null);
+  const sobre = useRef<HTMLElement | null>(null);   // a opção sob o mouse ou com o foco
+  const secao = useRef(current);
+  secao.current = current;
+  const repouso = () => {
+    const i = opcaoDaSecao(secao.current);
+    return i >= 0 ? links.current?.querySelectorAll<HTMLElement>(".nav-item")[i] ?? null : null;
+  };
+
+  const mover = (alvo: HTMLElement | null, esticar = true) => {
+    const l = lente.current, nav = links.current;
+    if (!l || !nav) return;
+    nav.querySelectorAll(".nav-item.na-lente").forEach((el) => { if (el !== alvo) el.classList.remove("na-lente"); });
+    if (!alvo) { l.classList.remove("ativa"); return; }
+    alvo.classList.add("na-lente");
+    const t = alvo.querySelector<HTMLElement>(".nav-trigger") ?? alvo;
+    const x = alvo.offsetLeft + t.offsetLeft, w = t.offsetWidth;
+    const estava = l.classList.contains("ativa");
+    const antes = parseFloat(l.style.getPropertyValue("--lx")) || 0;
+    if (!estava) l.classList.add("sem-transicao");   // aparece já no lugar, sem viajar desde a ponta
+    l.style.setProperty("--lx", `${x}px`);
+    l.style.setProperty("--lw", `${w}px`);
+    if (!estava) { void l.offsetWidth; l.classList.remove("sem-transicao"); l.classList.add("ativa"); }
+    else if (esticar && Math.abs(antes - x) > 4 && !reduceMotion) {
+      /* o "líquido": estica na direção do movimento e assenta com um balanço */
+      l.animate(
+        [{ transform: "scale(1, 1)" }, { transform: "scale(1.16, .82)", offset: .35 }, { transform: "scale(.96, 1.05)", offset: .72 }, { transform: "scale(1, 1)" }],
+        { duration: 560, easing: "cubic-bezier(.3, .7, .4, 1)" },
+      );
+    }
+  };
+
+  /* a seção na tela mudou (ou a página carregou): a lente vai para a opção dela, se ninguém estiver com o mouse no menu */
+  useEffect(() => { if (!sobre.current) mover(repouso()); }, [current]);   // eslint-disable-line react-hooks/exhaustive-deps
+  /* as letras carregam e a janela muda de tamanho: medir de novo */
+  useEffect(() => {
+    const nav = links.current;
+    if (!nav) return;
+    const ro = new ResizeObserver(() => mover(sobre.current ?? repouso(), false));
+    ro.observe(nav);
+    void document.fonts?.ready.then(() => mover(sobre.current ?? repouso(), false));
+    return () => ro.disconnect();
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  const entrar = (item: HTMLElement) => { sobre.current = item; mover(item); };
+  const sair = () => { sobre.current = null; lente.current?.classList.remove("apertada"); mover(repouso()); };
+  const props = {
+    ref: links,
+    onPointerLeave: sair,
+    onBlurCapture: (e: React.FocusEvent) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) sair(); },
+    onPointerDown: () => lente.current?.classList.add("apertada"),
+    onPointerUp: () => lente.current?.classList.remove("apertada"),
+  };
+  return { props, lente, entrar };
+}
+
 /* ---------- celular e tablet: menu de tela cheia aberto pelos três riscos ---------- */
 const LINKS = SECTIONS.filter((s) => s.href !== "#entrar");
 
@@ -97,6 +168,7 @@ export function Nav() {
   const closeTimer = useRef(0);
   const closeMenu = useRef(() => setMenuOpen(false)).current;
   const { conta, token } = useConta();   // quem já entrou (no app ou no site) aparece aqui com a própria conta (lib/conta.ts)
+  const { props: linksProps, lente, entrar: lenteEntra } = useLente(current);
 
   /* qual seção está na tela: as posições das seções ficam guardadas e só são medidas de novo quando a página muda
      de tamanho; ao rolar, basta comparar com o scrollY (sem medir nada) */
@@ -162,9 +234,12 @@ export function Nav() {
       <header className={`nav${scrolled ? " scrolled" : ""}${escondida && !menuOpen ? " escondida" : ""}${closing ? " closing" : ""}${menuOpen ? " menu-open" : ""}`} id="nav" onClick={onNavClick}>
         <div className="nav-in">
           <a href="#" className="logo logo-nome" aria-label="RONDO"><Nome /></a>
-          <nav className="nav-links" aria-label="Principal">
+          <nav className="nav-links" aria-label="Principal" {...linksProps}>
+            <span className="nav-lente" ref={lente} aria-hidden="true" />
             {MENU.map((m) => (
-              <div className="nav-item" key={m.key} onPointerEnter={(e) => posicionar(e.currentTarget)} onFocusCapture={(e) => posicionar(e.currentTarget)}>
+              <div className="nav-item" key={m.key}
+                onPointerEnter={(e) => { posicionar(e.currentTarget); lenteEntra(e.currentTarget); }}
+                onFocusCapture={(e) => { posicionar(e.currentTarget); lenteEntra(e.currentTarget); }}>
                 <a className="nav-trigger" href={m.href}>{m.trigger}</a>
                 <div className="mega" role="region" aria-label={m.label}>
                   <div className="mega-card">

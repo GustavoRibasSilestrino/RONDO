@@ -1,0 +1,108 @@
+/* ===== A barra de cima em vidro líquido (desde 2026-12-04, pedido do dono, a partir de vídeos do "Liquid Glass" do iPhone) =====
+   Antes: uma faixa verde escura de ponta a ponta. Agora: uma cápsula de vidro flutuando no alto, com o fundo da página passando
+   desfocado e um reflexo de arco-íris na borda; dentro dela, a lente (Nav.tsx, useLente) escorrega até a opção sob o mouse.
+   Carregado depois do verde.css, para valer sobre ele. */
+:root {
+  --barra-folga: 12px;   /* o vão entre o alto da tela e a cápsula */
+  --barra-alt: calc(var(--nav-h) - var(--barra-folga));
+}
+
+/* a faixa de ponta a ponta sai; ela só volta atrás do menu de tela cheia do celular */
+.nav { padding-top: var(--barra-folga); }
+.nav::before { opacity: 0; }
+.nav.escondida:not(:focus-within) { transform: translateY(calc(-100% - 16px)); }
+
+/* a cápsula */
+.nav-in {
+  height: var(--barra-alt); padding: 0 .55rem 0 1.35rem; border-radius: 999px; isolation: isolate;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .03) 48%, rgba(255, 255, 255, .07)),
+    rgba(8, 30, 17, .42);
+  backdrop-filter: blur(18px) saturate(185%) brightness(1.05); -webkit-backdrop-filter: blur(18px) saturate(185%) brightness(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .42), inset 0 -1px 0 rgba(255, 255, 255, .1),
+    0 10px 30px -10px rgba(0, 0, 0, .55), 0 2px 6px -2px rgba(0, 0, 0, .35);
+  transition: background .35s var(--ease);
+}
+/* a borda de vidro: um fio de luz com as cores do arco-íris, como o vidro refratando o que está atrás */
+.nav-in::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; padding: 1.2px; border-radius: inherit; pointer-events: none;
+  background: conic-gradient(from 210deg at 50% 50%,
+    rgba(255, 255, 255, .55), rgba(255, 150, 210, .4) 12%, rgba(150, 210, 255, .45) 24%, rgba(255, 255, 255, .12) 38%,
+    rgba(255, 255, 255, .1) 55%, rgba(255, 235, 150, .38) 68%, rgba(140, 255, 190, .35) 80%, rgba(255, 255, 255, .55));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* o brilho de cima, como a luz batendo no vidro curvo */
+.nav-in::after {
+  content: ""; position: absolute; inset: 1px 8% auto; height: 46%; z-index: -1; border-radius: 999px 999px 40% 40% / 999px 999px 100% 100%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .14), transparent); pointer-events: none;
+}
+/* depois de rolar, o vidro fica um pouco mais fechado, para o texto não sumir sobre fotos claras */
+.nav.scrolled .nav-in { background: linear-gradient(180deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .02) 48%, rgba(255, 255, 255, .06)), rgba(6, 26, 14, .6); }
+
+/* as opções: sem o fundo cinza de antes; quem marca é a lente */
+.nav-links { position: relative; align-self: center; height: calc(var(--barra-alt) - 12px); align-items: stretch; }
+.nav-item { z-index: 1; }
+.nav-trigger { display: grid; place-items: center; height: 100%; padding: 0 1rem; border-radius: 999px; transition: color .25s var(--ease), scale .35s cubic-bezier(.3, 1.6, .5, 1); }
+.nav-item:hover .nav-trigger, .nav-item:focus-within .nav-trigger, .nav-item.open .nav-trigger { background: none; }
+.nav-item.na-lente .nav-trigger { color: var(--verde-claro); scale: 1.06; text-shadow: 0 1px 2px rgba(0, 20, 8, .7); }
+.nav-trigger:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* a lente: uma bolha de vidro limpo, com a borda clara, um fio de cor nas pontas (a refração) e uma sombra leve embaixo */
+.nav-lente {
+  position: absolute; top: 0; bottom: 0; left: 0; z-index: 0; width: var(--lw, 0px); translate: var(--lx, 0px) 0; border-radius: 999px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, .26), rgba(255, 255, 255, .06) 55%, rgba(255, 255, 255, .1)),
+    rgba(255, 255, 255, .06);
+  backdrop-filter: blur(1.5px) saturate(200%) brightness(1.18); -webkit-backdrop-filter: blur(1.5px) saturate(200%) brightness(1.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -1px 1px rgba(255, 255, 255, .22),
+    inset 2px 0 2px -1px rgba(255, 120, 190, .55), inset -2px 0 2px -1px rgba(110, 200, 255, .6),
+    0 6px 14px -6px rgba(0, 0, 0, .5);
+  opacity: 0; scale: .6; pointer-events: none;
+  transition:
+    translate .55s cubic-bezier(.34, 1.36, .5, 1), width .55s cubic-bezier(.34, 1.36, .5, 1),
+    opacity .25s var(--ease), scale .4s cubic-bezier(.3, 1.6, .5, 1);
+}
+.nav-lente.ativa { opacity: 1; scale: 1; }
+.nav-lente.ativa.apertada { scale: 1.1; transition-duration: .55s, .55s, .25s, .18s; }
+.nav-lente.sem-transicao { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .nav-lente { transition: opacity .2s; }
+  .nav-trigger { transition: color .2s; }
+  .nav-item.na-lente .nav-trigger { scale: 1; }
+}
+
+/* telas médias (notebook pequeno): as opções ficam mais juntas, para tudo caber numa linha só dentro da cápsula */
+.nav-trigger { white-space: nowrap; }
+@media (max-width: 1240px) {
+  .nav-in { grid-template-columns: auto minmax(0, 1fr) auto; }   /* o logo nunca é espremido até sumir */
+  .nav-links { justify-self: center; }
+  .nav-in { gap: 1rem; padding-left: 1.1rem; }
+  .nav-trigger { padding: 0 .7rem; }
+}
+.logo-nome svg { flex: none; }
+@media (max-width: 1120px) {
+  .nav-in { gap: .6rem; padding-left: 1rem; }
+  .nav-links { font-size: .8rem; }
+  .nav-trigger { padding: 0 .5rem; }
+  .nav-end { gap: .35rem; }
+  .nav-end .tenda-btn-nome { display: none; }   /* a tenda fica só com o desenho */
+  .nav-end .tenda-btn { padding-right: .4rem; }
+  .nav-end .btn-sm { padding-inline: .8rem; }
+}
+
+/* sem desfoque no navegador (raro): o vidro fica fechado */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nav-in { background: rgba(7, 34, 18, .95); }
+}
+
+/* celular e tablet: a mesma cápsula, menor; com o menu de tela cheia aberto, a faixa escura volta atrás dela */
+@media (max-width: 980px) {
+  :root { --barra-folga: 8px; }
+  .nav { padding-top: calc(env(safe-area-inset-top, 0px) + var(--barra-folga)); }
+  .nav-in { height: var(--barra-alt); padding: 0 .3rem 0 1.15rem; margin-top: 0; }
+  .burger { margin-right: 0; border-radius: 999px; }
+  .nav.menu-open::before { opacity: 1; }
+}
