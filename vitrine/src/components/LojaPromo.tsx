@@ -2,8 +2,9 @@
    De um lado o convite; do outro, desde 2026-11-27 (quando a loja passou a vender cada mascote separado), uma janela para a
    feirinha da loja (o cenário deitado) com cinco browniezinhos no caminho, um de cada raridade, cada um com o preço (a cena inteira leva para
    /loja). Antes era a barraca com os três pacotes no balcão. Fora da tela, os mascotes param de pular.
-   Em 2026-12-04 (pedido do dono, "deixar mais bonita"): o selo de loja aberta, a barra das raridades, as formas de pagamento
-   em plaquinhas, a placa "Aberto" pendurada na janela, os vaga-lumes e o céu de pixel atrás. */
+   Em 2026-12-04 (pedido do dono, "deixar mais bonita"): a barra das raridades, as formas de pagamento em plaquinhas, a placa
+   "Aberto" pendurada na janela, os vaga-lumes e o céu de pixel atrás. O selo "Loja aberta" em cima do título saiu no mesmo
+   dia, a pedido do dono. */
 import { useEffect, useRef } from "react";
 import { MAIS_BARATO, RARIDADES, TOTAL_MASCOTES, nomeDe, preco } from "../data/loja";
 import { useLojaAberta } from "../lib/lojaAberta";
@@ -28,7 +29,6 @@ export function LojaPromo() {
     <section className="lojinha" id="loja" ref={raiz} aria-labelledby="lojinha-titulo">
       <div className="lojinha-in">
         <div className="lojinha-texto">
-          <p className="lojinha-selo" data-aberta={aberta || undefined}><i aria-hidden="true" />{aberta ? "Loja aberta" : "Loja em prévia"}</p>
           <h2 id="lojinha-titulo">A lojinha do <span>RONDO</span> abriu as portas.</h2>
           <p>{TOTAL_MASCOTES} mascotinhos de treino para colecionar, do comum ao lendário. Você escolhe o seu, vê o preço e leva para a sua conta, sem sorteio.</p>
           {/* a escada das raridades, como uma barra de XP: do Comum à Lendária */}

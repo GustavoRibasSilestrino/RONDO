@@ -414,17 +414,6 @@ html:has(dialog.abre[open]) { overflow: hidden; }
 .lojinha-texto > p { max-width: 44ch; margin-bottom: 1.7rem; font-size: 1.125rem; line-height: 1.55; color: var(--lj-tinta-2); text-wrap: pretty; }
 .lojinha-texto > .lojinha-nota { margin: 1.1rem 0 0; font-size: .95rem; }
 .lojinha-nota b { font-weight: 700; color: var(--lj-ouro-claro); }
-/* o selo "Loja aberta", com a luzinha verde piscando */
-.lojinha-texto > .lojinha-selo {
-  --b: 2px; --cor: #8f86a8;
-  display: inline-flex; align-items: center; gap: .65rem; max-width: none; margin: var(--b) var(--b) 1.5rem; padding: .6rem .8rem .55rem;
-  font: 400 .62rem/1 var(--lj-8bit); letter-spacing: .06em; text-transform: uppercase; color: var(--cor); background: color-mix(in srgb, var(--cor) 10%, transparent);
-  box-shadow: 0 calc(var(--b) * -1) 0 0 var(--cor), calc(var(--b) * -1) 0 0 0 var(--cor), var(--b) 0 0 0 var(--cor), 0 var(--b) 0 0 var(--cor);
-}
-.lojinha-texto > .lojinha-selo[data-aberta] { --cor: #5fe08a; }
-.lojinha-selo i { width: 8px; height: 8px; flex: none; background: var(--cor); }
-.lojinha-selo[data-aberta] i { animation: lojinha-pisca 1.6s steps(1) infinite; }
-@keyframes lojinha-pisca { 50% { opacity: .2; } }
 /* a escada das raridades, como uma barra de XP: cinco gomos, do Comum à Lendária */
 .lojinha-raridades { display: grid; grid-template-columns: auto auto; justify-content: space-between; row-gap: .6rem; max-width: 21rem; margin: -.4rem 0 2rem; }
 .lojinha-raridades ol {
@@ -513,9 +502,9 @@ html:has(dialog.abre[open]) { overflow: hidden; }
   20%, 75% { opacity: 1; }
   100% { opacity: 0; transform: translate(calc((var(--i) - 3) * .5cqw), -7cqw); }
 }
-.lojinha.is-off .lojinha-vagalumes i, .lojinha.is-off .lojinha-placa, .lojinha.is-off .lojinha-selo i, .lojinha.is-off .lojinha-raridades li { animation-play-state: paused; }
+.lojinha.is-off .lojinha-vagalumes i, .lojinha.is-off .lojinha-placa, .lojinha.is-off .lojinha-raridades li { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .lojinha-placa, .lojinha-selo i, .lojinha-raridades li { animation: none; }
+  .lojinha-placa, .lojinha-raridades li { animation: none; }
   .lojinha-vagalumes { display: none; }
 }
 @media (max-width: 860px) {
