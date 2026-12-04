@@ -3,7 +3,7 @@
   "short_name": "RONDO",
   "description": "Treino, dieta, constância e comunidade em um só app.",
   "lang": "pt-BR",
-  "start_url": "/",
+  "start_url": "/?tela=inicial",
   "scope": "/",
   "display": "browser",
   "background_color": "#000000",
