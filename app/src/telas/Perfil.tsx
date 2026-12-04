@@ -288,6 +288,7 @@ export function Perfil({ ir }: { ir: (tela: string) => void }) {
           <Botao pequeno tipo="fantasma" icone="imagem" titulo={capaConta.capa ? 'Trocar capa' : 'Escolher capa'} carregando={capaConta.enviando} aoPressionar={capaConta.escolher} />
           {capaConta.capa ? <Botao pequeno tipo="discreto" icone="lixo" titulo="Tirar capa" aoPressionar={capaConta.remover} /> : null}
         </View>
+        <T tam={12.5} cor={cores.texto3} style={{ marginTop: -10, marginBottom: 18 }}>Pode ser uma foto ou um GIF animado (até 8 MB).</T>
         <T tam={13} cor={cores.texto2} style={{ marginBottom: 8 }}>Foto</T>
         <View style={{ alignItems: 'center', marginBottom: 16 }}>
           <Avatar nome={nomeEd || nome} voce foto={fotoEd ?? undefined} tamanho={96} semFoto={fotoEd === null} />

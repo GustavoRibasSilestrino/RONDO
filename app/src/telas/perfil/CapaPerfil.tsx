@@ -1,7 +1,8 @@
 /* A capa do perfil (desde 2026-11-26, pedido do dono): a imagem larga do alto do perfil, no layout de "página de jogo".
    Quem tem capa vê a imagem; quem não tem, um CINZA, e no próprio perfil um botão "Adicionar capa" no meio, para escolher uma
    (no perfil dos outros, só o cinza). Trocar ou tirar fica em Configurações > Editar perfil. A imagem sobe para a pasta da própria
-   pessoa no Storage e o perfil guarda o endereço (PATCH /me/perfil, campo `capa`), como a foto de perfil. */
+   pessoa no Storage e o perfil guarda o endereço (PATCH /me/perfil, campo `capa`), como a foto de perfil.
+   Desde 2026-12-04 (pedido do dono) a capa também pode ser um GIF, que fica animado no perfil (lib/midia.ts, escolherCapa). */
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useState } from 'react';
 import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, View } from 'react-native';
@@ -11,7 +12,7 @@ import { Icone } from '../../componentes/Icone';
 import { T } from '../../componentes/Ui';
 import { Vidro } from '../../componentes/Vidro';
 import { useLoja } from '../../estado/loja';
-import { enviarMidia, escolherFoto, removerMidia } from '../../lib/midia';
+import { enviarMidia, escolherCapa, removerMidia } from '../../lib/midia';
 import { cores, estilos } from '../../tema';
 
 /* escolher, enviar e tirar a capa da conta: salva na hora (não espera o "Salvar" da edição do perfil) */
@@ -27,7 +28,7 @@ export function useCapaPerfil() {
     if (enviando) return;
     let local: string | null = null;
     try {
-      const m = await escolherFoto('galeria', [16, 9]);   // larga, como a capa; a foto sai comprimida (qualidade 0,7)
+      const m = await escolherCapa();   // uma foto ou um GIF animado (desde 2026-12-04), larga como a capa
       if (!m) return;
       local = m.id;
       setEnviando(true);

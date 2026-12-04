@@ -14,6 +14,12 @@ export const MAX_MIDIAS = 4;   // o mínimo; sobe com o nível da conta (lib/ben
 
 const CHAVE = 'yy.midia.';
 const LIMITE_VIDEO_WEB = 3_000_000;   // caracteres do data URI: acima disso o navegador não guardaria
+const LIMITE_GIF = 8 * 1024 * 1024;   // a capa em GIF (2026-12-04): até 8 MB
+const LIMITE_CAPA = 15 * 1024 * 1024; // a capa em foto, no Android (lá ela vai sem recorte nem compressão: ver escolherCapa)
+
+/* o arquivo escolhido é um GIF? (pelo tipo, pelo nome ou pelo endereço) */
+const ehGif = (a: ImagePicker.ImagePickerAsset): boolean =>
+  (a.mimeType ?? '').toLowerCase() === 'image/gif' || /\.gif$/i.test(a.fileName ?? '') || /\.gif($|\?)/i.test(a.uri) || a.uri.startsWith('data:image/gif');
 const uris = new Map<string, string>();
 
 const novoId = (): string => `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -69,6 +75,9 @@ async function guardar(a: ImagePicker.ImagePickerAsset): Promise<Midia> {
   if (Platform.OS === 'web') {
     if (video) {
       if (uri.startsWith('data:') && uri.length > LIMITE_VIDEO_WEB) throw new Error('No navegador, vídeos grandes não cabem no modo demonstração. Escolha um vídeo menor.');
+    } else if (ehGif(a)) {
+      /* GIF fica como veio: reduzir pelo canvas o deixaria parado (só o primeiro quadro) */
+      if (uri.startsWith('data:') && uri.length > LIMITE_GIF * 1.37) throw new Error('Esse GIF passa de 8 MB. Escolha um GIF menor.');
     } else {
       const r = await reduzirNoNavegador(uri);
       uri = r.uri;
@@ -120,6 +129,20 @@ export async function escolherFoto(origem: 'galeria' | 'camera', aspecto: [numbe
   return guardar(resultado.assets[0]);
 }
 
+/* a capa do perfil (2026-12-04, pedido do dono: "colocar gif no banner"): uma foto ou um GIF animado, larga (16:9).
+   No iPhone o recorte mantém o GIF animado (o seletor recorta quadro a quadro). No Android o recorte do seletor achata o GIF
+   numa imagem parada, e a compressão também: lá a capa vai sem recorte e do jeito que está no aparelho (a tela mostra o meio
+   dela, cobrindo a faixa). No navegador o GIF vai como veio (guardar). */
+export async function escolherCapa(): Promise<Midia | null> {
+  const android = Platform.OS === 'android';
+  const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: !android, aspect: [16, 9], quality: android ? 1 : 0.7 });
+  if (r.canceled || !r.assets[0]) return null;
+  const a = r.assets[0];
+  if (ehGif(a) && a.fileSize && a.fileSize > LIMITE_GIF) throw new Error('Esse GIF passa de 8 MB. Escolha um GIF menor.');
+  if (a.fileSize && a.fileSize > LIMITE_CAPA) throw new Error('Essa imagem é grande demais para a capa. Escolha outra.');
+  return guardar(a);
+}
+
 /* No navegador a foto fica guardada como data URI. Ela vira arquivo aqui, sem `fetch`: a política de conteúdo do app (CSP,
    ligada desde 2026-11-11) não deixa o `fetch` ler `data:`, e por isso a foto de perfil (e as fotos dos posts) não subia. */
 function dataUriParaBlob(uri: string): Blob {
@@ -141,13 +164,15 @@ export async function enviarMidia(m: Midia): Promise<Midia> {
   let uri = uris.get(m.id) ?? null;
   if (!uri) { try { uri = await AsyncStorage.getItem(CHAVE + m.id); } catch { /* sem leitura */ } }
   if (!uri) throw new Error('Não encontrei a foto neste aparelho. Escolha de novo.');
-  const ext = m.tipo === 'video' ? 'mp4' : 'jpg';
-  const { url_envio, url } = await pedirUpload(m.tipo, ext);
   let corpo: Blob;
   try { corpo = uri.startsWith('data:') ? dataUriParaBlob(uri) : await (await fetch(uri)).blob(); } catch { throw new Error('Não foi possível ler o arquivo.'); }
+  /* o GIF sobe como .gif (senão viraria um "jpg" que o navegador ainda anima, mas o nome mentiria); o resto, como antes */
+  const gif = m.tipo === 'imagem' && (corpo.type === 'image/gif' || /\.gif($|\?)/i.test(uri));
+  const ext = m.tipo === 'video' ? 'mp4' : gif ? 'gif' : 'jpg';
+  const { url_envio, url } = await pedirUpload(m.tipo, ext);
   let resposta: Response;
   try {
-    resposta = await fetch(url_envio, { method: 'PUT', headers: { 'Content-Type': corpo.type || (m.tipo === 'video' ? 'video/mp4' : 'image/jpeg') }, body: corpo });
+    resposta = await fetch(url_envio, { method: 'PUT', headers: { 'Content-Type': gif ? 'image/gif' : corpo.type || (m.tipo === 'video' ? 'video/mp4' : 'image/jpeg') }, body: corpo });
   } catch { throw new Error('Sem conexão para enviar a foto. Tente de novo.'); }
   if (!resposta.ok) throw new Error('Não foi possível enviar a foto agora. Tente de novo.');
   return { ...m, url };
