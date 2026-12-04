@@ -1,6 +1,8 @@
 /* Criar desafio (desde 2026-11-26): título, descrição, a meta (o que conta para cumprir), o dia de começar, quantos dias dura e a
    cor da capa, com a prévia da capa no topo. Quem cria já participa. O dia de começar vem por atalhos (hoje, amanhã, segunda,
-   dia 1º) ou pelas setas, um dia por vez; a duração, por atalhos (7, 14, 21 ou 30 dias) ou pelas setas. */
+   dia 1º) ou pelas setas, um dia por vez; a duração, por atalhos (7, 14, 21 ou 30 dias) ou pelas setas.
+   Desde 2026-12-04 (pedido do dono: "menos cara de IA, um fundo mais bonito"): a janela tem o fundo em destaque (Janela,
+   `destaque`: um brilho verde no alto, sem paisagem) e a prévia do desafio logo no início (as peças ficam em Formulario.tsx). */
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { criarDesafio } from '../../api/social';
@@ -9,13 +11,12 @@ import { CampoFlutuante } from '../../componentes/CampoFlutuante';
 import { useAviso } from '../../componentes/Estrutura';
 import { Janela } from '../../componentes/Janela';
 import { Icone } from '../../componentes/Icone';
-import { Botao, T } from '../../componentes/Ui';
+import { T } from '../../componentes/Ui';
 import { useLoja } from '../../estado/loja';
 import { doIso, iso, somarDias } from '../../lib/datas';
 import { atalhosInicio, diaCurto, DURACOES, periodo } from '../../lib/desafios';
-import { CORES_GRUPO } from '../../lib/grupos';
 import { cores, estilos } from '../../tema';
-import { Capa } from './Capa';
+import { BotaoCriar, Cores, Pilula, Pilulas, Previa, Rotulo } from './Formulario';
 
 const MAX_DIAS = 366;
 const MAX_ANTECEDENCIA = 365;
@@ -61,69 +62,40 @@ export function CriarDesafio({ aberto, aoFechar, aoCriar }: { aberto: boolean; a
   };
 
   return (
-    <Janela aberta={aberto} aoFechar={aoFechar} titulo="Criar desafio">
-      <Capa cor={cor} icone="trofeu" altura={112}>
-        <View style={st.previa}>
-          <T tam={22} peso="300" cor="#ffffff" linhas={2}>{tituloLimpo || 'Nome do desafio'}</T>
-          <T tam={12.5} cor="rgba(255,255,255,0.84)">{periodo(inicio, fim)} · {dias} dias</T>
-        </View>
-      </Capa>
+    <Janela aberta={aberto} aoFechar={aoFechar} titulo="Criar desafio" subtitulo="Chame a galera para um tempo de treino junto." destaque>
+      <Previa cor={cor} icone="trofeu" nome={tituloLimpo} vazio="Nome do desafio" resumo={`${periodo(inicio, fim)} · ${dias} ${dias === 1 ? 'dia' : 'dias'}`} />
 
-      <View style={{ gap: 14, marginTop: 18 }}>
+      <View style={{ gap: 12 }}>
         <CampoFlutuante rotulo="Nome do desafio" icone="trofeu" value={titulo} onChangeText={setTitulo} maxLength={60} erro={erroTitulo} returnKeyType="next" />
         <CampoFlutuante rotulo="Meta (opcional): o que conta para cumprir" value={meta} onChangeText={setMeta} maxLength={80} returnKeyType="next" />
         <CampoFlutuante rotulo="Descrição (opcional)" value={descricao} onChangeText={setDescricao} maxLength={200} multiline />
       </View>
 
-      <T tam={13} cor={cores.texto2} style={st.rotulo}>Começa</T>
-      <View style={st.pilulas}>
-        {atalhos.map((a) => {
-          const ativo = a.dia === inicio;
-          return (
-            <Pressable key={a.nome} accessibilityRole="button" accessibilityState={{ selected: ativo }} onPress={() => setInicio(a.dia)} style={[st.pilula, ativo && st.pilulaAtiva]}>
-              <T tam={13} peso={ativo ? '500' : '300'} cor={ativo ? cores.branco : cores.texto2}>{a.nome}</T>
-            </Pressable>
-          );
-        })}
-      </View>
+      <Rotulo>Começa</Rotulo>
+      <Pilulas linha>
+        {atalhos.map((a) => <Pilula key={a.nome} larga ativo={a.dia === inicio} aoPressionar={() => setInicio(a.dia)}>{a.nome}</Pilula>)}
+      </Pilulas>
       <Seletor
         texto={inicio === hoje ? `Hoje, ${diaCurto(inicio)}` : diaCurto(inicio)} rotulo="dia de começar"
         aoMenos={() => moverInicio(-1)} aoMais={() => moverInicio(1)} podeMenos={inicio > hoje}
       />
 
-      <T tam={13} cor={cores.texto2} style={st.rotulo}>Dura</T>
-      <View style={st.pilulas}>
-        {DURACOES.map((n) => {
-          const ativo = n === dias;
-          return (
-            <Pressable key={n} accessibilityRole="button" accessibilityState={{ selected: ativo }} onPress={() => setDias(n)} style={[st.pilula, ativo && st.pilulaAtiva]}>
-              <T tam={13} peso={ativo ? '500' : '300'} cor={ativo ? cores.branco : cores.texto2}>{n} dias</T>
-            </Pressable>
-          );
-        })}
-      </View>
+      <Rotulo>Dura</Rotulo>
+      <Pilulas linha>
+        {DURACOES.map((n) => <Pilula key={n} larga ativo={n === dias} aoPressionar={() => setDias(n)}>{`${n} dias`}</Pilula>)}
+      </Pilulas>
       <Seletor
         texto={`${dias} ${dias === 1 ? 'dia' : 'dias'}`} rotulo="duração"
         aoMenos={() => setDias((n) => Math.max(1, n - 1))} aoMais={() => setDias((n) => Math.min(MAX_DIAS, n + 1))} podeMenos={dias > 1}
       />
 
-      <T tam={13} cor={cores.texto2} style={st.rotulo}>Cor da capa</T>
-      <View style={st.cores}>
-        {CORES_GRUPO.map((par, i) => {
-          const ativo = i === cor;
-          return (
-            <Pressable key={i} accessibilityRole="button" accessibilityLabel={`Cor ${i + 1}`} accessibilityState={{ selected: ativo }} onPress={() => setCor(i)} style={[st.amostra, ativo && st.amostraAtiva]}>
-              <View style={[StyleSheet.absoluteFill, { backgroundColor: par[0] }]} />
-              {ativo ? <Icone nome="ok" tamanho={18} cor="#ffffff" /> : null}
-            </Pressable>
-          );
-        })}
-      </View>
+      <Rotulo>Cor da capa</Rotulo>
+      <Cores valor={cor} aoMudar={setCor} />
 
-      <T tam={12.5} cor={cores.texto3} style={{ marginTop: 18, lineHeight: 18 }}>
+      <T tam={12.5} cor={cores.texto3} style={{ marginTop: 22, lineHeight: 18 }}>
         Qualquer pessoa da comunidade pode ver e entrar até o último dia. Você participa automaticamente.
       </T>
-      <Botao titulo={enviando ? 'Criando...' : 'Criar desafio'} icone="mais" aoPressionar={criar} carregando={enviando} style={{ marginTop: 16, alignSelf: 'stretch' }} />
+      <BotaoCriar titulo="Criar desafio" aoPressionar={criar} carregando={enviando} style={{ marginTop: 16 }} />
     </Janela>
   );
 }
@@ -132,11 +104,13 @@ export function CriarDesafio({ aberto, aoFechar, aoCriar }: { aberto: boolean; a
 function Seletor({ texto, rotulo, aoMenos, aoMais, podeMenos }: { texto: string; rotulo: string; aoMenos: () => void; aoMais: () => void; podeMenos: boolean }) {
   return (
     <View style={st.seletor}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Diminuir ${rotulo}`} disabled={!podeMenos} onPress={aoMenos} hitSlop={6} style={[st.seta, !podeMenos && { opacity: 0.35 }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Diminuir ${rotulo}`} disabled={!podeMenos} onPress={aoMenos} hitSlop={6}
+        style={({ pressed }) => [st.seta, !podeMenos && { opacity: 0.35 }, pressed && { transform: [{ scale: 0.92 }] }]}>
         <Icone nome="voltar" tamanho={18} cor={cores.texto} />
       </Pressable>
-      <T tam={16} peso="400" style={{ flex: 1 }} centro>{texto}</T>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Aumentar ${rotulo}`} onPress={aoMais} hitSlop={6} style={st.seta}>
+      <T tam={16.5} peso="500" style={{ flex: 1 }} centro>{texto}</T>   {/* na letra normal: na de pixel o 5 e o 3 se confundem com o 8 */}
+      <Pressable accessibilityRole="button" accessibilityLabel={`Aumentar ${rotulo}`} onPress={aoMais} hitSlop={6}
+        style={({ pressed }) => [st.seta, pressed && { transform: [{ scale: 0.92 }] }]}>
         <Icone nome="setaDireita" tamanho={18} cor={cores.texto} />
       </Pressable>
     </View>
@@ -144,14 +118,10 @@ function Seletor({ texto, rotulo, aoMenos, aoMais, podeMenos }: { texto: string;
 }
 
 const st = estilos(() => StyleSheet.create({
-  previa: { position: 'absolute', left: 16, right: 16, bottom: 14, gap: 2 },
-  rotulo: { marginTop: 20, marginBottom: 10 },
-  pilulas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pilula: { paddingVertical: 9, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: cores.linha2 },
-  pilulaAtiva: { backgroundColor: cores.acao, borderColor: cores.acao },
-  seletor: { flexDirection: 'row', alignItems: 'center', marginTop: 10, height: 48, borderRadius: 24, borderWidth: 1, borderColor: cores.linha2, backgroundColor: cores.fundo2 },
-  seta: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  cores: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
-  amostra: { width: 44, height: 44, borderRadius: 22, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'transparent' },
-  amostraAtiva: { borderColor: cores.texto },
+  /* o seletor com as setas: o mesmo vidro leve das pílulas, e cada seta num círculo de vidro dentro dele */
+  seletor: {
+    flexDirection: 'row', alignItems: 'center', marginTop: 10, height: 56, paddingHorizontal: 5, borderRadius: 28,
+    backgroundColor: cores.tinta === '255,255,255' ? 'rgba(255,255,255,0.045)' : cores.fundo2, borderWidth: 1, borderColor: cores.tinta === '255,255,255' ? 'rgba(255,255,255,0.08)' : cores.linha,
+  },
+  seta: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: `rgba(${cores.tinta},0.08)`, borderWidth: 1, borderColor: `rgba(${cores.tinta},0.12)` },
 }));

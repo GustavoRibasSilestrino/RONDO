@@ -1,5 +1,7 @@
-/* Criar clube: nome, descrição, categoria, público ou privado, objetivo e cor da capa, com a prévia da capa no topo.
-   Quem cria já entra no clube. Grupo privado ganha um código de convite para compartilhar. */
+/* Criar clube: nome, descrição, objetivo, categoria, público ou privado e cor da capa. Quem cria já entra no clube. Grupo privado
+   ganha um código de convite para compartilhar. Desde 2026-12-04 (pedido do dono: "menos cara de IA, um fundo mais bonito"):
+   a janela tem o fundo em destaque (Janela, `destaque`: um brilho verde no alto, sem paisagem) e, logo no início, a prévia de como o clube vai aparecer na lista
+   (as peças ficam em Formulario.tsx). */
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { CampoFlutuante } from '../../componentes/CampoFlutuante';
@@ -8,13 +10,13 @@ import { useAviso } from '../../componentes/Estrutura';
 import { Janela } from '../../componentes/Janela';
 import { Icone } from '../../componentes/Icone';
 import { AvisoPro, SeloPro } from '../../componentes/Pro';
-import { Botao, Segmentos, T } from '../../componentes/Ui';
+import { T } from '../../componentes/Ui';
 import { useLoja } from '../../estado/loja';
-import { categoria, CATEGORIAS, CORES_GRUPO } from '../../lib/grupos';
+import { categoria, CATEGORIAS } from '../../lib/grupos';
 import { cores, estilos } from '../../tema';
 import type { CategoriaGrupo } from '../../tipos';
 import { SITE } from '../Login';
-import { Capa } from './Capa';
+import { BotaoCriar, Cores, Escolha, Pilula, Pilulas, Previa, Rotulo } from './Formulario';
 
 export function CriarGrupo({ aberto, aoFechar, aoCriar }: { aberto: boolean; aoFechar: () => void; aoCriar: (id: number) => void }) {
   const { atualizarSocial } = useLoja();
@@ -49,80 +51,49 @@ export function CriarGrupo({ aberto, aoFechar, aoCriar }: { aberto: boolean; aoF
   };
 
   return (
-    <Janela aberta={aberto} aoFechar={aoFechar} titulo="Criar clube">
-      <Capa cor={cor} cat={cat} altura={112}>
-        <View style={st.previa}>
-          <T tam={24} peso="300" cor="#ffffff" linhas={2}>{nomeLimpo || 'Nome do clube'}</T>
-          <T tam={12.5} cor="rgba(255,255,255,0.82)">{privado ? 'Privado' : 'Público'} · {categoria(cat).nome}</T>
-        </View>
-      </Capa>
+    <Janela aberta={aberto} aoFechar={aoFechar} titulo="Criar clube" subtitulo="Junte quem treina com você num lugar só." destaque>
+      <Previa cor={cor} cat={cat} nome={nomeLimpo} vazio="Nome do clube" resumo={`${privado ? 'Privado' : 'Público'} · ${categoria(cat).nome}${meta.trim() ? ` · ${meta.trim()}` : ''}`} />
 
-      <View style={{ gap: 14, marginTop: 18 }}>
+      <View style={{ gap: 12 }}>
         <CampoFlutuante rotulo="Nome do clube" icone="grupo" value={nome} onChangeText={setNome} maxLength={40} erro={erroNome} returnKeyType="next" />
         <CampoFlutuante rotulo="Descrição (opcional)" value={descricao} onChangeText={setDescricao} maxLength={160} multiline />
+        <CampoFlutuante rotulo="Meta ou objetivo (opcional)" value={meta} onChangeText={setMeta} maxLength={70} returnKeyType="done" />
       </View>
 
-      <T tam={13} cor={cores.texto2} style={{ marginTop: 20, marginBottom: 10 }}>Categoria</T>
-      <View style={st.pilulas}>
-        {CATEGORIAS.map((c) => {
-          const ativo = c.id === cat;
-          return (
-            <Pressable key={c.id} accessibilityRole="button" accessibilityState={{ selected: ativo }} onPress={() => setCat(c.id)} style={[st.pilula, ativo && st.pilulaAtiva]}>
-              <Icone nome={c.icone} tamanho={16} cor={ativo ? '#ffffff' : cores.texto2} />
-              <T tam={13} peso={ativo ? '500' : '300'} cor={ativo ? '#ffffff' : cores.texto2}>{c.nome}</T>
-            </Pressable>
-          );
-        })}
-      </View>
+      <Rotulo>Categoria</Rotulo>
+      <Pilulas>
+        {CATEGORIAS.map((c) => <Pilula key={c.id} ativo={c.id === cat} icone={c.icone} aoPressionar={() => setCat(c.id)}>{c.nome}</Pilula>)}
+      </Pilulas>
 
-      <T tam={13} cor={cores.texto2} style={{ marginTop: 20, marginBottom: 10 }}>Quem pode entrar</T>
-      <Segmentos<'publico' | 'privado'> valor={privado ? 'privado' : 'publico'} aoMudar={(v) => setPrivado(v === 'privado')} opcoes={[{ valor: 'publico', nome: 'Público' }, { valor: 'privado', nome: 'Privado' }]} />
+      <Rotulo>Quem pode entrar</Rotulo>
+      <Escolha<'publico' | 'privado'> valor={privado ? 'privado' : 'publico'} aoMudar={(v) => setPrivado(v === 'privado')}
+        opcoes={[{ valor: 'publico', nome: 'Público', icone: 'grupo' }, { valor: 'privado', nome: 'Privado', icone: 'cadeado' }]} />
       <T tam={12.5} cor={cores.texto3} style={{ marginTop: 8, lineHeight: 18 }}>
         {privado ? 'Só entra quem tem o código de convite, que aparece na página do clube.' : 'Qualquer pessoa da comunidade pode entrar.'}
       </T>
 
-      <Pressable accessibilityRole="button" accessibilityLabel="Clube em destaque, recurso PRO" onPress={() => setPro(true)} style={st.destaque}>
+      <Rotulo>Cor da capa</Rotulo>
+      <Cores valor={cor} aoMudar={setCor} />
+
+      <Pressable accessibilityRole="button" accessibilityLabel="Clube em destaque, recurso PRO" onPress={() => setPro(true)}
+        style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.destaque, (pressed || hovered) && { opacity: 0.85 }]}>
         <Icone nome="estrela" tamanho={20} cor={cores.destaque2} />
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <T tam={14.5} peso="500">Clube em destaque</T>
             <SeloPro />
           </View>
-          <T tam={12.5} style={{ marginTop: 2, lineHeight: 17 }}>Aparece no topo da busca de clubes.</T>
+          <T tam={12.5} cor={cores.texto2} style={{ marginTop: 2, lineHeight: 17 }}>Aparece no topo da busca de clubes.</T>
         </View>
         <Icone nome="cadeado" tamanho={17} cor={cores.texto2} />
       </Pressable>
       <AvisoPro aberto={pro} aoFechar={() => setPro(false)} recurso="Clube em destaque" site={SITE} />
 
-      <View style={{ marginTop: 18 }}>
-        <CampoFlutuante rotulo="Meta ou objetivo (opcional)" value={meta} onChangeText={setMeta} maxLength={70} returnKeyType="done" />
-      </View>
-
-      <T tam={13} cor={cores.texto2} style={{ marginTop: 20, marginBottom: 10 }}>Cor da capa</T>
-      <View style={st.cores}>
-        {CORES_GRUPO.map((par, i) => {
-          const ativo = i === cor;
-          return (
-            <Pressable key={i} accessibilityRole="button" accessibilityLabel={`Cor ${i + 1}`} accessibilityState={{ selected: ativo }} onPress={() => setCor(i)} style={[st.amostra, ativo && st.amostraAtiva]}>
-              <View style={[StyleSheet.absoluteFill, { backgroundColor: par[0] }]} />
-              {ativo ? <Icone nome="ok" tamanho={18} cor="#ffffff" /> : null}
-            </Pressable>
-          );
-        })}
-      </View>
-
-      <Botao titulo={enviando ? 'Criando...' : 'Criar clube'} icone="mais" aoPressionar={criar} style={{ marginTop: 24 }} />
+      <BotaoCriar titulo="Criar clube" aoPressionar={criar} carregando={enviando} style={{ marginTop: 24 }} />
     </Janela>
   );
 }
 
 const st = estilos(() => StyleSheet.create({
-  destaque: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 18, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: cores.linha2, backgroundColor: cores.cartao },
-  previa: { position: 'absolute', left: 16, right: 16, bottom: 14, gap: 2 },
-  pilulas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pilula: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 9, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: cores.linha2 },
-  pilulaAtiva: { backgroundColor: cores.destaqueForte, borderColor: cores.destaqueForte },
-  cores: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
-  amostra: { width: 44, height: 44, borderRadius: 22, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'transparent' },
-  amostraAtiva: { borderColor: '#ffffff' },
+  destaque: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 24, padding: 14, borderRadius: 18, backgroundColor: cores.tinta === '255,255,255' ? 'rgba(255,255,255,0.045)' : cores.fundo2 },
 }));

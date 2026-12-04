@@ -2,15 +2,19 @@
    só com texto, uma opção por linha, separadas por linhas finas. Tocar fora (ou no voltar do Android) fecha. Abre crescendo a
    partir do + (escala e opacidade, 200 ms) e fecha mais rápido (130 ms); parado para quem pede menos movimento.
    Desde 2026-12-04 (pedido do dono: "os pop ups das opções verdes também"): o cartão é do mesmo verde do +, com o texto branco,
-   nos dois temas e em todos os lugares que usam este menu (antes era o vidro cinza escuro, ou claro no tema claro). */
+   nos dois temas e em todos os lugares que usam este menu (antes era o vidro cinza escuro, ou claro no tema claro).
+   No mesmo dia, depois: VIDRO verde. No navegador, o verde fica translúcido e desfoca o que está atrás, com o brilho de luz na
+   borda de cima; no iPhone com iOS 26+, o Liquid Glass tingido de verde (componentes/Vidro.tsx); no resto (Android, iOS antigo),
+   onde não há desfoque, o verde fica quase fechado, para o texto branco ler bem. */
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLayoutLargo } from '../lib/largura';
 import { posicaoMais, type Retangulo } from '../lib/botaoMais';
 import { useMovimentoReduzido } from '../lib/movimento';
-import { estilos, larguraMax, VERDE, VIDRO } from '../tema';
+import { estilos, larguraMax, VIDRO } from '../tema';
 import { T } from './Ui';
+import { Vidro, VIDRO_NATIVO } from './Vidro';
 
 export type ItemMenu = { rotulo: string; aoPressionar: () => void; desligado?: boolean };
 
@@ -64,6 +68,7 @@ export function MenuMais({ aberto, aoFechar, itens, rotulo, ancora }: { aberto: 
           Platform.OS === 'web' ? ({ transformOrigin: `${ancora && ancora.y + ancora.h + 8 + itens.length * tam.linha < height - insets.bottom - 90 ? 'top' : 'bottom'} ${aEsquerda ? 'left' : 'right'}` } as object) : null,
         ]}
       >
+        {VIDRO_NATIVO ? <Vidro tom="rgba(21,128,61,0.55)" style={StyleSheet.absoluteFill} pointerEvents="none" /> : null}
         {itens.map((it, i) => (
           <Pressable
             key={it.rotulo}
@@ -85,10 +90,16 @@ const st = estilos(() => StyleSheet.create({
   veu: { backgroundColor: 'rgba(0,0,0,0.35)' },
   cartao: {
     position: 'absolute', minWidth: 210, maxWidth: 280, borderRadius: 22, overflow: 'hidden', paddingVertical: 4,
-    backgroundColor: 'rgba(21,128,61,0.94)', borderWidth: 1, borderColor: 'rgba(134,239,172,0.35)', ...VIDRO,   // VERDE.botao, quase fechado: o branco lê bem
+    borderWidth: 1, borderColor: 'rgba(134,239,172,0.42)', ...VIDRO,
+    backgroundColor: VIDRO_NATIVO ? 'transparent' : Platform.OS === 'web' ? 'rgba(22,128,61,0.58)' : 'rgba(21,128,61,0.94)',
+    ...(Platform.OS === 'web' ? {
+      backdropFilter: 'blur(22px) saturate(180%) brightness(1.05)', WebkitBackdropFilter: 'blur(22px) saturate(180%) brightness(1.05)',
+      backgroundImage: 'linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.02) 40%, rgba(0,0,0,0.06))',
+      boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.38), inset 0 -1px 0 rgba(255,255,255,0.08), 0 24px 48px -16px rgba(0,0,0,0.6)',
+    } as object : null),
     shadowColor: '#000000', shadowOpacity: 0.5, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 14,
   },
   item: { minHeight: 48, paddingHorizontal: 20, justifyContent: 'center' },
   divisa: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.22)' },
-  itemSobre: { backgroundColor: VERDE.toque },
+  itemSobre: { backgroundColor: 'rgba(255,255,255,0.12)' },
 }));
