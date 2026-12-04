@@ -12,3 +12,10 @@ cryptography==50.0.2
 argon2-cffi==25.1.0
 email-validator==2.3.0
 httpx==0.28.1
+# o que o FastAPI puxa, também fixo (2026-12-04: o opentelemetry-api 1.46.0 saiu com o get_logger diferente, o deploy instalou
+# essa versão nova e a telemetria do FastAPI 0.162 passou a dar erro 500 em toda chamada, até no /saude: a API ficou fora do ar)
+opentelemetry-api==1.45.2
+starlette==1.10.0
+annotated-doc==0.0.5
+typing-inspection==0.4.5
+typing-extensions==4.16.0
