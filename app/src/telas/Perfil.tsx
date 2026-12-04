@@ -215,13 +215,14 @@ export function Perfil({ ir }: { ir: (tela: string) => void }) {
         {tipoDeSelo(estado.usuario?.selo) ? <Selo tipo={tipoDeSelo(estado.usuario?.selo)!} tamanho={28} /> : null}
       </View>
       <T tam={13.5} cor={cores.texto3} style={{ marginTop: 2 }}>@{arrobaAtual}</T>
+      {/* a descrição logo abaixo do @, e os títulos embaixo dela (2026-12-04, pedido do dono; antes os títulos vinham primeiro) */}
+      <T tam={14} cor={cores.texto2} style={{ marginTop: 10, lineHeight: 21, opacity: estado.perfilSocial.bio ? 1 : 0.7 }}>{estado.perfilSocial.bio || 'Conte em uma frase quem você é.'}</T>
       <View style={st.titulos}>
         {exibidos.map((t) => <View key={t.id} style={st.titulo}><T tam={12} peso="500">{t.nome}</T></View>)}
         <Pressable accessibilityRole="button" accessibilityLabel="Editar títulos" onPress={() => setEditandoTitulos(true)} hitSlop={8} style={st.lapis}>
           <Icone nome="lapis" tamanho={15} cor={cores.texto} />
         </Pressable>
       </View>
-      <T tam={14} cor={cores.texto2} style={{ marginTop: 10, lineHeight: 21, opacity: estado.perfilSocial.bio ? 1 : 0.7 }}>{estado.perfilSocial.bio || 'Conte em uma frase quem você é.'}</T>
 
       {/* os números em chips: seguidores e seguindo abrem a lista */}
       <View style={st.chips}>
@@ -372,7 +373,7 @@ const st = estilos(() => StyleSheet.create({
   linhaNome: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
   etiquetas: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: 6, paddingBottom: 6 },
   etiqueta: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%', paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999, backgroundColor: cores.cartao2 },
-  titulos: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 10 },
+  titulos: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 12 },
   lapis: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: cores.linha2 },
   titulo: { paddingVertical: 5, paddingHorizontal: 12, borderRadius: 999, backgroundColor: `rgba(${cores.tom},0.16)` },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 },
