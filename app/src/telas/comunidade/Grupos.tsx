@@ -119,7 +119,7 @@ export function Grupos({ aoAbrir, aoCriar }: { aoAbrir: (id: number) => void; ao
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={st.carrossel} contentContainerStyle={st.carrosselMiolo}>
                 {meus.itens.map((g) => (
                   <Pressable key={g.id} accessibilityRole="button" accessibilityLabel={`Abrir ${g.nome}, ${g.proprio ? 'você é dono' : 'você é membro'}`} onPress={() => aoAbrir(g.id)} style={({ pressed }) => [st.ficha, pressed && { opacity: 0.85 }]}>
-                    <Capa cor={g.cor} cat={g.categoria} altura={112} raio={18}>
+                    <Capa cor={g.cor} cat={g.categoria} foto={g.foto} altura={112} raio={18}>
                       <View style={st.fichaNome}><T tam={13.5} peso="500" cor="#ffffff" linhas={2}>{g.nome}</T></View>
                     </Capa>
                     <View style={[st.papel, g.proprio && st.papelDono]}>
@@ -138,7 +138,7 @@ export function Grupos({ aoAbrir, aoCriar }: { aoAbrir: (id: number) => void; ao
               <TituloSecao>Em alta</TituloSecao>
               <Cartao style={{ padding: 0 }}>
                 <Pressable accessibilityRole="button" accessibilityLabel={`Abrir ${emAlta.nome}`} onPress={() => aoAbrir(emAlta.id)}>
-                  <Capa cor={emAlta.cor} cat={emAlta.categoria} altura={150} raio={0}>
+                  <Capa cor={emAlta.cor} cat={emAlta.categoria} foto={emAlta.foto} altura={150} raio={0}>
                     <View style={st.altaTexto}>
                       <T tam={24} peso="300" cor="#ffffff" linhas={2} style={{ letterSpacing: -0.5 }}>{emAlta.nome}</T>
                       {emAlta.descricao ? <T tam={13.5} cor="rgba(255,255,255,0.86)" linhas={2} style={{ marginTop: 4, lineHeight: 19 }}>{emAlta.descricao}</T> : null}
@@ -209,7 +209,7 @@ function LinhaClube({ g, aoAbrir, aoAlternar }: { g: Clube; aoAbrir: () => void;
     <Cartao style={st.linha}>
       <Pressable accessibilityRole="button" accessibilityLabel={`Abrir o clube ${g.nome}`} onPress={aoAbrir} style={st.linhaToque}>
         <View style={{ width: 64 }}>
-          <Capa cor={g.cor} cat={g.categoria} altura={64} raio={14}>
+          <Capa cor={g.cor} cat={g.categoria} foto={g.foto} altura={64} raio={14}>
             {g.privado ? <View style={st.cadeado}><Icone nome="cadeado" tamanho={11} cor="#ffffff" /></View> : null}
           </Capa>
         </View>

@@ -108,6 +108,7 @@ class ClubeIn(BaseModel):
     privado: bool = False
     cor: int = Field(default=0, ge=0, le=20)
     meta: str | None = Field(default=None, max_length=120)
+    foto: str | None = Field(default=None, max_length=300)   # a foto de capa (opcional): um arquivo da pasta de quem cria
 
     @field_validator("nome", "descricao")
     @classmethod
@@ -123,6 +124,7 @@ class ClubeOut(BaseModel):
     privado: bool
     cor: int
     meta: str | None = None
+    foto: str | None = None   # a foto de capa (vazio = só a cor)
     membros: int
     meu: bool          # quem está logado participa
     proprio: bool      # quem está logado criou
@@ -180,6 +182,7 @@ class DesafioIn(BaseModel):
     inicio: date
     fim: date
     cor: int = Field(default=0, ge=0, le=20)
+    foto: str | None = Field(default=None, max_length=300)   # a foto de capa (opcional): um arquivo da pasta de quem cria
 
     @field_validator("titulo", "descricao")
     @classmethod
@@ -203,6 +206,7 @@ class DesafioOut(BaseModel):
     inicio: date
     fim: date
     cor: int
+    foto: str | None = None   # a foto de capa (vazio = só a cor)
     participantes: int
     situacao: SituacaoDesafio
     meu: bool          # quem está logado participa

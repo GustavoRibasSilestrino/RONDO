@@ -7,15 +7,20 @@
      em degradê, com brilho, e dá um leve salto ao toque;
    - Escolha: duas opções lado a lado (público ou privado), no mesmo desenho;
    - Cores: as seis cores da capa, cada uma com o degradê de verdade e o nome embaixo da escolhida;
-   - BotaoCriar: o botão de criar, largo, em verde com degradê e a letra de pixel. */
+   - BotaoCriar: o botão de criar, largo, em verde com degradê e a letra de pixel;
+   - FotoCapa e useFotoCapa (no mesmo dia, pedido do dono: "colocar foto de capa no clube, no desafio também"): a capa larga,
+     com o botão de escolher uma foto (ou um GIF) da galeria, e os de trocar e tirar quando já há uma. A foto só sobe para o
+     servidor na hora de criar (useFotoCapa.enviar): quem escolhe e desiste não deixa arquivo sobrando lá. */
 import { LinearGradient } from 'expo-linear-gradient';
-import React from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Icone, type NomeIcone } from '../../componentes/Icone';
+import { useAviso } from '../../componentes/Estrutura';
 import { T } from '../../componentes/Ui';
+import { enviarMidia, escolherCapa, removerMidia, useUriMidia } from '../../lib/midia';
 import { CORES_GRUPO, NOMES_CORES } from '../../lib/grupos';
 import { cores, estilos, VERDE } from '../../tema';
-import type { CategoriaGrupo } from '../../tipos';
+import type { CategoriaGrupo, Midia } from '../../tipos';
 import { Capa } from './Capa';
 
 const escuro = () => cores.tinta === '255,255,255';
@@ -29,10 +34,63 @@ export function Rotulo({ children, primeiro }: { children: string; primeiro?: bo
   return <T pixel tam={13} peso="400" cor={escuro() ? 'rgba(220,252,231,0.78)' : cores.texto2} style={{ marginTop: primeiro ? 4 : 24, marginBottom: 10 }}>{children}</T>;
 }
 
-export function Previa({ cor, cat, icone, nome, vazio, resumo }: { cor: number; cat?: CategoriaGrupo; icone?: NomeIcone; nome: string; vazio: string; resumo: string }) {
+/* a foto de capa escolhida no aparelho: escolher, tirar e, na hora de criar, enviar (devolve o endereço no servidor, ou
+   undefined sem foto). Depois de enviada ela guarda o endereço: tentar criar de novo não sobe o arquivo outra vez. */
+export function useFotoCapa() {
+  const avisar = useAviso();
+  const [midia, setMidia] = useState<Midia | null>(null);
+  const uri = useUriMidia(midia?.id ?? '', midia?.url);
+  const largar = (m: Midia | null) => { if (m) removerMidia([m.id]); };
+  const escolher = async () => {
+    try {
+      const m = await escolherCapa();
+      if (!m) return;
+      largar(midia);
+      setMidia(m);
+    } catch (e) {
+      avisar(e instanceof Error ? e.message : 'Não foi possível abrir a galeria agora.');
+    }
+  };
+  const tirar = () => { largar(midia); setMidia(null); };
+  const enviar = async (): Promise<string | undefined> => {
+    if (!midia) return undefined;
+    const enviada = await enviarMidia(midia);
+    setMidia(enviada);
+    return enviada.url;
+  };
+  return { uri: midia ? uri : null, escolher, tirar, enviar, limpar: tirar };
+}
+
+export function FotoCapa({ uri, cor, cat, icone, aoEscolher, aoTirar }: { uri: string | null; cor: number; cat?: CategoriaGrupo; icone?: NomeIcone; aoEscolher: () => void; aoTirar: () => void }) {
+  return (
+    <View>
+      <Capa cor={cor} cat={cat} icone={icone} foto={uri} altura={118} raio={20}>
+        <View style={[st.fotoAcoes, !uri && st.fotoAcoesMeio]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={uri ? 'Trocar a foto de capa' : 'Escolher uma foto de capa'} onPress={aoEscolher}
+            style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.fotoBotao, (pressed || hovered) && { backgroundColor: 'rgba(0,0,0,0.62)' }]}>
+            <View><Icone nome="imagem" tamanho={16} cor="#ffffff" /></View>
+            <T tam={13.5} peso="500" cor="#ffffff">{uri ? 'Trocar' : 'Escolher foto'}</T>
+          </Pressable>
+          {uri ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Tirar a foto de capa" onPress={aoTirar}
+              style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.fotoBotao, (pressed || hovered) && { backgroundColor: 'rgba(0,0,0,0.62)' }]}>
+              <View><Icone nome="lixo" tamanho={16} cor="#ffffff" /></View>
+              <T tam={13.5} peso="500" cor="#ffffff">Tirar</T>
+            </Pressable>
+          ) : null}
+        </View>
+      </Capa>
+      <T tam={12.5} cor={cores.texto3} style={{ marginTop: 8, lineHeight: 18 }}>
+        {uri ? 'É assim que a capa vai aparecer.' : 'Opcional: uma foto ou um GIF. Sem foto, a capa fica na cor escolhida.'}
+      </T>
+    </View>
+  );
+}
+
+export function Previa({ cor, cat, icone, foto, nome, vazio, resumo }: { cor: number; cat?: CategoriaGrupo; icone?: NomeIcone; foto?: string | null; nome: string; vazio: string; resumo: string }) {
   return (
     <View style={st.previa} accessibilityLabel={`Prévia: ${nome || vazio}, ${resumo}`}>
-      <View style={st.previaCapa}><Capa cor={cor} cat={cat} icone={icone} altura={56} raio={14} /></View>
+      <View style={st.previaCapa}><Capa cor={cor} cat={cat} icone={icone} foto={foto} altura={56} raio={14} /></View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <T tam={16.5} peso="500" linhas={1} cor={nome ? cores.texto : cores.texto3}>{nome || vazio}</T>
         <T tam={12.5} cor={cores.texto2} linhas={1} style={{ marginTop: 2 }}>{resumo}</T>
@@ -104,6 +162,13 @@ const st = estilos(() => StyleSheet.create({
     backgroundColor: escuro() ? 'rgba(255,255,255,0.045)' : cores.fundo2,
   },
   previaCapa: { width: 56 },
+  /* os botões sobre a capa: no meio quando ainda não há foto; no canto de baixo quando há (para a foto aparecer) */
+  fotoAcoes: { position: 'absolute', right: 10, bottom: 10, flexDirection: 'row', gap: 8 },
+  fotoAcoesMeio: { left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  fotoBotao: {
+    flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 44, paddingHorizontal: 16, borderRadius: 999,
+    backgroundColor: 'rgba(0,0,0,0.45)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)',
+  },
   pilulas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pilula: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 42, paddingHorizontal: 16, borderRadius: 999,

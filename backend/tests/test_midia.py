@@ -119,3 +119,38 @@ def test_capa_do_perfil_aparece_para_os_outros_e_so_aceita_url_propria(cliente):
     assert cliente.patch("/me/perfil", json={"capa": None}, headers=a).json()["capa"] is None
     apagou = [c for c in cliente.chamadas if c[0] == "DELETE"]
     assert apagou and apagou[-1][2] == {"prefixes": [url.split("/public/midia/")[1]]}
+
+
+def test_foto_de_capa_do_clube_e_do_desafio(cliente):
+    """A foto de capa (2026-12-04): quem cria um clube ou um desafio pode pôr uma foto; só vale arquivo da pasta de quem cria;
+    os outros veem; apagar o clube ou o desafio apaga o arquivo. Sem foto, tudo como antes."""
+    from datetime import date, timedelta
+
+    a, b = conta(cliente, "ana@x.com", "Ana"), conta(cliente, "bia@x.com", "Bia")
+    url_clube = cliente.post("/midia/upload", json={"tipo": "imagem", "ext": "jpg"}, headers=a).json()["url"]
+    url_desafio = cliente.post("/midia/upload", json={"tipo": "imagem", "ext": "gif"}, headers=a).json()["url"]
+    amanha = (date.today() + timedelta(days=1)).isoformat()
+    fim = (date.today() + timedelta(days=8)).isoformat()
+
+    # sem foto: nulo
+    sem = cliente.post("/clubes", json={"nome": "Sem foto"}, headers=a)
+    assert sem.status_code == 201 and sem.json()["foto"] is None
+
+    # com foto: guarda e mostra para os outros
+    clube = cliente.post("/clubes", json={"nome": "Corrida da praça", "foto": url_clube}, headers=a)
+    assert clube.status_code == 201 and clube.json()["foto"] == url_clube
+    assert cliente.get(f"/clubes/{clube.json()['id']}", headers=b).json()["foto"] == url_clube
+    desafio = cliente.post("/desafios", json={"titulo": "30 dias", "inicio": amanha, "fim": fim, "foto": url_desafio}, headers=a)
+    assert desafio.status_code == 201 and desafio.json()["foto"] == url_desafio
+    assert cliente.get(f"/desafios/{desafio.json()['id']}", headers=b).json()["foto"] == url_desafio
+
+    # endereço de fora, ou arquivo de outra pessoa, não vale
+    assert cliente.post("/clubes", json={"nome": "De fora", "foto": "https://evil.com/a.jpg"}, headers=a).status_code == 422
+    assert cliente.post("/clubes", json={"nome": "De outra", "foto": url_clube}, headers=b).status_code == 422
+    assert cliente.post("/desafios", json={"titulo": "De outra", "inicio": amanha, "fim": fim, "foto": url_desafio}, headers=b).status_code == 422
+
+    # apagar leva o arquivo junto
+    assert cliente.delete(f"/clubes/{clube.json()['id']}", headers=a).status_code == 200
+    assert cliente.delete(f"/desafios/{desafio.json()['id']}", headers=a).status_code == 200
+    apagados = [c[2]["prefixes"][0] for c in cliente.chamadas if c[0] == "DELETE"]
+    assert url_clube.split("/public/midia/")[1] in apagados and url_desafio.split("/public/midia/")[1] in apagados

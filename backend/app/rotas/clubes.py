@@ -13,6 +13,7 @@ from app.esquemas_social import ClubeIn, ClubeOut, EntrarPorCodigoIn, PaginaClub
 from app.modelos import Clube, Membro, Post, Usuario
 from app.protecao import conta_travada, registrar_falha, zerar_falhas
 from app.rotas.social import apagar_posts
+from app.servicos import midia as servico_midia
 from app.servicos import penalidades
 from app.servicos.social import clube_visivel, clubes_out, limite_valido, pessoas_out
 
@@ -76,7 +77,8 @@ def criar(dados: ClubeIn, usuario: Usuario = Depends(usuario_atual), sessao: Ses
         raise HTTPException(409, "Você já criou clubes demais.")
     clube = Clube(
         nome=dados.nome, descricao=dados.descricao, categoria=dados.categoria, privado=dados.privado, cor=dados.cor,
-        meta=(dados.meta or "").strip() or None, codigo=_codigo(sessao), dono_id=usuario.id,
+        meta=(dados.meta or "").strip() or None, foto=servico_midia.foto_propria(dados.foto, usuario.id, "Foto de capa"),
+        codigo=_codigo(sessao), dono_id=usuario.id,
     )
     sessao.add(clube)
     sessao.flush()
@@ -143,8 +145,11 @@ def apagar(clube_id: int, usuario: Usuario = Depends(usuario_atual), sessao: Ses
         raise HTTPException(403, "Só quem criou o clube pode apagá-lo.")
     apagar_posts(sessao, list(sessao.scalars(select(Post.id).where(Post.clube_id == clube.id))))
     sessao.execute(delete(Membro).where(Membro.clube_id == clube.id))
+    foto = clube.foto
     sessao.delete(clube)
     sessao.commit()
+    if foto:
+        servico_midia.apagar_arquivos([foto])   # a foto de capa vai junto
     return StatusOut(status="ok")
 
 

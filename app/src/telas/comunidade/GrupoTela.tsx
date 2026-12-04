@@ -97,7 +97,7 @@ export function GrupoTela({ id, aoVoltar, aoCompor, aoAbrirMidia, aoAbrirPerfil 
         ) : <View />}
       </View>
 
-      <Capa cor={g.cor} cat={g.categoria} altura={156}>
+      <Capa cor={g.cor} cat={g.categoria} foto={g.foto} altura={156}>
         <View style={st.titulo}>
           <T tam={30} peso="300" cor="#ffffff" linhas={2} style={{ lineHeight: 34 }}>{g.nome}</T>
           <View style={st.chips}>

@@ -23,6 +23,8 @@ class Desafio(Base):
     inicio: Mapped[date] = mapped_column(Date)
     fim: Mapped[date] = mapped_column(Date)
     cor: Mapped[int] = mapped_column(Integer, default=0, server_default="0")   # a cor da capa (as mesmas dos clubes)
+    # a foto de capa do desafio (desde 2026-12-04): o endereço público no Storage, na pasta de quem criou; nulo = só a cor
+    foto: Mapped[str | None] = mapped_column(String(300), nullable=True)
     dono_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id", ondelete="CASCADE"), index=True)
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_agora)
 

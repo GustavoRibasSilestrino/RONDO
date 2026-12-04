@@ -119,7 +119,7 @@ def clubes_out(sessao: Session, uid: int, clubes: list[Clube]) -> list[ClubeOut]
     meus = set(sessao.scalars(select(Membro.clube_id).where(Membro.usuario_id == uid, Membro.clube_id.in_(ids))))
     return [
         ClubeOut(
-            id=c.id, nome=c.nome, descricao=c.descricao, categoria=c.categoria, privado=c.privado, cor=c.cor, meta=c.meta,
+            id=c.id, nome=c.nome, descricao=c.descricao, categoria=c.categoria, privado=c.privado, cor=c.cor, meta=c.meta, foto=c.foto,
             membros=membros.get(c.id, 0), meu=c.id in meus, proprio=c.dono_id == uid, codigo=c.codigo if c.dono_id == uid else None,
         )
         for c in clubes

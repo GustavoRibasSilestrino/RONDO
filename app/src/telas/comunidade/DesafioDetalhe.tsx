@@ -72,7 +72,7 @@ export function DesafioDetalhe({ desafio: d, aoFechar, aoMudar, aoApagar }: Prop
     <Janela aberta={!!d} aoFechar={aoFechar} titulo="Desafio">
       {d ? (
         <>
-          <Capa cor={d.cor} icone="trofeu" altura={140}>
+          <Capa cor={d.cor} icone="trofeu" foto={d.foto} altura={140}>
             <View style={st.selo}><T tam={12} peso="500" cor="#ffffff">{frase(d)}</T></View>
             <View style={st.capaTexto}>
               <T tam={24} peso="300" cor="#ffffff" linhas={3} style={{ letterSpacing: -0.5 }}>{d.titulo}</T>

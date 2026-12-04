@@ -13,6 +13,7 @@ from app.deps import usuario_atual
 from app.esquemas import StatusOut
 from app.esquemas_social import DesafioIn, DesafioOut, PaginaDesafios, PaginaPessoas
 from app.modelos import Desafio, Participante, Usuario
+from app.servicos import midia as servico_midia
 from app.servicos import penalidades
 from app.servicos.social import bloqueados, limite_valido, pessoas_out
 
@@ -45,7 +46,7 @@ def desafios_out(sessao: Session, uid: int, desafios: list[Desafio]) -> list[Des
     dia = hoje()
     return [
         DesafioOut(
-            id=d.id, titulo=d.titulo, descricao=d.descricao, meta=d.meta, inicio=d.inicio, fim=d.fim, cor=d.cor,
+            id=d.id, titulo=d.titulo, descricao=d.descricao, meta=d.meta, inicio=d.inicio, fim=d.fim, cor=d.cor, foto=d.foto,
             participantes=contagem.get(d.id, 0), situacao=situacao(d, dia), meu=d.id in meus, proprio=d.dono_id == uid,
             dono=donos.get(d.dono_id),
         )
@@ -97,7 +98,8 @@ def criar(dados: DesafioIn, usuario: Usuario = Depends(usuario_atual), sessao: S
         raise HTTPException(409, "Você já tem desafios demais rolando. Espere um deles acabar.")
     d = Desafio(
         titulo=dados.titulo, descricao=dados.descricao, meta=(dados.meta or "").strip() or None,
-        inicio=dados.inicio, fim=dados.fim, cor=dados.cor, dono_id=usuario.id,
+        inicio=dados.inicio, fim=dados.fim, cor=dados.cor, foto=servico_midia.foto_propria(dados.foto, usuario.id, "Foto de capa"),
+        dono_id=usuario.id,
     )
     sessao.add(d)
     sessao.flush()
@@ -143,8 +145,11 @@ def apagar(desafio_id: int, usuario: Usuario = Depends(usuario_atual), sessao: S
     if d.dono_id != usuario.id:
         raise HTTPException(403, "Só quem criou o desafio pode apagá-lo.")
     sessao.execute(delete(Participante).where(Participante.desafio_id == d.id))
+    foto = d.foto
     sessao.delete(d)
     sessao.commit()
+    if foto:
+        servico_midia.apagar_arquivos([foto])   # a foto de capa vai junto
     return StatusOut(status="ok")
 
 

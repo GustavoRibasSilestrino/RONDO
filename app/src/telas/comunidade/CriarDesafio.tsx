@@ -16,7 +16,7 @@ import { useLoja } from '../../estado/loja';
 import { doIso, iso, somarDias } from '../../lib/datas';
 import { atalhosInicio, diaCurto, DURACOES, periodo } from '../../lib/desafios';
 import { cores, estilos } from '../../tema';
-import { BotaoCriar, Cores, Pilula, Pilulas, Previa, Rotulo } from './Formulario';
+import { BotaoCriar, Cores, FotoCapa, Pilula, Pilulas, Previa, Rotulo, useFotoCapa } from './Formulario';
 
 const MAX_DIAS = 366;
 const MAX_ANTECEDENCIA = 365;
@@ -33,6 +33,7 @@ export function CriarDesafio({ aberto, aoFechar, aoCriar }: { aberto: boolean; a
   const [cor, setCor] = useState(0);
   const [tentou, setTentou] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  const fotoCapa = useFotoCapa();
 
   const hoje = iso();
   const fim = iso(somarDias(doIso(inicio), dias - 1));
@@ -50,7 +51,9 @@ export function CriarDesafio({ aberto, aoFechar, aoCriar }: { aberto: boolean; a
     if (tituloLimpo.length < 3 || enviando) return;
     setEnviando(true);
     try {
-      const d = await criarDesafio({ titulo: tituloLimpo, descricao: descricao.trim(), meta: meta.trim() || undefined, inicio, fim, cor });
+      const foto = await fotoCapa.enviar();   // a foto só sobe agora, na hora de criar
+      const d = await criarDesafio({ titulo: tituloLimpo, descricao: descricao.trim(), meta: meta.trim() || undefined, inicio, fim, cor, foto });
+      fotoCapa.limpar();
       void atualizarSocial(true);
       setTitulo(''); setDescricao(''); setMeta(''); setInicio(atalhosInicio()[1].dia); setDias(30); setCor(0); setTentou(false);
       aoCriar(d);
@@ -63,7 +66,7 @@ export function CriarDesafio({ aberto, aoFechar, aoCriar }: { aberto: boolean; a
 
   return (
     <Janela aberta={aberto} aoFechar={aoFechar} titulo="Criar desafio" subtitulo="Chame a galera para um tempo de treino junto." destaque>
-      <Previa cor={cor} icone="trofeu" nome={tituloLimpo} vazio="Nome do desafio" resumo={`${periodo(inicio, fim)} · ${dias} ${dias === 1 ? 'dia' : 'dias'}`} />
+      <Previa cor={cor} icone="trofeu" foto={fotoCapa.uri} nome={tituloLimpo} vazio="Nome do desafio" resumo={`${periodo(inicio, fim)} · ${dias} ${dias === 1 ? 'dia' : 'dias'}`} />
 
       <View style={{ gap: 12 }}>
         <CampoFlutuante rotulo="Nome do desafio" icone="trofeu" value={titulo} onChangeText={setTitulo} maxLength={60} erro={erroTitulo} returnKeyType="next" />
@@ -88,6 +91,9 @@ export function CriarDesafio({ aberto, aoFechar, aoCriar }: { aberto: boolean; a
         texto={`${dias} ${dias === 1 ? 'dia' : 'dias'}`} rotulo="duração"
         aoMenos={() => setDias((n) => Math.max(1, n - 1))} aoMais={() => setDias((n) => Math.min(MAX_DIAS, n + 1))} podeMenos={dias > 1}
       />
+
+      <Rotulo>Foto de capa</Rotulo>
+      <FotoCapa uri={fotoCapa.uri} cor={cor} icone="trofeu" aoEscolher={fotoCapa.escolher} aoTirar={fotoCapa.tirar} />
 
       <Rotulo>Cor da capa</Rotulo>
       <Cores valor={cor} aoMudar={setCor} />

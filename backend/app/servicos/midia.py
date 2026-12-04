@@ -41,6 +41,14 @@ def url_da_pessoa(url: object, usuario_id: int) -> bool:
     return bool(m and int(m.group(1)) == usuario_id)
 
 
+def foto_propria(url: str | None, usuario_id: int, o_que: str = "Foto") -> str | None:
+    """A foto de capa de um clube ou desafio: vazia vira None; se veio, tem de ser um arquivo da pasta da própria pessoa."""
+    limpa = (url or "").strip() or None
+    if limpa and not url_da_pessoa(limpa, usuario_id):
+        raise HTTPException(422, f"{o_que} inválida.")
+    return limpa
+
+
 def _cabecalho() -> dict[str, str]:
     return {"Authorization": f"Bearer {config().supabase_service_key}"}
 

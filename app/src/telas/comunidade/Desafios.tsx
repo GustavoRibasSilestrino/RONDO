@@ -119,7 +119,7 @@ export function CartaoDesafio({ d, aoAbrir, aoEntrar, aoComecar }: { d: Desafio;
   return (
     <Cartao style={{ padding: 0 }}>
       <Pressable accessibilityRole="button" accessibilityLabel={`Abrir o desafio ${d.titulo}`} onPress={aoAbrir}>
-        <Capa cor={d.cor} icone="trofeu" altura={108} raio={0}>
+        <Capa cor={d.cor} icone="trofeu" foto={d.foto} altura={108} raio={0}>
           {/* os selos da capa: a frase do momento à esquerda e, se a pessoa participa, o "Você está" à direita.
               Os números ficam na Poppins: na fonte de pixel o 5 parece um S */}
           {/* os dois numa linha só (um empurra o outro; o texto encolhe com reticências): nunca um em cima do outro */}

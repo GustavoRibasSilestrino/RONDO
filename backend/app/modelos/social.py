@@ -21,6 +21,8 @@ class Clube(Base):
     privado: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     cor: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     meta: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    # a foto de capa do clube (desde 2026-12-04): o endereço público no Storage, na pasta de quem criou; nulo = só a cor
+    foto: Mapped[str | None] = mapped_column(String(300), nullable=True)
     codigo: Mapped[str] = mapped_column(String(6), unique=True, index=True)   # convite
     dono_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id", ondelete="CASCADE"), index=True)
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_agora)

@@ -102,6 +102,11 @@ def apagar_conta(sessao: Session, u: Usuario) -> None:
     meus_clubes = list(sessao.scalars(select(Clube.id).where(Clube.dono_id == uid)))
     posts = set(sessao.scalars(select(Post.id).where(or_(Post.autor_id == uid, Post.clube_id.in_(meus_clubes)))))
     apagar_posts(sessao, list(posts))
+    # as fotos de capa dos clubes e desafios que a pessoa criou (2026-12-04)
+    fotos = list(sessao.scalars(select(Clube.foto).where(Clube.dono_id == uid, Clube.foto.is_not(None))))
+    fotos += list(sessao.scalars(select(Desafio.foto).where(Desafio.dono_id == uid, Desafio.foto.is_not(None))))
+    if fotos:
+        servico_midia.apagar_arquivos(fotos)
     if u.capa:
         servico_midia.apagar_arquivos([u.capa])
     if u.foto:

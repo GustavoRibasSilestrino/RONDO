@@ -16,7 +16,7 @@ import { categoria, CATEGORIAS } from '../../lib/grupos';
 import { cores, estilos } from '../../tema';
 import type { CategoriaGrupo } from '../../tipos';
 import { SITE } from '../Login';
-import { BotaoCriar, Cores, Escolha, Pilula, Pilulas, Previa, Rotulo } from './Formulario';
+import { BotaoCriar, Cores, Escolha, FotoCapa, Pilula, Pilulas, Previa, Rotulo, useFotoCapa } from './Formulario';
 
 export function CriarGrupo({ aberto, aoFechar, aoCriar }: { aberto: boolean; aoFechar: () => void; aoCriar: (id: number) => void }) {
   const { atualizarSocial } = useLoja();
@@ -30,6 +30,7 @@ export function CriarGrupo({ aberto, aoFechar, aoCriar }: { aberto: boolean; aoF
   const [meta, setMeta] = useState('');
   const [cor, setCor] = useState(0);
   const [tentou, setTentou] = useState(false);
+  const fotoCapa = useFotoCapa();
 
   const nomeLimpo = nome.trim();
   const erroNome = tentou && nomeLimpo.length < 3 ? 'Dê um nome com pelo menos 3 letras.' : '';
@@ -39,7 +40,9 @@ export function CriarGrupo({ aberto, aoFechar, aoCriar }: { aberto: boolean; aoF
     if (nomeLimpo.length < 3 || enviando) return;
     setEnviando(true);
     try {
-      const clube = await criarClube({ nome: nomeLimpo, descricao: descricao.trim(), categoria: cat, privado, cor, meta: meta.trim() || undefined });
+      const foto = await fotoCapa.enviar();   // a foto só sobe agora, na hora de criar
+      const clube = await criarClube({ nome: nomeLimpo, descricao: descricao.trim(), categoria: cat, privado, cor, meta: meta.trim() || undefined, foto });
+      fotoCapa.limpar();
       void atualizarSocial(true);
       setNome(''); setDescricao(''); setCat('treino'); setPrivado(false); setMeta(''); setCor(0); setTentou(false);
       aoCriar(clube.id);
@@ -52,7 +55,7 @@ export function CriarGrupo({ aberto, aoFechar, aoCriar }: { aberto: boolean; aoF
 
   return (
     <Janela aberta={aberto} aoFechar={aoFechar} titulo="Criar clube" subtitulo="Junte quem treina com você num lugar só." destaque>
-      <Previa cor={cor} cat={cat} nome={nomeLimpo} vazio="Nome do clube" resumo={`${privado ? 'Privado' : 'Público'} · ${categoria(cat).nome}${meta.trim() ? ` · ${meta.trim()}` : ''}`} />
+      <Previa cor={cor} cat={cat} foto={fotoCapa.uri} nome={nomeLimpo} vazio="Nome do clube" resumo={`${privado ? 'Privado' : 'Público'} · ${categoria(cat).nome}${meta.trim() ? ` · ${meta.trim()}` : ''}`} />
 
       <View style={{ gap: 12 }}>
         <CampoFlutuante rotulo="Nome do clube" icone="grupo" value={nome} onChangeText={setNome} maxLength={40} erro={erroNome} returnKeyType="next" />
@@ -71,6 +74,9 @@ export function CriarGrupo({ aberto, aoFechar, aoCriar }: { aberto: boolean; aoF
       <T tam={12.5} cor={cores.texto3} style={{ marginTop: 8, lineHeight: 18 }}>
         {privado ? 'Só entra quem tem o código de convite, que aparece na página do clube.' : 'Qualquer pessoa da comunidade pode entrar.'}
       </T>
+
+      <Rotulo>Foto de capa</Rotulo>
+      <FotoCapa uri={fotoCapa.uri} cor={cor} cat={cat} aoEscolher={fotoCapa.escolher} aoTirar={fotoCapa.tirar} />
 
       <Rotulo>Cor da capa</Rotulo>
       <Cores valor={cor} aoMudar={setCor} />
