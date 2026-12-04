@@ -31,7 +31,8 @@ export function CapaIlustrada({ imagem, proporcao, descricaoImagem, titulo, subt
         <LinearGradient pointerEvents="none" colors={['rgba(20,20,20,0)', 'rgba(20,20,20,0.55)', PAINEL]} locations={[0.45, 0.75, 1]} style={StyleSheet.absoluteFill} />
         <View style={st.tituloLinha}>
           <View style={{ flex: 1 }}>
-            <T tam={32} peso="500" cor="#ffffff" style={st.titulo}>{titulo}</T>
+            {/* na letra de pixel art, como os títulos do Treinos (pedido do dono, 2026-12-04) */}
+            <T pixel tam={30} peso="500" cor="#ffffff" style={st.titulo}>{titulo}</T>
             {subtitulo ? <T tam={13} cor="rgba(255,255,255,0.78)" style={{ marginTop: 2 }}>{subtitulo}</T> : null}
           </View>
           {botao ? (
@@ -93,7 +94,7 @@ const st = estilos(() => StyleSheet.create({
   imagemCaixa: { width: '100%', maxHeight: 340 },
   imagem: { width: '100%', height: '100%' },
   tituloLinha: { position: 'absolute', left: 20, right: 16, bottom: 6, flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
-  titulo: { letterSpacing: -0.8, lineHeight: 38 },
+  titulo: { lineHeight: 38, textShadowColor: 'rgba(0,0,0,0.55)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 6 },
   botao: { width: 52, height: 52, borderRadius: 26, overflow: 'hidden', backgroundColor: VERDE.botao, borderWidth: 1, borderColor: 'rgba(134,239,172,0.35)' },
   botaoToque: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   corpo: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 20, gap: 14 },

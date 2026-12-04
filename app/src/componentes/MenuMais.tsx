@@ -1,13 +1,15 @@
 /* O menu do + (pedido do dono, 2026-11-18): um cartão de vidro pequeno que brota logo acima do +, no canto de baixo à direita,
    só com texto, uma opção por linha, separadas por linhas finas. Tocar fora (ou no voltar do Android) fecha. Abre crescendo a
-   partir do + (escala e opacidade, 200 ms) e fecha mais rápido (130 ms); parado para quem pede menos movimento. */
+   partir do + (escala e opacidade, 200 ms) e fecha mais rápido (130 ms); parado para quem pede menos movimento.
+   Desde 2026-12-04 (pedido do dono: "os pop ups das opções verdes também"): o cartão é do mesmo verde do +, com o texto branco,
+   nos dois temas e em todos os lugares que usam este menu (antes era o vidro cinza escuro, ou claro no tema claro). */
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLayoutLargo } from '../lib/largura';
 import { posicaoMais, type Retangulo } from '../lib/botaoMais';
 import { useMovimentoReduzido } from '../lib/movimento';
-import { cores, estilos, larguraMax, VIDRO } from '../tema';
+import { estilos, larguraMax, VERDE, VIDRO } from '../tema';
 import { T } from './Ui';
 
 export type ItemMenu = { rotulo: string; aoPressionar: () => void; desligado?: boolean };
@@ -71,7 +73,7 @@ export function MenuMais({ aberto, aoFechar, itens, rotulo, ancora }: { aberto: 
             onPress={() => { aoFechar(); it.aoPressionar(); }}
             style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.item, { minHeight: tam.linha, paddingHorizontal: tam.pad }, i > 0 && st.divisa, (pressed || hovered) && st.itemSobre]}
           >
-            <T tam={tam.fonte} peso="400" cor={it.desligado ? cores.texto3 : cores.texto} linhas={1}>{it.rotulo}</T>
+            <T tam={tam.fonte} peso="400" cor={it.desligado ? 'rgba(255,255,255,0.5)' : '#ffffff'} linhas={1}>{it.rotulo}</T>
           </Pressable>
         ))}
       </Animated.View>
@@ -83,10 +85,10 @@ const st = estilos(() => StyleSheet.create({
   veu: { backgroundColor: 'rgba(0,0,0,0.35)' },
   cartao: {
     position: 'absolute', minWidth: 210, maxWidth: 280, borderRadius: 22, overflow: 'hidden', paddingVertical: 4,
-    backgroundColor: cores.tinta === '255,255,255' ? 'rgba(27,27,27,0.86)' : cores.painel, borderWidth: 1, borderColor: `rgba(${cores.tinta},0.14)`, ...VIDRO,   // no claro, o vidro claro das folhas
+    backgroundColor: 'rgba(21,128,61,0.94)', borderWidth: 1, borderColor: 'rgba(134,239,172,0.35)', ...VIDRO,   // VERDE.botao, quase fechado: o branco lê bem
     shadowColor: '#000000', shadowOpacity: 0.5, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 14,
   },
   item: { minHeight: 48, paddingHorizontal: 20, justifyContent: 'center' },
-  divisa: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: cores.linha2 },
-  itemSobre: { backgroundColor: `rgba(${cores.tinta},0.08)` },
+  divisa: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.22)' },
+  itemSobre: { backgroundColor: VERDE.toque },
 }));
