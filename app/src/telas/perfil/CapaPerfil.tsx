@@ -13,7 +13,7 @@ import { Icone } from '../../componentes/Icone';
 import { T } from '../../componentes/Ui';
 import { Vidro } from '../../componentes/Vidro';
 import { useLoja } from '../../estado/loja';
-import { enviarMidia, escolherCapa, escolherGifCapa, removerMidia } from '../../lib/midia';
+import { comPrazo, enviarMidia, escolherCapa, escolherGifCapa, removerMidia } from '../../lib/midia';
 import { cores, estilos } from '../../tema';
 import { CapaAnimada, ehVideo } from './CapaAnimada';
 
@@ -23,7 +23,7 @@ export function useCapaPerfil() {
   const avisar = useAviso();
   const [enviando, setEnviando] = useState(false);
   const salvar = async (capa: string | null) => {
-    await salvarPerfilNoServidor({ capa });
+    await comPrazo(salvarPerfilNoServidor({ capa }), 75_000, 'O servidor não respondeu. Tente de novo em alguns minutos.');
     commit((e) => { if (e.usuario) e.usuario.capa = capa ?? undefined; });
   };
   /* 'foto': uma foto (ou um GIF), com o recorte largo; 'gif': um GIF ou um vídeo curto, do jeito que está na galeria */

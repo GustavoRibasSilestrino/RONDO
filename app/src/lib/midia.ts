@@ -24,6 +24,15 @@ const ehGif = (a: ImagePicker.ImagePickerAsset): boolean =>
   (a.mimeType ?? '').toLowerCase() === 'image/gif' || /\.gif$/i.test(a.fileName ?? '') || /\.gif($|\?)/i.test(a.uri) || a.uri.startsWith('data:image/gif');
 const uris = new Map<string, string>();
 
+/* espera uma etapa por no máximo `ms`; passou disso, desiste com a mensagem (2026-12-04: a troca da capa ficava "carregando sem
+   parar" quando o servidor não respondia, sem nunca avisar nada) */
+export function comPrazo<T>(p: Promise<T>, ms: number, mensagem: string): Promise<T> {
+  return new Promise<T>((ok, falha) => {
+    const relogio = setTimeout(() => falha(new Error(mensagem)), ms);
+    p.then((v) => { clearTimeout(relogio); ok(v); }, (e) => { clearTimeout(relogio); falha(e); });
+  });
+}
+
 const novoId = (): string => `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 /* ---------- navegador: reduz a foto antes de guardar ---------- */
@@ -173,7 +182,7 @@ export async function escolherGifCapa(): Promise<Midia | null> {
     try {
       const arquivo: Blob = (a as { file?: Blob }).file ?? await (await fetch(a.uri)).blob();
       const { gifParaMp4 } = await import('./gifParaVideo');
-      const r = await gifParaMp4(arquivo);
+      const r = await comPrazo(gifParaMp4(arquivo), 25_000, 'demorou');   // travou: segue com o GIF
       if (r) {
         const uri = URL.createObjectURL(r.video);
         return guardar({ uri, type: 'video', mimeType: 'video/mp4', fileName: 'capa.mp4', fileSize: r.video.size, width: r.largura, height: r.altura, duration: r.duracaoMs } as ImagePicker.ImagePickerAsset, true);
@@ -209,14 +218,18 @@ export async function enviarMidia(m: Midia): Promise<Midia> {
   /* o GIF sobe como .gif (senão viraria um "jpg" que o navegador ainda anima, mas o nome mentiria); o resto, como antes */
   const gif = m.tipo === 'imagem' && (corpo.type === 'image/gif' || /\.gif($|\?)/i.test(uri));
   const ext = m.tipo === 'video' ? 'mp4' : gif ? 'gif' : 'jpg';
-  const { url_envio, url } = await pedirUpload(m.tipo, ext);
+  const { url_envio, url } = await comPrazo(pedirUpload(m.tipo, ext), 75_000, 'O servidor não respondeu. Tente de novo em alguns minutos.');
   let resposta: Response;
   try {
     /* o vídeo sobe sempre como video/mp4 (o do iPhone vem como "quicktime", que o armazenamento pode recusar; o conteúdo, H.264,
        toca igual). E o arquivo nunca muda (cada envio tem um nome novo): o navegador pode guardá-lo por um ano, e a capa e as
        fotos aparecem na hora nas próximas visitas, em vez de baixar de novo */
     const tipo = m.tipo === 'video' ? 'video/mp4' : gif ? 'image/gif' : corpo.type || 'image/jpeg';
-    resposta = await fetch(url_envio, { method: 'PUT', headers: { 'Content-Type': tipo, 'cache-control': 'max-age=31536000' }, body: corpo });
+    const parar = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const relogio = setTimeout(() => parar?.abort(), 120_000);   // a conexão caiu no meio: desiste em 2 minutos
+    try {
+      resposta = await fetch(url_envio, { method: 'PUT', headers: { 'Content-Type': tipo, 'cache-control': 'max-age=31536000' }, body: corpo, signal: parar?.signal });
+    } finally { clearTimeout(relogio); }
   } catch { throw new Error('Sem conexão para enviar a foto. Tente de novo.'); }
   if (!resposta.ok) {
     /* o armazenamento diz o motivo: grande demais, ou um tipo de arquivo que ele não aceita (dá para saber o que houve) */
