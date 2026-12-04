@@ -167,6 +167,19 @@ export async function escolherGifCapa(): Promise<Midia | null> {
   } else if (a.fileSize && a.fileSize > LIMITE_GIF) {
     throw new Error('Esse GIF passa de 8 MB. Escolha um GIF menor.');
   }
+  /* no navegador o GIF vira um vídeo MP4 bem menor antes de subir (lib/gifParaVideo.ts): sobe e aparece muito mais rápido.
+     Se o navegador não conseguir, o GIF segue como está */
+  if (!video && Platform.OS === 'web') {
+    try {
+      const arquivo: Blob = (a as { file?: Blob }).file ?? await (await fetch(a.uri)).blob();
+      const { gifParaMp4 } = await import('./gifParaVideo');
+      const r = await gifParaMp4(arquivo);
+      if (r) {
+        const uri = URL.createObjectURL(r.video);
+        return guardar({ uri, type: 'video', mimeType: 'video/mp4', fileName: 'capa.mp4', fileSize: r.video.size, width: r.largura, height: r.altura, duration: r.duracaoMs } as ImagePicker.ImagePickerAsset, true);
+      }
+    } catch { /* segue com o GIF */ }
+  }
   return guardar(a, true);
 }
 
@@ -199,9 +212,19 @@ export async function enviarMidia(m: Midia): Promise<Midia> {
   const { url_envio, url } = await pedirUpload(m.tipo, ext);
   let resposta: Response;
   try {
-    resposta = await fetch(url_envio, { method: 'PUT', headers: { 'Content-Type': gif ? 'image/gif' : corpo.type || (m.tipo === 'video' ? 'video/mp4' : 'image/jpeg') }, body: corpo });
+    /* o vídeo sobe sempre como video/mp4 (o do iPhone vem como "quicktime", que o armazenamento pode recusar; o conteúdo, H.264,
+       toca igual). E o arquivo nunca muda (cada envio tem um nome novo): o navegador pode guardá-lo por um ano, e a capa e as
+       fotos aparecem na hora nas próximas visitas, em vez de baixar de novo */
+    const tipo = m.tipo === 'video' ? 'video/mp4' : gif ? 'image/gif' : corpo.type || 'image/jpeg';
+    resposta = await fetch(url_envio, { method: 'PUT', headers: { 'Content-Type': tipo, 'cache-control': 'max-age=31536000' }, body: corpo });
   } catch { throw new Error('Sem conexão para enviar a foto. Tente de novo.'); }
-  if (!resposta.ok) throw new Error('Não foi possível enviar a foto agora. Tente de novo.');
+  if (!resposta.ok) {
+    /* o armazenamento diz o motivo: grande demais, ou um tipo de arquivo que ele não aceita (dá para saber o que houve) */
+    const texto = await resposta.text().catch(() => '');
+    if (resposta.status === 413 || /too large|size/i.test(texto)) throw new Error('Esse arquivo é grande demais para enviar. Escolha um menor.');
+    if (/mime|type/i.test(texto)) throw new Error('Esse tipo de arquivo não foi aceito no envio. Escolha outro.');
+    throw new Error(`Não foi possível enviar a foto agora (erro ${resposta.status}). Tente de novo.`);
+  }
   return { ...m, url };
 }
 
