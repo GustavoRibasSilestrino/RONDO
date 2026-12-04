@@ -203,13 +203,17 @@ export function Perfil({ ir }: { ir: (tela: string) => void }) {
               <T tam={12.5} peso="400" linhas={1} style={{ flexShrink: 1 }}>{e.texto}</T>
             </View>
           ))}
-          {tipoDeSelo(estado.usuario?.selo) ? <Selo tipo={tipoDeSelo(estado.usuario?.selo)!} /> : null}
         </View>
       </View>
       {/* a fala do mascote numa linha própria, de largura inteira (antes o balão cobria as contagens e o mascote caía em cima do texto) */}
       <View style={{ marginTop: fala ? 10 : 0 }}><BalaoMascote fala={fala} aoFechar={() => setFala(null)} /></View>
 
-      <T tam={24} peso="500" linhas={2} style={{ marginTop: 12, letterSpacing: -0.5 }}>{nome}</T>
+      {/* o selo (dono, profissional, famoso) fica colado no nome e maior (2026-12-04, pedido do dono); antes ficava pequeno,
+          no fim das etiquetas ao lado da foto */}
+      <View style={st.linhaNome}>
+        <T tam={24} peso="500" linhas={2} style={{ letterSpacing: -0.5, flexShrink: 1 }}>{nome}</T>
+        {tipoDeSelo(estado.usuario?.selo) ? <Selo tipo={tipoDeSelo(estado.usuario?.selo)!} tamanho={28} /> : null}
+      </View>
       <T tam={13.5} cor={cores.texto3} style={{ marginTop: 2 }}>@{arrobaAtual}</T>
       <View style={st.titulos}>
         {exibidos.map((t) => <View key={t.id} style={st.titulo}><T tam={12} peso="500">{t.nome}</T></View>)}
@@ -365,6 +369,7 @@ const st = estilos(() => StyleSheet.create({
   melhorarToque: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16 },
   linhaFoto: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: -FOTO / 2 },
   anel: { borderRadius: (FOTO + 8) / 2, padding: 4, backgroundColor: CENA.degrade[0] },   // o anel da cor do fundo de trás
+  linhaNome: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
   etiquetas: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: 6, paddingBottom: 6 },
   etiqueta: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%', paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999, backgroundColor: cores.cartao2 },
   titulos: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 10 },

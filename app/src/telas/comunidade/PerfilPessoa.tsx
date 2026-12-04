@@ -16,6 +16,7 @@ import { DeslizarParaVoltar } from '../../componentes/Deslizar';
 import { useAviso } from '../../componentes/Estrutura';
 import { Icone, type NomeIcone } from '../../componentes/Icone';
 import { Janela } from '../../componentes/Janela';
+import { Selo, tipoDeSelo } from '../../componentes/Selos';
 import { Botao, Cartao, T } from '../../componentes/Ui';
 import { Vidro } from '../../componentes/Vidro';
 import { useLista } from '../../estado/lista';
@@ -79,7 +80,10 @@ export function PerfilPessoa({ id, aoFechar, aoAbrirMidia, aoAbrirClube }: Props
   /* as etiquetas ao lado da foto */
   const etiquetas: { icone: NomeIcone; texto: string }[] = [];
   if (perfil?.verificado) etiquetas.push({ icone: 'verificado', texto: 'Verificado' });
-  if (perfil?.selo) etiquetas.push({ icone: 'medalha', texto: perfil.selo });
+  /* o selo conhecido (dono, profissional, famoso) vai desenhado ao lado do nome, como no próprio perfil; outro texto de selo
+     continua como etiqueta */
+  const selo = tipoDeSelo(perfil?.selo);
+  if (perfil?.selo && !selo) etiquetas.push({ icone: 'medalha', texto: perfil.selo });
   if (mascote) etiquetas.push({ icone: 'estrela', texto: `${perfil?.mascote_nome || mascote.nome} · ${mascote.raridade.nome}` });
 
   return (
@@ -106,7 +110,10 @@ export function PerfilPessoa({ id, aoFechar, aoAbrirMidia, aoAbrirClube }: Props
                 </View>
               </View>
 
-              <T tam={24} peso="500" linhas={2} style={{ marginTop: 12, letterSpacing: -0.5 }}>{nome || (erro ? 'Perfil' : ' ')}</T>
+              <View style={st.linhaNome}>
+                <T tam={24} peso="500" linhas={2} style={{ letterSpacing: -0.5, flexShrink: 1 }}>{nome || (erro ? 'Perfil' : ' ')}</T>
+                {selo ? <Selo tipo={selo} tamanho={28} /> : null}
+              </View>
               {arroba ? <T tam={13.5} cor={cores.texto3} style={{ marginTop: 2 }}>@{arroba}</T> : null}
               {perfil?.bio ? <T tam={14} cor={cores.texto2} style={{ marginTop: 8, lineHeight: 21 }}>{perfil.bio}</T> : null}
 
@@ -290,6 +297,7 @@ const st = estilos(() => StyleSheet.create({
   corpo: { paddingHorizontal: 20, marginTop: -FOTO / 2 },
   linhaFoto: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
   anel: { borderRadius: (FOTO + 8) / 2, padding: 4, backgroundColor: cores.fundo },
+  linhaNome: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
   etiquetas: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 6, paddingBottom: 6 },
   etiqueta: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%', paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999, backgroundColor: cores.cartao2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 },
