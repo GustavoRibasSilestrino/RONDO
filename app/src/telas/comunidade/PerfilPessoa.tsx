@@ -1,6 +1,6 @@
 /* O perfil de outra pessoa, aberto ao tocar na foto de quem publicou. Desde 2026-11-26 no desenho de "página de jogo" que o dono
    mandou de referência: uma CAPA no alto (a imagem que a pessoa escolheu ou, sem ela, um cinza: telas/perfil/CapaPerfil.tsx), os botões redondos de vidro voltar e "...",
-   a foto grande encostada na borda de baixo da capa, as etiquetas ao lado (verificado, selo, mascote), o nome, o @ e a bio, os
+   a foto grande encostada na borda de baixo da capa, as etiquetas ao lado (verificado e selo), o nome, o @ e a bio, os
    números em chips (seguidores e seguindo abrem a lista), a GALERIA das fotos publicadas num carrossel, os CLUBES e, por fim,
    as publicações. No pé, fixos, dois botões: Compartilhar (escuro) e Seguir (o principal, invertido).
    Tocar em alguém da lista abre o perfil dessa pessoa (o voltar volta para o anterior). Tudo vem do servidor: o perfil e as
@@ -21,7 +21,6 @@ import { Botao, Cartao, T } from '../../componentes/Ui';
 import { Vidro } from '../../componentes/Vidro';
 import { useLista } from '../../estado/lista';
 import { fmt } from '../../lib/datas';
-import { mascoteDe } from '../../lib/mascotes';
 import { useUriMidia } from '../../lib/midia';
 import { cores, estilos, larguraMax } from '../../tema';
 import type { Midia } from '../../tipos';
@@ -65,7 +64,6 @@ export function PerfilPessoa({ id, aoFechar, aoAbrirMidia, aoAbrirClube }: Props
   const posts = lista.itens;
   /* a galeria: as fotos e os vídeos das publicações, na ordem delas */
   const galeria = posts.flatMap((p) => p.midia ?? []);
-  const mascote = mascoteDe(perfil?.mascote);
   const comPe = !!perfil && !perfil.voce;
   const voltar = () => { if (conexoes) setConexoes(null); else if (pilha.length) setPilha((p) => p.slice(0, -1)); else aoFechar(); };
   const abrirOutro = (outro: number) => { setConexoes(null); setPilha((p) => [...p, outro]); };
@@ -84,7 +82,7 @@ export function PerfilPessoa({ id, aoFechar, aoAbrirMidia, aoAbrirClube }: Props
      continua como etiqueta */
   const selo = tipoDeSelo(perfil?.selo);
   if (perfil?.selo && !selo) etiquetas.push({ icone: 'medalha', texto: perfil.selo });
-  if (mascote) etiquetas.push({ icone: 'estrela', texto: `${perfil?.mascote_nome || mascote.nome} · ${mascote.raridade.nome}` });
+  /* o nome do mascote saiu das etiquetas (2026-12-04, pedido do dono): o mascote continua ao lado da foto */
 
   return (
     <Modal visible animationType="none" onRequestClose={voltar} statusBarTranslucent>

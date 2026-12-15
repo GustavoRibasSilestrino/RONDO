@@ -1,7 +1,7 @@
 /* O seu perfil. Desde 2026-11-26 no mesmo layout de "página de jogo" do perfil das outras pessoas (pedido do dono, com referência):
    a CAPA no alto (a sua imagem ou, sem ela, o cinza com "Adicionar capa"), as ações redondas de vidro sobre ela (o plano, o diário
-   de recados e as configurações), a foto encostada na borda da capa com o mascote, as etiquetas ao lado (verificado, nível,
-   mascote, selo), o nome, o @, os títulos e a bio, os números em chips, os botões Compartilhar e Editar perfil, a GALERIA das
+   de recados e as configurações), a foto encostada na borda da capa com o mascote, as etiquetas ao lado (verificado e
+   nível), o nome, o @, os títulos e a bio, os números em chips, os botões Compartilhar e Editar perfil, a GALERIA das
    suas fotos e, embaixo, as abas Publicações e Coleção de mascotes. Trocar ou tirar a capa: Configurações > Editar perfil. */
 import React, { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
@@ -15,7 +15,6 @@ import { Selo, tipoDeSelo } from '../componentes/Selos';
 import { BalaoMascote, FotoComMascote } from '../componentes/FotoComMascote';
 import { Vidro } from '../componentes/Vidro';
 import { useLayoutLargo } from '../lib/largura';
-import { mascoteDe } from '../lib/mascotes';
 import { TelaPlanos } from '../componentes/TelaPlanos';
 import { Botao, T } from '../componentes/Ui';
 import { useLoja } from '../estado/loja';
@@ -141,11 +140,10 @@ export function Perfil({ ir }: { ir: (tela: string) => void }) {
 
   /* a galeria: as fotos e os vídeos das minhas publicações, na ordem delas */
   const galeria = grade.flatMap((p) => p.midia ?? []);
-  const mascote = mascoteDe(estado.usuario?.mascote);
   /* as etiquetas ao lado da foto (como "Action" e "Fantasy" da referência) */
   const etiquetas: { icone: NomeIcone; texto: string }[] = [{ icone: 'evolucao', texto: `Nível ${nivel.nivel}` }];
   if (estado.usuario?.verificado || estado.pro) etiquetas.unshift({ icone: 'verificado', texto: 'Verificado' });
-  if (mascote) etiquetas.push({ icone: 'estrela', texto: estado.usuario?.mascoteNome || mascote.nome });
+  /* o nome do mascote saiu das etiquetas (2026-12-04, pedido do dono: só o verificado e o nível); o mascote continua ao lado da foto */
   /* o menu dos três pontinhos: abre colado no botão (mede onde ele está na hora do toque) */
   const pontinhos = useRef<React.ElementRef<typeof View>>(null);
   const [menu, setMenu] = useState<Retangulo | null>(null);
@@ -290,13 +288,10 @@ export function Perfil({ ir }: { ir: (tela: string) => void }) {
         <T tam={13} cor={cores.texto2} style={{ marginBottom: 8 }}>Capa</T>
         <CapaPerfil capa={capaConta.capa} altura={110} arredondada />
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, marginBottom: 18, flexWrap: 'wrap' }}>
-          {/* a foto e o GIF têm cada um o seu botão (2026-12-04, pedido do dono): o do GIF abre a galeria com os vídeos também,
-              porque no iPhone os GIFs salvos ficam guardados como vídeo */}
+          {/* a capa é só foto (2026-12-15, pedido do dono: o GIF saiu, para o app ficar mais leve) */}
           <Botao pequeno tipo="fantasma" icone="imagem" titulo="Foto" carregando={capaConta.enviando} aoPressionar={capaConta.escolher} />
-          <Botao pequeno tipo="fantasma" icone="video" titulo="GIF" carregando={capaConta.enviando} aoPressionar={capaConta.escolherGif} />
           {capaConta.capa ? <Botao pequeno tipo="discreto" icone="lixo" titulo="Tirar" aoPressionar={capaConta.remover} /> : null}
         </View>
-        <T tam={12.5} cor={cores.texto3} style={{ marginTop: -10, marginBottom: 18, lineHeight: 18 }}>Em "GIF" vale um GIF (até 8 MB) ou um vídeo curto (até 30 segundos), que fica repetindo sem som.</T>
         <T tam={13} cor={cores.texto2} style={{ marginBottom: 8 }}>Foto</T>
         <View style={{ alignItems: 'center', marginBottom: 16 }}>
           <Avatar nome={nomeEd || nome} voce foto={fotoEd ?? undefined} tamanho={96} semFoto={fotoEd === null} />
