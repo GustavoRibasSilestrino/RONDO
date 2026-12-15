@@ -9,7 +9,7 @@
    - Cores: as seis cores da capa, cada uma com o degradê de verdade e o nome embaixo da escolhida;
    - BotaoCriar: o botão de criar, largo, em verde com degradê e a letra de pixel;
    - FotoCapa e useFotoCapa (no mesmo dia, pedido do dono: "colocar foto de capa no clube, no desafio também"): a capa larga,
-     com o botão de escolher uma foto (ou um GIF) da galeria, e os de trocar e tirar quando já há uma. A foto só sobe para o
+     com o botão de escolher uma foto da galeria (só foto, desde 2026-12-15), e os de trocar e tirar quando já há uma. A foto só sobe para o
      servidor na hora de criar (useFotoCapa.enviar): quem escolhe e desiste não deixa arquivo sobrando lá. */
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useState } from 'react';
@@ -81,7 +81,7 @@ export function FotoCapa({ uri, cor, cat, icone, aoEscolher, aoTirar }: { uri: s
         </View>
       </Capa>
       <T tam={12.5} cor={cores.texto3} style={{ marginTop: 8, lineHeight: 18 }}>
-        {uri ? 'É assim que a capa vai aparecer.' : 'Opcional: uma foto ou um GIF. Sem foto, a capa fica na cor escolhida.'}
+        {uri ? 'É assim que a capa vai aparecer.' : 'Opcional: uma foto. Sem foto, a capa fica na cor escolhida.'}
       </T>
     </View>
   );
