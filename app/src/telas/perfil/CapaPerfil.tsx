@@ -2,8 +2,8 @@
    Quem tem capa vê a imagem; quem não tem, um CINZA, e no próprio perfil um botão "Adicionar capa" no meio, para escolher uma
    (no perfil dos outros, só o cinza). Trocar ou tirar fica em Configurações > Editar perfil. A imagem sobe para a pasta da própria
    pessoa no Storage e o perfil guarda o endereço (PATCH /me/perfil, campo `capa`), como a foto de perfil.
-   Desde 2026-12-04 (pedido do dono) a capa também pode ser um GIF, que fica animado no perfil (lib/midia.ts, escolherCapa), ou
-   um vídeo curto, que fica repetindo sem som (escolherGifCapa e CapaAnimada.tsx): é o botão "GIF" da edição do perfil. */
+   Em 2026-12-04 a capa passou a aceitar GIF e vídeo curto; em 2026-12-15 o dono pediu para voltar a ser só foto, para o app
+   ficar mais leve. Uma capa antiga em vídeo aparece como sem capa (o cinza), até a pessoa escolher uma foto. */
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useState } from 'react';
 import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, View } from 'react-native';
@@ -13,9 +13,11 @@ import { Icone } from '../../componentes/Icone';
 import { T } from '../../componentes/Ui';
 import { Vidro } from '../../componentes/Vidro';
 import { useLoja } from '../../estado/loja';
-import { comPrazo, enviarMidia, escolherCapa, escolherGifCapa, removerMidia } from '../../lib/midia';
+import { comPrazo, enviarMidia, escolherCapa, removerMidia } from '../../lib/midia';
 import { cores, estilos } from '../../tema';
-import { CapaAnimada, ehVideo } from './CapaAnimada';
+
+/* uma capa antiga em vídeo (de 2026-12-04 a 2026-12-15): não é mais mostrada */
+const ehVideo = (url: string): boolean => /\.(mp4|mov|m4v|webm)($|[?#])/i.test(url);
 
 /* escolher, enviar e tirar a capa da conta: salva na hora (não espera o "Salvar" da edição do perfil) */
 export function useCapaPerfil() {
@@ -26,12 +28,11 @@ export function useCapaPerfil() {
     await comPrazo(salvarPerfilNoServidor({ capa }), 75_000, 'O servidor não respondeu. Tente de novo em alguns minutos.');
     commit((e) => { if (e.usuario) e.usuario.capa = capa ?? undefined; });
   };
-  /* 'foto': uma foto (ou um GIF), com o recorte largo; 'gif': um GIF ou um vídeo curto, do jeito que está na galeria */
-  const trocar = async (tipo: 'foto' | 'gif') => {
+  const trocar = async () => {
     if (enviando) return;
     let local: string | null = null;
     try {
-      const m = tipo === 'gif' ? await escolherGifCapa() : await escolherCapa();
+      const m = await escolherCapa();
       if (!m) return;
       local = m.id;
       setEnviando(true);
@@ -58,9 +59,9 @@ export function useCapaPerfil() {
       setEnviando(false);
     }
   };
-  const escolher = () => { void trocar('foto'); };
-  const escolherGif = () => { void trocar('gif'); };
-  return { capa: estado.usuario?.capa ?? null, enviando, escolher, escolherGif, remover };
+  const escolher = () => { void trocar(); };
+  const capa = estado.usuario?.capa;
+  return { capa: capa && !ehVideo(capa) ? capa : null, enviando, escolher, remover };
 }
 
 type Props = {
@@ -73,11 +74,11 @@ type Props = {
   fundo?: string;          // a cor em que a capa se desfaz embaixo (a do fundo de trás); padrão: cores.fundo
 };
 
-export function CapaPerfil({ capa, altura, aoAdicionar, enviando, arredondada, fundo }: Props) {
+export function CapaPerfil({ capa: capaRecebida, altura, aoAdicionar, enviando, arredondada, fundo }: Props) {
+  const capa = capaRecebida && !ehVideo(capaRecebida) ? capaRecebida : null;
   return (
     <View style={[st.capa, { height: altura }, arredondada ? st.arredondada : Platform.OS === 'web' ? st.somePeloPe : null]}>
-      {capa && ehVideo(capa) ? <CapaAnimada key={capa} uri={capa} /> : null}
-      {capa && !ehVideo(capa) ? <Image source={{ uri: capa }} resizeMode="cover" accessibilityIgnoresInvertColors accessibilityLabel="Capa do perfil" style={StyleSheet.absoluteFill} /> : null}
+      {capa ? <Image source={{ uri: capa }} resizeMode="cover" accessibilityIgnoresInvertColors accessibilityLabel="Capa do perfil" style={StyleSheet.absoluteFill} /> : null}
       {!capa && aoAdicionar ? (
         <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, st.centro]}>
           <Vidro interativo style={st.botao}>

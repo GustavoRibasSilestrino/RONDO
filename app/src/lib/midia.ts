@@ -14,10 +14,7 @@ export const MAX_MIDIAS = 4;   // o mínimo; sobe com o nível da conta (lib/ben
 
 const CHAVE = 'yy.midia.';
 const LIMITE_VIDEO_WEB = 3_000_000;   // caracteres do data URI: acima disso o navegador não guardaria
-const LIMITE_GIF = 8 * 1024 * 1024;   // a capa em GIF (2026-12-04): até 8 MB
-const LIMITE_CAPA = 15 * 1024 * 1024; // a capa em foto, no Android (lá ela vai sem recorte nem compressão: ver escolherCapa)
-const LIMITE_VIDEO_CAPA = 12 * 1024 * 1024;   // a capa em vídeo curto (escolherGifCapa): até 12 MB
-const DURACAO_VIDEO_CAPA = 30_000;            // e até 30 segundos
+const LIMITE_GIF = 8 * 1024 * 1024;   // um GIF nas publicações: até 8 MB
 
 /* o arquivo escolhido é um GIF? (pelo tipo, pelo nome ou pelo endereço) */
 const ehGif = (a: ImagePicker.ImagePickerAsset): boolean =>
@@ -76,8 +73,8 @@ const extensao = (a: ImagePicker.ImagePickerAsset, video: boolean): string => {
   return doTipo && doTipo.length <= 5 ? doTipo : video ? 'mp4' : 'jpg';
 };
 
-/* `direto`: o arquivo sobe logo em seguida e não precisa caber no armazenamento do navegador (a capa em vídeo) */
-async function guardar(a: ImagePicker.ImagePickerAsset, direto = false): Promise<Midia> {
+/* `parada`: a imagem fica sempre parada, mesmo que seja um GIF (a capa: só foto) */
+async function guardar(a: ImagePicker.ImagePickerAsset, parada = false): Promise<Midia> {
   const video = a.type === 'video' || (a.mimeType ?? '').startsWith('video');
   const id = novoId();
   let uri = a.uri;
@@ -86,8 +83,8 @@ async function guardar(a: ImagePicker.ImagePickerAsset, direto = false): Promise
 
   if (Platform.OS === 'web') {
     if (video) {
-      if (!direto && uri.startsWith('data:') && uri.length > LIMITE_VIDEO_WEB) throw new Error('No navegador, vídeos grandes não cabem no modo demonstração. Escolha um vídeo menor.');
-    } else if (ehGif(a)) {
+      if (uri.startsWith('data:') && uri.length > LIMITE_VIDEO_WEB) throw new Error('No navegador, vídeos grandes não cabem no modo demonstração. Escolha um vídeo menor.');
+    } else if (ehGif(a) && !parada) {
       /* GIF fica como veio: reduzir pelo canvas o deixaria parado (só o primeiro quadro) */
       if (uri.startsWith('data:') && uri.length > LIMITE_GIF * 1.37) throw new Error('Esse GIF passa de 8 MB. Escolha um GIF menor.');
     } else {
@@ -141,54 +138,14 @@ export async function escolherFoto(origem: 'galeria' | 'camera', aspecto: [numbe
   return guardar(resultado.assets[0]);
 }
 
-/* a capa do perfil (2026-12-04, pedido do dono: "colocar gif no banner"): uma foto ou um GIF animado, larga (16:9).
-   No iPhone o recorte mantém o GIF animado (o seletor recorta quadro a quadro). No Android o recorte do seletor achata o GIF
-   numa imagem parada, e a compressão também: lá a capa vai sem recorte e do jeito que está no aparelho (a tela mostra o meio
-   dela, cobrindo a faixa). No navegador o GIF vai como veio (guardar). */
+/* a capa do perfil e a dos clubes e desafios: uma FOTO larga (16:9), recortada e comprimida como as outras fotos.
+   Desde 2026-12-15 (pedido do dono, "deixe somente foto mesmo, para deixar o app mais leve") a capa não é mais GIF nem vídeo:
+   no navegador um GIF vira foto parada (o primeiro quadro); no celular o GIF é recusado com um aviso. */
 export async function escolherCapa(): Promise<Midia | null> {
-  const android = Platform.OS === 'android';
-  const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: !android, aspect: [16, 9], quality: android ? 1 : 0.7 });
+  const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [16, 9], quality: 0.7 });
   if (r.canceled || !r.assets[0]) return null;
   const a = r.assets[0];
-  if (ehGif(a) && a.fileSize && a.fileSize > LIMITE_GIF) throw new Error('Esse GIF passa de 8 MB. Escolha um GIF menor.');
-  if (a.fileSize && a.fileSize > LIMITE_CAPA) throw new Error('Essa imagem é grande demais para a capa. Escolha outra.');
-  return guardar(a);
-}
-
-/* a capa ANIMADA do perfil (2026-12-04, pedido do dono: "coloque a opção de colocar o GIF, porque não está dando para colocar
-   pelo que o usuário vê"). Na galeria do iPhone quase todo "GIF" é, na verdade, um vídeo curto (os GIFs do WhatsApp são
-   salvos como vídeo), e a galeria da capa só mostrava fotos: a pessoa não achava o GIF dela. Aqui a galeria abre com fotos E
-   vídeos, sem recorte e sem compressão (o GIF continua animado), e vale um GIF (até 8 MB) ou um vídeo curto (até 30 s e 12 MB),
-   que no perfil fica repetindo sem som, como um GIF (telas/perfil/CapaAnimada.tsx). Foto parada não entra por aqui. */
-export async function escolherGifCapa(): Promise<Midia | null> {
-  const r = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ['images', 'videos'], allowsEditing: false, quality: 1,
-    /* no iPhone: o formato mais aceito (o vídeo em H.264, que toca em qualquer aparelho; o GIF continua GIF) */
-    preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
-  });
-  if (r.canceled || !r.assets[0]) return null;
-  const a = r.assets[0];
-  const video = a.type === 'video' || (a.mimeType ?? '').startsWith('video') || a.uri.startsWith('data:video');
-  if (!video && !ehGif(a)) throw new Error('Esse arquivo é uma foto parada. Escolha um GIF ou um vídeo curto, ou use o botão "Foto".');
-  if (video) {
-    if (a.duration && a.duration > DURACAO_VIDEO_CAPA) throw new Error('Esse vídeo passa de 30 segundos. Escolha um mais curto.');
-    if ((a.fileSize && a.fileSize > LIMITE_VIDEO_CAPA) || (a.uri.startsWith('data:') && a.uri.length > LIMITE_VIDEO_CAPA * 1.37)) throw new Error('Esse vídeo passa de 12 MB. Escolha um mais curto.');
-  } else if (a.fileSize && a.fileSize > LIMITE_GIF) {
-    throw new Error('Esse GIF passa de 8 MB. Escolha um GIF menor.');
-  }
-  /* no navegador o GIF vira um vídeo MP4 bem menor antes de subir (lib/gifParaVideo.ts): sobe e aparece muito mais rápido.
-     Se o navegador não conseguir, o GIF segue como está */
-  if (!video && Platform.OS === 'web') {
-    try {
-      const arquivo: Blob = (a as { file?: Blob }).file ?? await (await fetch(a.uri)).blob();
-      const { gifParaMp4 } = await import('./gifParaVideo');
-      const r = await comPrazo(gifParaMp4(arquivo), 25_000, 'demorou');   // travou: segue com o GIF
-      if (r) {
-        const uri = URL.createObjectURL(r.video);
-        return guardar({ uri, type: 'video', mimeType: 'video/mp4', fileName: 'capa.mp4', fileSize: r.video.size, width: r.largura, height: r.altura, duration: r.duracaoMs } as ImagePicker.ImagePickerAsset, true);
-      }
-    } catch { /* segue com o GIF */ }
-  }
+  if (Platform.OS !== 'web' && ehGif(a)) throw new Error('A capa aceita só foto. Escolha uma imagem que não seja GIF.');
   return guardar(a, true);
 }
 
