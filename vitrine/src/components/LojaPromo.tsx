@@ -4,24 +4,38 @@
    /loja). Antes era a barraca com os três pacotes no balcão. Fora da tela, os mascotes param de pular.
    Em 2026-12-04 (pedido do dono, "deixar mais bonita"): a barra das raridades, as formas de pagamento em plaquinhas, a placa
    "Aberto" pendurada na janela, os vaga-lumes e o céu de pixel atrás. O selo "Loja aberta" em cima do título saiu no mesmo
-   dia, a pedido do dono. */
+   dia, a pedido do dono.
+   Em 2026-12-16 (pedido do dono: "essa tela está muito feia, os mascotes soltos ali estão totalmente estranhos") a cena da
+   floresta saiu: os mascotes são modelos 3D e ficavam colados numa pintura 2D. Agora ficam numa estante de brinquedos, uma
+   vitrine de vidro com duas prateleiras de madeira, cada mascote com a luz de cima na cor da raridade e a etiqueta pendurada
+   na tábua. Quando a seção aparece na tela, as luzes da estante acendem uma a uma. */
+
 import { useEffect, useRef } from "react";
 import { MAIS_BARATO, RARIDADES, TOTAL_MASCOTES, nomeDe, preco } from "../data/loja";
 import { useLojaAberta } from "../lib/lojaAberta";
 import { reduceMotion, vars } from "../lib/util";
-import { LOJA, Mascote } from "./LojaPartes";
+import { Estrelas, LOJA, Mascote } from "./LojaPartes";
 
-/* um de cada raridade: o Browsapo, o Browdino, o Browfogo, o Browninja e o Browdragão */
-const NO_GRAMADO: [number, number][] = [[0, 11], [1, 13], [2, 4], [3, 11], [4, 4]];
+/* as duas prateleiras [linha, coluna] da folha: em cima as raridades altas, embaixo as primeiras */
+const PRATELEIRAS: [number, number][][] = [
+  [[2, 2], [3, 9], [4, 4], [3, 10]],    // Browastronauta, Browsamurai, Browdragão, Browunicórnio
+  [[0, 11], [1, 8], [2, 13], [1, 13]],  // Browsapo, Browpirata, Browpanda, Browdino
+];
 
 export function LojaPromo() {
   const raiz = useRef<HTMLElement>(null);
   const aberta = useLojaAberta();
+  /* as luzes acendem na primeira vez que a estante aparece (40% dela na tela); quem pede menos movimento já a vê acesa */
   useEffect(() => {
     const el = raiz.current;
-    if (!el || reduceMotion || !("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver(([e]) => el.classList.toggle("is-off", !e.isIntersecting));
-    io.observe(el);
+    if (!el) return;
+    if (reduceMotion || !("IntersectionObserver" in window)) { el.classList.add("is-acesa"); return; }
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      el.classList.add("is-acesa");
+      io.disconnect();
+    }, { threshold: 0.4 });
+    io.observe(el.querySelector(".lojinha-estante") ?? el);   // a estante, não a seção: no celular ela fica embaixo do texto
     return () => io.disconnect();
   }, []);
 
@@ -51,21 +65,30 @@ export function LojaPromo() {
           ) : null}
         </div>
         <div className="lojinha-vitrine">
-          {/* a plaquinha pendurada em cima da janela */}
+          {/* a plaquinha pendurada em cima da estante */}
           <span className="lojinha-placa" aria-hidden="true">{aberta ? "Aberto" : "Prévia"}</span>
-          <a className="lojinha-cena" href={LOJA} aria-label="Abrir a loja de mascotinhos de treino" tabIndex={-1}>
-            {/* vaga-lumes sobre o gramado */}
-            <span className="lojinha-vagalumes" aria-hidden="true">
-              {Array.from({ length: 7 }, (_, i) => <i key={i} style={vars({ "--i": i })} />)}
-            </span>
-            <ul className="lojinha-gramado" aria-hidden="true">
-              {NO_GRAMADO.map(([linha, coluna], i) => (
-                <li key={i} data-r={RARIDADES[linha].id} style={vars({ "--i": i })}>
-                  <Mascote linha={linha} coluna={coluna} />
-                  <span className="lojinha-etiqueta"><b>{nomeDe(linha, coluna)}</b><i>{preco(RARIDADES[linha].centavos)}</i></span>
-                </li>
-              ))}
-            </ul>
+          <a className="lojinha-estante" href={LOJA} aria-label="Abrir a loja de mascotinhos de treino" tabIndex={-1}>
+            {PRATELEIRAS.map((prateleira, p) => (
+              <div className="lojinha-prateleira" key={p} aria-hidden="true">
+                <ul className="lojinha-itens">
+                  {prateleira.map(([linha, coluna], j) => (
+                    <li key={`${linha}-${coluna}`} data-r={RARIDADES[linha].id} style={vars({ "--i": p * 4 + j })}>
+                      <Mascote linha={linha} coluna={coluna} />
+                    </li>
+                  ))}
+                </ul>
+                <span className="lojinha-tabua" />
+                <ul className="lojinha-etiquetas">
+                  {prateleira.map(([linha, coluna]) => (
+                    <li key={`${linha}-${coluna}`} data-r={RARIDADES[linha].id}>
+                      <Estrelas n={RARIDADES[linha].estrelas} />
+                      <b>{nomeDe(linha, coluna)}</b>
+                      <i>{preco(RARIDADES[linha].centavos)}</i>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </a>
         </div>
       </div>

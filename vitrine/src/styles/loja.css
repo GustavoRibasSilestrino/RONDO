@@ -436,50 +436,98 @@ html:has(dialog.abre[open]) { overflow: hidden; }
   color: var(--lj-tinta); background: #1a1430;
   box-shadow: 0 calc(var(--b) * -1) 0 0 #4a3d6e, calc(var(--b) * -1) 0 0 0 #4a3d6e, var(--b) 0 0 0 #4a3d6e, 0 var(--b) 0 0 #4a3d6e;
 }
-/* a janela para a feirinha da loja, com cinco browniezinhos no caminho de pedras (um de cada raridade) */
-.lojinha-cena {
+/* a estante de brinquedos (desde 2026-12-16, no lugar da janela para a floresta): uma vitrine de vidro com moldura de madeira
+   escura e duas prateleiras. Cada mascote fica de pé na tábua, com a luz de cima na cor da raridade e a sombra no chão, e a
+   etiqueta (estrelas, nome e preço) pendurada na frente da tábua. As luzes acendem uma a uma quando a seção aparece (.is-acesa). */
+.lojinha-vitrine { position: relative; padding-top: 18px; }
+.lojinha-estante {
   --b: 6px;
-  position: relative; display: block; margin: calc(var(--b) * 2); aspect-ratio: 16 / 10; overflow: hidden; container-type: inline-size;
-  background: url("../assets/loja/cenario-largo.webp") 50% 70% / cover no-repeat, var(--lj-gramado);
+  position: relative; display: grid; gap: clamp(1.1rem, 2.4vw, 1.6rem); margin: calc(var(--b) * 2); padding: clamp(1.4rem, 3vw, 2.1rem) clamp(.9rem, 2.4vw, 1.6rem) clamp(1.2rem, 2.6vw, 1.8rem);
+  color: var(--lj-tinta); text-decoration: none; container-type: inline-size; isolation: isolate;
+  /* o fundo da estante: madeira escura com as tábuas do fundo bem apagadas */
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(25% - 2px), rgba(0, 0, 0, .22) calc(25% - 2px) 25%),
+    linear-gradient(180deg, #24123f 0%, #170c2c 55%, #100821 100%);
   box-shadow:
     0 calc(var(--b) * -1) 0 0 var(--lj-madeira), calc(var(--b) * -1) 0 0 0 var(--lj-madeira), var(--b) 0 0 0 var(--lj-madeira), 0 var(--b) 0 0 var(--lj-madeira),
     0 calc(var(--b) * -2) 0 0 var(--lj-contorno), calc(var(--b) * -2) 0 0 0 var(--lj-contorno), calc(var(--b) * 2) 0 0 0 var(--lj-contorno), 0 calc(var(--b) * 2) 0 0 var(--lj-contorno),
-    0 calc(var(--b) * 4) 0 0 rgba(0, 0, 0, .4);
+    inset 0 0 0 3px var(--lj-madeira-escura), inset 0 18px 40px -10px rgba(0, 0, 0, .7),
+    0 40px 60px -28px rgba(0, 0, 0, .9);
   transition: translate .2s var(--lj-salto);
 }
-.lojinha-cena:hover { translate: 0 -4px; }
-.lojinha-gramado { position: absolute; left: 0; right: 0; bottom: 5%; display: flex; justify-content: space-evenly; align-items: flex-end; padding: 0 2%; list-style: none; }
-.lojinha-gramado li { position: relative; display: grid; justify-items: center; width: 17%; translate: 0 calc(mod(var(--i), 2) * -9%); }
-.lojinha-gramado li::before {   /* a luz da raridade atrás de cada um */
-  content: ""; position: absolute; left: -20%; right: -20%; top: -6%; height: 70%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--cor-r) 60%, transparent), transparent);
+.lojinha-estante:hover { translate: 0 -4px; }
+/* o vidro da frente: um reflexo inclinado e o friso claro em cima */
+.lojinha-estante::after {
+  content: ""; position: absolute; inset: 3px; z-index: 3; pointer-events: none;
+  background:
+    linear-gradient(112deg, transparent 18%, rgba(255, 255, 255, .07) 18.5%, rgba(255, 255, 255, .03) 27%, transparent 27.5%,
+      transparent 31%, rgba(255, 255, 255, .05) 31.5%, transparent 34%),
+    linear-gradient(180deg, rgba(255, 255, 255, .1), transparent 3px);
 }
-.lojinha-gramado .masc {
-  --masc: 100%; position: relative; filter: drop-shadow(0 .5cqw 0 rgba(0, 0, 0, .45));
-  animation: lojinha-pula 2.6s steps(6) infinite; animation-delay: calc(var(--i) * -.5s);
+.lojinha-prateleira { position: relative; }
+/* a fita de luz no teto de cada prateleira */
+.lojinha-prateleira::before {
+  content: ""; position: absolute; top: calc(clamp(.5rem, 1.4vw, .8rem) * -1); left: 4%; right: 4%; height: 3px; z-index: 1;
+  background: #4a3a2a; transition: background-color .3s, box-shadow .3s;
 }
-@keyframes lojinha-pula { 50% { transform: translateY(-5%); } }
-.lojinha.is-off .lojinha-gramado .masc { animation-play-state: paused; }
-/* a etiqueta de preço embaixo de cada um */
-.lojinha-etiqueta {
-  --b: max(.25cqw, 2px);
-  position: relative; display: grid; justify-items: center; gap: .5cqw; margin-top: .6cqw; padding: .7cqw .9cqw .6cqw;
-  background: var(--lj-creme); color: #2a1505; white-space: nowrap;
-  box-shadow: 0 calc(var(--b) * -1) 0 0 #2a1505, calc(var(--b) * -1) 0 0 0 #2a1505, var(--b) 0 0 0 #2a1505, 0 var(--b) 0 0 #2a1505, 0 calc(var(--b) * 3) 0 0 rgba(0, 0, 0, .35);
+.lojinha.is-acesa .lojinha-prateleira::before { background: #fff0c4; box-shadow: 0 2px 14px 2px rgba(255, 220, 140, .45); }
+.lojinha-itens, .lojinha-etiquetas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.4rem, 1.6cqw, 1rem); list-style: none; }
+.lojinha-itens li { position: relative; display: grid; justify-items: center; align-items: end; }
+/* o cone de luz de cima, na cor da raridade, e a poça de luz na tábua */
+.lojinha-itens li::before, .lojinha-itens li::after { content: ""; position: absolute; pointer-events: none; opacity: 0; transition: opacity .5s ease-out; transition-delay: calc(var(--i) * 90ms + 150ms); }
+.lojinha-itens li::before {
+  inset: -14% -8% 0;
+  background: radial-gradient(60% 95% at 50% 0%, color-mix(in srgb, var(--cor-r) 34%, rgba(255, 236, 190, .18)), transparent 78%);
 }
-.lojinha-etiqueta b { font: 700 max(1.45cqw, 10px)/1 var(--lj-letra); color: #7a3d10; }
-.lojinha-etiqueta i { font: 400 max(1.1cqw, 8px)/1 var(--lj-8bit); font-style: normal; }
-@container (max-width: 520px) { .lojinha-etiqueta b { display: none; } }
-/* a placa "Aberto" pendurada na borda de cima da janela, balançando devagar */
-.lojinha-vitrine { position: relative; }
+.lojinha-itens li::after {
+  left: 6%; right: 6%; bottom: -4px; height: 14%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--cor-r) 45%, rgba(255, 236, 190, .3)), transparent);
+}
+.lojinha.is-acesa .lojinha-itens li::before, .lojinha.is-acesa .lojinha-itens li::after { opacity: 1; }
+.lojinha-itens .masc {
+  --masc: 100%; position: relative; z-index: 1;
+  filter: brightness(.42) saturate(.7) drop-shadow(0 5px 4px rgba(0, 0, 0, .55));
+  transition: filter .5s ease-out, translate .22s var(--lj-salto); transition-delay: calc(var(--i) * 90ms + 150ms), 0s;
+}
+.lojinha.is-acesa .lojinha-itens .masc { filter: brightness(1) saturate(1) drop-shadow(0 5px 4px rgba(0, 0, 0, .55)); }
+.lojinha-estante:hover .lojinha-itens .masc { translate: 0 -3%; }
+.lojinha-estante:hover .lojinha-itens li:nth-child(even) .masc { translate: 0 -5%; }
+/* a tábua: o topo claro onde os pés encostam, a frente e a sombra embaixo */
+.lojinha-tabua {
+  position: relative; z-index: 2; display: block; height: clamp(12px, 2.2cqw, 16px); margin: 0 calc(clamp(.9rem, 2.4vw, 1.6rem) * -1 + 3px);
+  background: linear-gradient(180deg, var(--lj-madeira-clara) 0 3px, var(--lj-madeira) 3px calc(100% - 3px), var(--lj-madeira-escura) calc(100% - 3px));
+  box-shadow: 0 10px 14px -4px rgba(0, 0, 0, .6);
+}
+/* as etiquetas penduradas na frente da tábua, cada uma por dois fiozinhos */
+.lojinha-etiquetas { margin-top: 9px; }
+.lojinha-etiquetas li {
+  --b: 2px;
+  position: relative; display: grid; justify-items: center; gap: 5px; min-width: 0; padding: 7px 4px 6px;
+  background: #140d29; color: var(--lj-tinta);
+  box-shadow: 0 calc(var(--b) * -1) 0 0 #3f3166, calc(var(--b) * -1) 0 0 0 #3f3166, var(--b) 0 0 0 #3f3166, 0 var(--b) 0 0 #3f3166, 0 8px 10px -4px rgba(0, 0, 0, .6);
+}
+.lojinha-etiquetas li::before, .lojinha-etiquetas li::after { content: ""; position: absolute; top: -11px; width: 2px; height: 9px; background: #8f84ad; }
+.lojinha-etiquetas li::before { left: 22%; }
+.lojinha-etiquetas li::after { right: 22%; }
+.lojinha-etiquetas .px-estrelas { color: var(--cor-r); }
+.lojinha-etiquetas .px-estrelas svg { width: 7px; height: 7px; min-width: 7px; min-height: 7px; }
+.lojinha-etiquetas b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 clamp(.66rem, 2.05cqw, .9rem)/1.1 var(--lj-letra); letter-spacing: -.01em; }
+.lojinha-etiquetas i { font: 400 clamp(.52rem, 1.6cqw, .64rem)/1 var(--lj-8bit); font-style: normal; color: var(--lj-ouro-claro); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* no celular a etiqueta fica só com as estrelas e o preço, um ponto menor para caber numa linha */
+@container (max-width: 430px) {
+  .lojinha-etiquetas b { display: none; }
+  .lojinha-etiquetas li { padding: 6px 2px 5px; }
+  .lojinha-etiquetas i { font-size: .46rem; letter-spacing: -.02em; }
+}
+/* a placa "Aberto" pendurada no alto da estante, balançando devagar */
 .lojinha-placa {
   --b: 3px;
-  position: absolute; z-index: 2; top: 2px; left: 50%; padding: .7rem 1rem .6rem; transform-origin: 50% -14px; translate: -50% 0;
+  position: absolute; z-index: 4; top: 2px; left: 50%; padding: .7rem 1rem .6rem; transform-origin: 50% -14px; translate: -50% 0;
   font: 400 clamp(.6rem, 1vw, .74rem)/1 var(--lj-8bit); letter-spacing: .08em; text-transform: uppercase; color: var(--lj-creme);
   background: var(--lj-madeira-clara);
   box-shadow:
     0 calc(var(--b) * -1) 0 0 var(--lj-contorno), calc(var(--b) * -1) 0 0 0 var(--lj-contorno), var(--b) 0 0 0 var(--lj-contorno), 0 var(--b) 0 0 var(--lj-contorno),
-    inset 0 var(--b) 0 0 #e0a05a, inset 0 calc(var(--b) * -1) 0 0 var(--lj-madeira-escura), 0 calc(var(--b) * 3) 0 0 rgba(0, 0, 0, .45);
+    inset 0 var(--b) 0 0 #e0a05a, inset 0 calc(var(--b) * -1) 0 0 var(--lj-madeira-escura), 0 10px 12px -4px rgba(0, 0, 0, .55);
   text-shadow: 2px 2px 0 var(--lj-madeira-escura);
   animation: lojinha-balanca 3.2s steps(8) infinite;
 }
@@ -490,27 +538,14 @@ html:has(dialog.abre[open]) { overflow: hidden; }
 .lojinha-placa::before { left: 12%; }
 .lojinha-placa::after { right: 12%; }
 @keyframes lojinha-balanca { 0%, 100% { rotate: -2.5deg; } 50% { rotate: 2.5deg; } }
-/* os vaga-lumes subindo do gramado */
-.lojinha-vagalumes { position: absolute; inset: 0; pointer-events: none; }
-.lojinha-vagalumes i {
-  position: absolute; left: calc(7% + var(--i) * 13.5%); top: calc(50% + mod(var(--i), 3) * 11%); width: max(.45cqw, 3px); aspect-ratio: 1;
-  background: #fff3a0; box-shadow: 0 0 6px 2px rgba(255, 228, 110, .55); opacity: 0;
-  animation: lojinha-vagalume 4.4s steps(22) infinite; animation-delay: calc(var(--i) * -.63s);
-}
-@keyframes lojinha-vagalume {
-  0% { opacity: 0; transform: translate(0, 0); }
-  20%, 75% { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc((var(--i) - 3) * .5cqw), -7cqw); }
-}
-.lojinha.is-off .lojinha-vagalumes i, .lojinha.is-off .lojinha-placa, .lojinha.is-off .lojinha-raridades li { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .lojinha-placa, .lojinha-raridades li { animation: none; }
-  .lojinha-vagalumes { display: none; }
+  .lojinha-itens li::before, .lojinha-itens li::after, .lojinha-itens .masc, .lojinha-prateleira::before { transition: none; }
 }
 @media (max-width: 860px) {
   .lojinha-in { grid-template-columns: minmax(0, 1fr); padding-top: 2.6rem; }
-  .lojinha-cena { margin-inline: calc(var(--gutter) * -1 + var(--b) * 2); }
   .lojinha-vitrine { margin-top: 1.2rem; }
+  .lojinha-estante { margin-inline: calc(var(--gutter) * -1 + var(--b) * 2); }
 }
 
 /* ---------- a conta na loja (LojaComprar.tsx, Loja.tsx e o menu de Conta.tsx, desde 2026-11-18) ----------
