@@ -389,20 +389,10 @@ html:has(dialog.abre[open]) { overflow: hidden; }
 @media (max-width: 360px) { .abre-acoes .px-btn { font-size: .7rem; } }
 
 /* ---------- a divulgação na página inicial (LojaPromo.tsx) ----------
-   Desde 2026-12-18 (pedido do dono, a partir de uma vitrine de potes que giram numa roda): o convite centralizado no alto e,
-   embaixo, um grande disco com o nome da loja escrito em volta; sobre ele, a roda de vinte mascotes, cada um inclinado no
-   sentido dela, que gira ao rolar a página. No mesmo dia (pedido do dono: "as fontes iguais às da primeira tela e o carrossel
-   mais moderno"): o texto saiu da letra de pixel para as letras da primeira tela, e a roda ganhou cara de vitrine moderna (o
-   disco liso com a borda de luz, um halo na cor da raridade atrás de cada mascote, a etiqueta de preço em vidro, os mascotes
-   flutuando devagar e, no computador, os outros apagando quando o mouse para num deles). Geometria: --R é o raio da roda (do
-   centro dela até o meio de cada mascote), --item o tamanho de cada mascote; o centro da roda fica abaixo do palco e só o
-   arco de cima aparece. */
+   Desde 2026-12-18 (pedidos do dono no mesmo dia): o convite centralizado no alto, nas letras da primeira tela, e embaixo uma
+   fileira reta de cinco cartões sóbrios, um de cada raridade (antes foi um disco roxo com uma roda de vinte mascotes girando,
+   que o dono achou exagerado). */
 .lojinha { position: relative; overflow: hidden; background: #000; color: #f6f5ef; text-align: center; }   /* fundo preto (pedido do dono, 2026-11-26) */
-/* um brilho violeta bem apagado subindo do disco */
-.lojinha::before {
-  content: ""; position: absolute; inset: auto 0 0; height: 70%; pointer-events: none;
-  background: radial-gradient(60% 70% at 50% 100%, rgba(124, 58, 237, .22), transparent 70%);
-}
 .lojinha-topo { position: relative; z-index: 2; width: min(100% - var(--gutter) * 2, 48rem); margin-inline: auto; padding-top: clamp(3rem, 6vw, 5rem); }
 /* o título igual ao da primeira tela: Archivo 650, letras juntas, a segunda linha em cinza quente, uma palavra à mão */
 .lojinha h2 {
@@ -416,82 +406,41 @@ html:has(dialog.abre[open]) { overflow: hidden; }
 .lojinha-topo > .lojinha-nota { margin: 1.1rem auto 0; font-size: .9rem; color: rgba(255, 255, 255, .6); }
 .lojinha-nota b { font-weight: 600; color: #f6f5ef; }
 
-/* o palco */
-.lojinha-palco {
-  --R: clamp(25rem, 64vw, 72rem);
-  --item: clamp(8rem, 15vw, 15rem);
-  --centro: calc(var(--item) * .78 + var(--R));   /* do alto do palco até o centro da roda */
-  position: relative; z-index: 1; display: block; height: calc(var(--item) * 1.25 + var(--R) * .4); margin-top: clamp(1.5rem, 4vw, 3rem);
-  color: inherit; text-decoration: none; cursor: pointer;
+/* a fileira (desde 2026-12-18, no lugar do disco e da roda): cinco cartões lado a lado, um de cada raridade, sóbrios — fundo
+   quase transparente, borda fina, o mascote, o nome e uma linha com o pontinho da cor da raridade e o preço. No celular, uma
+   lista reta, um embaixo do outro (nunca rola para o lado). */
+.lojinha { padding-bottom: clamp(4rem, 8vw, 7rem); }
+.lojinha-fileira {
+  position: relative; z-index: 1; list-style: none; margin: clamp(2.8rem, 6vw, 4.5rem) auto 0; padding: 0;
+  width: min(100% - var(--gutter) * 2, 68rem);
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(.6rem, 1.4vw, 1.1rem);
 }
-/* o disco: escuro e liso, com uma borda fina de luz violeta e um anel interno; a borda passa logo abaixo dos pés */
-.lojinha-disco {
-  position: absolute; left: 50%; top: var(--centro); width: calc((var(--R) - var(--item) * .3) * 2); aspect-ratio: 1; translate: -50% -50%;
-  border-radius: 50%; pointer-events: none;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(196, 160, 255, .22), transparent 38%),
-    radial-gradient(circle at 50% 50%, #07050d 0 62%, #170d2e 86%, #2a1652 100%);
-  box-shadow: 0 0 0 1px rgba(196, 160, 255, .5), 0 -24px 90px -10px rgba(139, 92, 246, .55), inset 0 2px 0 rgba(255, 255, 255, .25);
+.lojinha-cartao {
+  display: flex; flex-direction: column; align-items: center; gap: .3rem; height: 100%;
+  padding: clamp(.8rem, 1.6vw, 1.2rem) .6rem clamp(.9rem, 1.6vw, 1.2rem);
+  border: 1px solid rgba(255, 255, 255, .08); border-radius: 18px; background: rgba(255, 255, 255, .025);
+  color: inherit; text-decoration: none;
+  transition: border-color .25s var(--ease), background .25s var(--ease), transform .25s var(--ease);
 }
-.lojinha-disco::after {   /* o anel interno, fininho */
-  content: ""; position: absolute; inset: 13%; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .08);
-}
-.lojinha-disco-texto { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.lojinha-disco-texto text { font: 600 22px/1 "Archivo Variable", "Archivo", system-ui, sans-serif; letter-spacing: 6px; fill: rgba(255, 255, 255, .38); }
-/* a roda: um ponto no centro do disco; cada mascote é girado no seu ângulo e empurrado para fora até o raio */
-.lojinha-roda { position: absolute; left: 50%; top: var(--centro); width: 0; height: 0; will-change: transform; }
-.lojinha-item {
-  position: absolute; left: calc(var(--item) * -.5); top: calc(var(--item) * -.6); width: var(--item);
-  display: grid; justify-items: center; gap: .5rem;
-  transform: rotate(var(--a)) translateY(calc(var(--R) * -1));
-  transition: opacity .35s var(--ease);
-}
-/* o halo na cor da raridade, atrás do mascote */
-.lojinha-halo {
-  position: absolute; left: 50%; top: 46%; width: 92%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--cor-r) 42%, transparent), transparent);
-  opacity: .55; transition: opacity .35s var(--ease), scale .45s var(--ease);
-}
-.lojinha-item .masc {
-  --masc: 100%; position: relative;
-  filter: drop-shadow(0 14px 14px rgba(0, 0, 0, .55));
-  animation: lojinha-flutua 4.6s ease-in-out infinite; animation-delay: calc(var(--i) * -.37s);
-  transition: scale .45s var(--ease);
-}
-@keyframes lojinha-flutua { 50% { translate: 0 -5%; } }
-/* a etiqueta de preço em vidro, com o pontinho na cor da raridade */
-.lojinha-preco {
-  position: relative; display: inline-flex; align-items: center; gap: .4rem; padding: .32rem .62rem;
-  font: 600 .78rem/1 var(--font-body); color: #f6f5ef; font-variant-numeric: tabular-nums; white-space: nowrap;
-  background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px;
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-}
-.lojinha-preco i { width: 7px; height: 7px; border-radius: 50%; background: var(--cor-r); box-shadow: 0 0 8px var(--cor-r); }
-/* no computador: o mascote sob o mouse cresce e os outros apagam */
+.lojinha-foto { display: block; width: 82%; margin-bottom: .35rem; }
+.lojinha-foto .masc { --masc: 100%; transition: transform .3s var(--ease); }
+.lojinha-cartao b { font: 600 clamp(.85rem, 1.1vw, 1rem)/1.25 var(--font-body); color: #f6f5ef; }
+.lojinha-info { display: inline-flex; align-items: center; gap: .4rem; font: 400 clamp(.74rem, .9vw, .84rem)/1.2 var(--font-body); color: rgba(255, 255, 255, .58); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lojinha-info i { width: 6px; height: 6px; border-radius: 50%; background: var(--cor-r); flex: none; }
 @media (hover: hover) and (pointer: fine) {
-  .lojinha-roda:has(.lojinha-item:hover) .lojinha-item:not(:hover) { opacity: .38; }
-  .lojinha-item:hover .masc { scale: 1.12; }
-  .lojinha-item:hover .lojinha-halo { opacity: 1; scale: 1.15; }
+  .lojinha-cartao:hover { border-color: rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .05); transform: translateY(-3px); }
+  .lojinha-cartao:hover .masc { transform: scale(1.04); }
 }
-/* a etiqueta que segue o mouse: uma pílula de vidro com a setinha num círculo */
-.lojinha-etiqueta {
-  position: absolute; left: 0; top: 0; z-index: 3; display: inline-flex; align-items: center; gap: .6rem; margin: 16px 0 0 16px;
-  padding: .45rem .45rem .45rem 1rem; pointer-events: none; white-space: nowrap;
-  font: 600 .9rem/1 var(--font-body); color: #fff;
-  background: rgba(20, 14, 34, .55); border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px;
-  backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%);
-  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .7);
-  opacity: 0; scale: .8; transition: opacity .2s, scale .3s var(--ease);
+.lojinha-cartao:focus-visible { outline: 2px solid var(--verde-claro); outline-offset: 3px; }
+@media (max-width: 640px) {
+  /* no celular a fileira vira uma lista reta, um embaixo do outro: o mascote à esquerda, o nome e o preço ao lado */
+  .lojinha-fileira { grid-template-columns: minmax(0, 1fr); gap: .55rem; max-width: 26rem; }
+  .lojinha-cartao { display: grid; grid-template-columns: 4rem minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 1rem; row-gap: .15rem; align-items: center; padding: .55rem 1rem .55rem .7rem; border-radius: 16px; text-align: left; }
+  .lojinha-foto { grid-row: 1 / 3; width: 100%; margin: 0; }
+  .lojinha-cartao b { align-self: end; font-size: .98rem; }
+  .lojinha-info { align-self: start; font-size: .82rem; }
 }
-.lojinha-etiqueta b { font-weight: 600; }
-.lojinha-etiqueta span { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: #fff; color: #120a22; font-size: .85rem; }
-.lojinha-palco.com-mouse .lojinha-etiqueta { opacity: 1; scale: 1; }
-@media (hover: none), (pointer: coarse) { .lojinha-etiqueta { display: none; } }
-@media (max-width: 600px) { .lojinha-preco { font-size: .68rem; padding: .26rem .5rem; } }
-@media (prefers-reduced-motion: reduce) {
-  .lojinha-item .masc { animation: none; }
-  .lojinha-item, .lojinha-item .masc, .lojinha-halo, .lojinha-etiqueta { transition: none; }
-}
+@media (prefers-reduced-motion: reduce) { .lojinha-cartao, .lojinha-foto .masc { transition: none; } }
 
 /* ---------- a conta na loja (LojaComprar.tsx, Loja.tsx e o menu de Conta.tsx, desde 2026-11-18) ----------
    Comprar pede a conta do RONDO; quem não está na conta vê o aviso e vai para a tela do RONDIN do site (/entrar). */

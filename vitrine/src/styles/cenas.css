@@ -101,15 +101,11 @@
 }
 
 /* o título da primeira tela no estilo do título do Fitfolio (pedido do dono, 2026-12-18): Archivo em peso 650, letras bem
-   juntas e linhas apertadas; a primeira linha em creme claro, a segunda num cinza quente, e a palavra "ontem" escrita à mão
-   em Caveat, um pouco maior. Vale em todas as telas (fica no fim do arquivo para passar por cima de hero.css e acabamento.css). */
+   juntas e linhas apertadas; a primeira linha em creme claro, a segunda num cinza quente (até 2026-12-18 a palavra "ontem" era
+   escrita à mão em Caveat; o dono pediu a mesma letra do resto). Vale em todas as telas (fica no fim do arquivo para passar por cima de hero.css e acabamento.css). */
 .hero .hero-title, .hero .hero-title .trail {
   font-family: "Archivo Variable", "Archivo", system-ui, sans-serif; font-weight: 650; font-style: normal;
   letter-spacing: -.04em; line-height: 1.08;
 }
 .hero .hero-title { color: #f6f5ef; }
 .hero .hero-title .trail { color: #c9c8bd; }
-.hero .hero-mao {
-  font-family: "Caveat", "Segoe Print", cursive; font-weight: 500; font-style: normal; font-size: 1.12em;
-  letter-spacing: 0; color: #f6f5ef; padding-inline: .04em .02em;
-}
