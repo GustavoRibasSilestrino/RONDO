@@ -47,7 +47,8 @@ export function Hero() {
              vão para ver o fundo): as da frente no mesmo ritmo, as de trás um pouco à frente, crescendo por trás da crista */
           const ritmo = 1.8 + (el.dataset.frente != null ? 0 : vel * 0.5);
           const fim = () => alt() * (ritmo / 1.8 - 1);
-          gsap.fromTo(el, { y: () => alt() }, { y: () => -fim(), ease: "none", scrollTrigger: rolagem(() => (alt() + fim()) / ritmo) });
+          /* começam 6% mais baixo: as que nascem acima do topo da passagem (top negativo) não espiam no pé da primeira tela */
+          gsap.fromTo(el, { y: () => alt() * 1.06 }, { y: () => -fim(), ease: "none", scrollTrigger: rolagem(() => (alt() + fim()) / ritmo) });
         }
       });
     }, nuvens ?? undefined);

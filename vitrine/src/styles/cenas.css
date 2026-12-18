@@ -3,34 +3,27 @@
    Imagens do dono, em assets/cenas: hero-foto (a serra com o nome RONDO, na primeira tela), serra-dia e serra-noite, e dois
    recortes delas (vale-nuvens e picos-noite), para cada parte do site ter uma imagem diferente. Regra de leitura: a foto nunca fica atrás de texto em força total. */
 
-/* primeira tela: desde 2026-12-18 a foto é o mascote de chapéu de mago correndo na pista entre as montanhas, ao pôr do sol
-   (hero-pista, imagem do dono; antes era a floresta com o nome RONDO de folhagem, hero-floresta, que continua na pasta).
-   O mascote fica à direita (de ~60% a ~80% da largura), o céu no terço de cima, e o
-   título fica embaixo à esquerda, sobre a pista. Logo abaixo da primeira tela vem a passagem de nuvens (.hero-nuvens). */
+/* primeira tela: desde 2026-12-18 (segunda troca do dia, pedido do dono) a foto é o mascote mago no alto de uma rocha, entre
+   serras verdes com a luz do fim da tarde (hero-rocha, imagem do dono; antes foram hero-pista e hero-floresta, que continuam
+   na pasta). O mascote fica a ~67% da largura e ~58% da altura da foto. A foto cobre a tela inteira em qualquer tamanho, e o
+   título, a frase e os botões ficam no meio dela, centralizados, sobre um véu escuro bem suave que ajuda a leitura.
+   Logo abaixo da primeira tela vem a passagem de nuvens (.hero-nuvens). */
 .hero {
+  height: 100svh; min-height: 34rem; padding: var(--nav-h) 0;
   background:
-    linear-gradient(180deg, rgba(2, 2, 2, .3) 0%, rgba(2, 2, 2, 0) 20%),
-    linear-gradient(90deg, rgba(12, 12, 8, .62) 0%, rgba(12, 12, 8, .34) 34%, rgba(12, 12, 8, 0) 60%),
-    url("../assets/cenas/hero-pista.webp") 62% 50% / cover no-repeat,
-    #2a2a1c;
+    radial-gradient(ellipse 48% 42% at 50% 50%, rgba(6, 10, 4, .5) 0%, rgba(6, 10, 4, .22) 62%, rgba(6, 10, 4, 0) 100%),
+    linear-gradient(180deg, rgba(2, 2, 2, .38) 0, rgba(2, 2, 2, 0) 18%),
+    url("../assets/cenas/hero-rocha.webp") 30% 50% / cover no-repeat,
+    #1b2012;
 }
 .hero-marca { display: none; }
-/* no computador a primeira tela tem a altura exata da janela (pedido do dono, 2026-11-26: tudo dentro da visão, sem rolar) e
-   a foto a cobre inteira. O bloco de texto mora no pé, logo acima das nuvens; um véu à esquerda e embaixo dele ajuda a leitura. */
+.hero .hero-grade { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 0; padding-bottom: 0; }
+.hero .hero-texto { width: 100%; max-width: 46rem; margin-inline: auto; padding: 0; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.hero .hero-title { margin: 0; }
+.hero .hero-texto .lead { margin: clamp(.8rem, 2svh, 1.3rem) auto 0; max-width: 40ch; }
+.hero .hero-cta { justify-content: center; margin-top: clamp(1.2rem, 3svh, 2rem); }
 @media (min-width: 961px) {
-  .hero {
-    height: 100svh; min-height: 34rem; padding-bottom: clamp(1.6rem, 5svh, 3rem);
-    background:
-      linear-gradient(180deg, rgba(2, 2, 2, .34) 0, rgba(2, 2, 2, 0) 16%),
-      radial-gradient(54% 56% at 14% 78%, rgba(8, 8, 4, .7) 0%, rgba(8, 8, 4, .32) 55%, rgba(8, 8, 4, 0) 80%),
-      url("../assets/cenas/hero-pista.webp") 62% 50% / cover no-repeat,
-      #2a2a1c;
-  }
-  .hero-grade { align-items: end; height: 100%; min-height: 0; padding-bottom: 0; }
-  .hero-texto { padding-top: 0; }
-  .hero-title { font-size: min(5.4vw, 7.2svh, 5rem); line-height: 1.02; }
-  .hero-texto .lead { margin-top: clamp(.6rem, 1.6svh, 1.2rem); }
-  .hero-cta { margin-top: clamp(1rem, 2.6svh, 1.8rem); }
+  .hero .hero-title { font-size: min(6vw, 8.4svh, 5.6rem); line-height: 1.02; }
 }
 /* a passagem de nuvens (desde 2026-12-18), por cima do pé da primeira tela. Parada, nada aparece (Hero.tsx a empurra para
    baixo, sobre o começo preto da lojinha e fora da tela).
@@ -66,38 +59,20 @@
 /* sombra no título da primeira tela, nas duas linhas (pedido do dono em 2026-11-19): uma sombra justa, que destaca as letras
    (a de pixel art e a fina) sobre a foto clara, e um halo largo */
 .hero-title, .hero-title .trail { text-shadow: 0 2px 3px rgba(8, 8, 8, .7), 0 4px 18px rgba(8, 8, 8, .55), 0 0 40px rgba(8, 8, 8, .35); }
-/* celular e tablet: a foto ocupa a largura toda no alto (118%, centralizada: o mascote, de 60% a 80% da largura, aparece
-   inteiro), e embaixo dela se funde no escuro, onde ficam o título e os botões. */
+/* celular e tablet: a mesma foto cobrindo a tela, puxada para o mascote ficar à direita do meio e mais para baixo (a foto
+   cresce um pouco e encosta no alto); o texto fica no meio da tela, um pouco acima, com o mascote visível embaixo dele. */
 @media (max-width: 960px), (max-aspect-ratio: 4/5) {
   .hero {
-    height: auto; min-height: 100svh;   /* sem a altura fixa do computador: aqui o texto vem abaixo da foto */
+    min-height: 100svh;
     background:
-      linear-gradient(180deg, rgba(2, 2, 2, 0) 0, rgba(2, 2, 2, 0) calc(118vw / 1.78 * .66), rgba(9, 9, 9, .9) calc(118vw / 1.78 * .95), #090909 calc(118vw / 1.78 + 2px), var(--bg) 100%),
-      url("../assets/cenas/hero-pista.webp") 50% 0 / 118% auto no-repeat,
-      #090909;
+      radial-gradient(ellipse 80% 40% at 50% 44%, rgba(6, 10, 4, .55) 0%, rgba(6, 10, 4, .24) 62%, rgba(6, 10, 4, 0) 100%),
+      linear-gradient(180deg, rgba(2, 2, 2, .4) 0, rgba(2, 2, 2, 0) 16%),
+      url("../assets/cenas/hero-rocha.webp") 70% 0 / auto 120% no-repeat,
+      #1b2012;
   }
-  /* o título vem logo abaixo do nome, nunca por cima */
-  .hero-grade { align-items: start; min-height: 0; }
-  .hero-texto { padding-top: max(0px, calc(118vw / 1.78 * .76 - var(--nav-h) - clamp(1rem, 5vh, 3rem))); }
+  .hero .hero-texto { padding-bottom: 24svh; }
+  .hero .hero-cta { width: 100%; }
 }
-/* celular em pé: desde 2026-12-18 a foto ocupa os 58% de cima da primeira tela, recortada em volta do mascote (ele fica entre
-   ~61% e ~80% da largura da foto: a 78% ele aparece inteiro, com a pista à esquerda e o céu em cima, onde mora o nome RONDO).
-   Da metade para baixo a foto mergulha num marrom escuro, a cor da pista à sombra, onde ficam o título, a frase e os botões;
-   embaixo deles entram as nuvens. (2026-12-04, pedido do dono: os botões e a legenda no pé da tela. Em celular baixo o texto
-   empurra a tela para baixo.) */
-@media (max-width: 960px) and (max-aspect-ratio: 4/5) {
-  .hero {
-    display: flex; flex-direction: column;
-    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(1.6rem, 5svh, 3rem));
-    background:
-      linear-gradient(180deg, rgba(2, 2, 2, .3) 0, rgba(2, 2, 2, 0) 12%, rgba(2, 2, 2, 0) 38%, rgba(30, 14, 8, .8) 52%, #1e0e08 58%, #120805 100%),
-      url("../assets/cenas/hero-pista.webp") 78% 0 / auto 58% no-repeat,
-      #1e0e08;
-  }
-  .hero-grade { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; }
-  .hero-texto { padding-top: 0; padding-bottom: 0; }
-}
-
 /* seções: cada uma com uma foto diferente, que nasce do preto da página. Em cima e embaixo a foto se funde no preto (degradê
    cheio, não um corte), e no meio ela aparece a meia força, com um véu escuro para o texto. As fotos:
    recado: picos-noite (os picos nevados e as luzes do vale ao anoitecer); constancia: serra-dia (o nascer do sol);
