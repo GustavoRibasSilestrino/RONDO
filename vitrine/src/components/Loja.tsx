@@ -5,8 +5,9 @@
    2026-11-28; antes uma floresta só em pé), parada atrás de tudo: no celular, ao rolar, a vista desce do céu
    até o gramado. Cada mascote fica num quadro escuro com moldura e uma luz da cor da raridade atrás dele, para se destacar
    do fundo. Tocar num mascote abre a tela de compra (LojaComprar.tsx).
-   Em cima, o nome da loja numa placa e os preços de cada raridade (cada um leva à prateleira dela); depois, uma prateleira
-   por raridade, do comum ao lendário; no fim, o lápis de nome (LojaExtras.tsx). A troca de repetidos fica só no app.
+   Em cima, o nome da loja; depois, uma prateleira por raridade, do comum ao lendário; depois o quadro das raridades e preços
+   (cada preço leva à prateleira dela); no fim, o lápis de nome (LojaExtras.tsx). Desde 2026-12-18 (pedido do dono) as letras
+   são as do site (Archivo nos títulos e números, Bricolage no texto), no lugar das de pixel; o cenário continua. A troca de repetidos fica só no app.
    Comprar pede a conta do RONDO (a mesma do app); quem não está na conta entra pela tela do RONDIN do site (/entrar) e volta
    para cá com o mascote aberto de novo. Com a conta, a vitrine marca os mascotes que ela já tem, com a quantidade. Hoje a
    compra está fechada para todas as contas e nada é cobrado. */
@@ -157,34 +158,12 @@ export default function Loja() {
       </header>
 
       <main id="conteudo">
-        {/* a placa com o nome da loja e o quadro com os preços: cada preço leva à prateleira da raridade */}
+        {/* o nome da loja (desde 2026-12-18, pedido do dono: letras clean e os mascotes logo em seguida; antes uma placa de
+            madeira com letra de pixel e o quadro das raridades aqui, que desceu para depois das prateleiras) */}
         <section className="loja-topo" aria-labelledby="loja-titulo">
           <div className="loja-in">
-            <h1 id="loja-titulo" className="loja-placa">Mascotinhos de treino</h1>
-            <div className="loja-quadro">
-              <p className="loja-lead">
-                Escolha o seu, veja o preço e leve. <b>Sem sorteio:</b> vai para a sua conta exatamente o mascotinho que você
-                escolheu. São {TOTAL_MASCOTES}, do comum ao lendário.
-              </p>
-              <nav aria-label="Preço de cada raridade">
-                <ul className="loja-precos">
-                  {RARIDADES.map((r) => (
-                    <li key={r.id} data-r={r.id}>
-                      <a href={`#r-${r.id}`}>
-                        <span className="loja-precos-nome"><Estrelas n={r.estrelas} />{r.nome}</span>
-                        <b>{preco(r.centavos)}</b>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-              <p className="loja-nota" aria-live="polite">
-                {conta ? <>Na sua conta: <b>{colecao.size} de {TOTAL_MASCOTES}</b>. Os seus ficam marcados na vitrine. </> : null}
-                {aberta
-                  ? "Pagamento seguro pela Stripe: cartão, Pix, Apple Pay ou Google Pay. Compra só para maiores de 18 anos."
-                  : "Loja em prévia: nada é cobrado. Quando a venda abrir, a compra será só para maiores de 18 anos."}
-              </p>
-            </div>
+            <h1 id="loja-titulo" className="loja-titulo">Mascotinhos de treino</h1>
+            <p className="loja-sub">{TOTAL_MASCOTES} mascotes, do comum ao lendário. Toque em um para ver.</p>
           </div>
         </section>
 
@@ -222,6 +201,37 @@ export default function Loja() {
             </div>
           </section>
         ))}
+
+        {/* as raridades e os preços, depois dos mascotes: cada preço leva de volta à prateleira da raridade */}
+        <section className="loja-prateleira loja-raridades" aria-labelledby="loja-raridades-titulo">
+          <div className="loja-in">
+            <div className="loja-quadro">
+              <h2 id="loja-raridades-titulo">Raridades e preços</h2>
+              <p className="loja-lead">
+                Escolha o seu, veja o preço e leve. <b>Sem sorteio:</b> vai para a sua conta exatamente o mascotinho que você
+                escolheu. São {TOTAL_MASCOTES}, do comum ao lendário.
+              </p>
+              <nav aria-label="Preço de cada raridade">
+                <ul className="loja-precos">
+                  {RARIDADES.map((r) => (
+                    <li key={r.id} data-r={r.id}>
+                      <a href={`#r-${r.id}`}>
+                        <span className="loja-precos-nome"><Estrelas n={r.estrelas} />{r.nome}</span>
+                        <b>{preco(r.centavos)}</b>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              <p className="loja-nota" aria-live="polite">
+                {conta ? <>Na sua conta: <b>{colecao.size} de {TOTAL_MASCOTES}</b>. Os seus ficam marcados na vitrine. </> : null}
+                {aberta
+                  ? "Pagamento seguro pela Stripe: cartão, Pix, Apple Pay ou Google Pay. Compra só para maiores de 18 anos."
+                  : "Loja em prévia: nada é cobrado. Quando a venda abrir, a compra será só para maiores de 18 anos."}
+              </p>
+            </div>
+          </div>
+        </section>
 
         <LojaLapis lapis={lapis} aoComprar={setLapis} podeComprar={podeComprar} teste={teste} />
 

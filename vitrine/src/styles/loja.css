@@ -510,3 +510,32 @@ html:has(dialog.abre[open]) { overflow: hidden; }
   .compra[data-fase="pagando"] .abre-palco { height: 7rem; }
   .compra-pagamento { padding: .3rem; min-height: 26rem; }
 }
+
+/* ---------- letras clean na loja (desde 2026-12-18, pedido do dono: "deixe as fontes mais clean") ----------
+   Na página da loja e na janela de compra, as letras de pixel (Pixelify Sans e Press Start 2P) dão lugar às do site: Archivo
+   nos títulos, nos preços e nos botões; Bricolage no texto. Sem caixa alta forçada nem espaçamento de 8 bits. O nome da loja
+   deixa a placa de madeira e vira um título limpo sobre o cenário, com uma sombra para ler bem. */
+.loja, .abre {
+  --lj-letra: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --lj-8bit: "Archivo Variable", "Archivo", system-ui, sans-serif;
+}
+.loja-topo { padding-top: clamp(2.4rem, 7vw, 4.5rem); text-align: center; }
+.loja-titulo {
+  font: 650 clamp(2.4rem, 7vw, 4.6rem)/1.04 var(--lj-8bit); letter-spacing: -.04em; color: #fff; text-wrap: balance;
+  text-shadow: 0 2px 4px rgba(10, 6, 24, .55), 0 6px 30px rgba(10, 6, 24, .55);
+}
+.loja-sub { margin-top: .8rem; font-size: clamp(1rem, 1.6vw, 1.15rem); color: #fff; text-shadow: 0 1px 12px rgba(10, 6, 24, .8); }
+.loja h2, .abre-texto h2 { font-family: var(--lj-8bit); font-weight: 650; letter-spacing: -.03em; }
+.loja-raridades h2 { color: #fff; font-size: clamp(1.4rem, 3.4vw, 1.9rem); margin-bottom: .6rem; }
+.loja .px-btn, .abre .px-btn { font: 600 .95rem/1 var(--lj-8bit); letter-spacing: 0; text-transform: none; }
+.loja-precos-nome { font: 600 1rem/1.1 var(--lj-8bit); letter-spacing: -.01em; }
+.loja-precos b, .prateleira-placa p b, .lapis-tenho b { font: 650 1.05rem/1 var(--lj-8bit); letter-spacing: -.01em; }
+.vitrine-nome { font-family: var(--lj-8bit); font-weight: 600; letter-spacing: -.015em; }
+.vitrine-preco { font: 600 clamp(.8rem, 2.2vw, .92rem)/1 var(--lj-8bit); }
+.vitrine-tem { padding: 4px 6px; font: 700 .68rem/1 var(--lj-8bit); text-transform: none; }
+.abre-preco b { font-weight: 650; letter-spacing: -.02em; }
+.abre-raridade, .abre-guardado { font: 600 .9rem/1.3 var(--lj-8bit); letter-spacing: 0; text-transform: none; }
+.loja-conta .conta-foto { font: 700 .85rem/1 var(--lj-8bit); }
+.loja-entrar { font: 600 .95rem/1 var(--lj-8bit); letter-spacing: 0; text-transform: none; }
+.loja-raridades .loja-quadro { margin: 12px; padding: clamp(1.1rem, 3vw, 1.9rem); }
+.loja-conta { font: 600 .92rem/1 var(--lj-8bit); letter-spacing: 0; text-transform: none; }
