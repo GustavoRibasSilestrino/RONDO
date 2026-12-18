@@ -111,12 +111,20 @@ export function passosCadastro(r: Respostas, idioma: Idioma): Passo[] {
   const t = TEXTOS[idioma], f = t.fala, e = t.erro;
   const p: Passo[] = [
     { id: 'idioma', tipo: 'idioma', fala: () => f.idioma },
+    /* a idade, antes de tudo (pedido do dono em 2026-12-18, inspirado no onboarding do Fitfolio): quem ainda não tem 14 anos
+       ouve por que não dá e não segue. A data de nascimento confere de novo mais adiante, e o servidor também recusa */
+    {
+      id: 'idade', tipo: 'opcoes', fala: () => f.idade, opcoes: opcoes(t, 'idade', ['sim', 'nao']),
+      barra: (id) => (id === 'sim' ? undefined : t.barra.idade),
+    },
     {
       id: 'nome', tipo: 'campo', campo: 'texto', rotulo: t.campo.nome, fala: () => f.nome,
       validar: (v) => (v.trim().length < 2 ? e.nome : undefined),
     },
     { id: 'objetivo', tipo: 'opcoes', fala: () => f.objetivo, opcoes: opcoes(t, 'objetivo', ['gordura', 'massa', 'forma', 'forca', 'saude', 'corrida']) },
-    { id: 'sexo', tipo: 'opcoes', fala: () => f.sexo, opcoes: opcoes(t, 'sexo', ['m', 'f', 'nd']) },
+    /* como a pessoa se identifica (desde 2026-12-18 com não binário; nas contas de calorias, não binário e "prefiro não
+       informar" usam a média das duas fórmulas) */
+    { id: 'sexo', tipo: 'opcoes', fala: () => f.sexo, opcoes: opcoes(t, 'sexo', ['f', 'm', 'nb', 'nd']) },
     {
       id: 'nascimento', tipo: 'campo', campo: 'data', rotulo: t.campo.nascimento, fala: () => f.nascimento,
       validar: (v) => { const iso = lerData(v); return !iso ? e.nascimento : idadeDe(iso) < IDADE_MINIMA ? e.idadeMinima : undefined; },

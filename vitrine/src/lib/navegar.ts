@@ -10,7 +10,7 @@ import cenarioLargo from "../assets/loja/cenario-largo.webp";
 import mascotes from "../assets/loja/mascotes.webp";
 
 /* as telas do site que trocam entre si sem recarregar: a principal, a loja e a tela do RONDIN para entrar ou criar conta */
-const INTERNAS = new Set(["/", "/loja", "/entrar"]);
+const INTERNAS = new Set(["/", "/loja"]);
 const limpar = (caminho: string) => caminho.replace(/\/+$/, "") || "/";
 export const rotaAtual = () => limpar(location.pathname);
 

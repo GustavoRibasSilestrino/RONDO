@@ -21,7 +21,7 @@ export type Perfil = {
 export type PerfilFit = {
   sotaque: string;          // a voz (e a língua) que a pessoa escolheu para o RONDIN: 'br', 'gringo' ou 'espanhol'
   objetivo: string;
-  sexo: 'm' | 'f' | 'nd';
+  sexo: 'm' | 'f' | 'nb' | 'nd';   // nb: não binário (desde 2026-12-18); nas contas, nb e nd usam a média
   altura: number;           // cm
   peso: number;             // kg
   experiencia: string;

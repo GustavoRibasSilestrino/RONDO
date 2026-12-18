@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import { AvisoCookies } from "./components/AvisoCookies";
 import { PAGINAS_LEGAIS } from "./components/Legal";
-import Entrar from "./components/Entrar";
 import Loja from "./components/Loja";
 import { adiantar, interceptarLinks, primeiraTela, rolagemGuardada, useRota } from "./lib/navegar";
 /* fontes servidas pelo próprio site (só o alfabeto latino): nenhuma chamada ao Google, nenhum IP de visitante enviado a terceiros */
@@ -34,7 +33,6 @@ import "./styles/rondin.css";
 import "./styles/botoes.css";
 import "./styles/vidro.css";
 import "./styles/loja.css";
-import "./styles/entrar.css";
 import "./styles/suporte.css";
 import "./styles/verde.css";   // verde só nos botões e no menu (2026-11-26); por último, para valer sobre os outros
 import "./styles/nav-vidro.css";   // a barra de cima em vidro líquido (2026-12-04), sobre o verde
@@ -69,7 +67,13 @@ function Telas() {
     return () => (window.cancelIdleCallback ?? window.clearTimeout)(id);
   }, [rota]);
   if (rota === "/loja") return <Loja />;
-  if (rota === "/entrar") return <Entrar />;   // a tela do RONDIN para entrar ou criar conta sem sair do site
+  /* a tela antiga de entrar do site saiu (2026-12-18): /entrar leva para a tela nova do RONDIN, no app, no mesmo modo e
+     com a volta para a loja, se veio de lá */
+  if (rota === "/entrar") {
+    const q = new URLSearchParams(window.location.search);
+    window.location.replace(`/app?conta=${q.get("modo") === "criar" ? "criar" : "entrar"}${q.get("volta") === "loja" ? "&volta=loja" : ""}`);
+    return null;
+  }
   return <App />;
 }
 

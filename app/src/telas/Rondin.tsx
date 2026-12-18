@@ -9,9 +9,15 @@
    o orbe acompanha o cursor e solta uma onda a cada tecla; tocar nele pula a fala ou repete a pergunta; no computador as
    opções têm atalho de teclado (1 a 9, e Enter para continuar).
    Tamanho: no navegador a coluna inteira escala com a janela (`k`), para caber sem rolar e nunca ficar gigante.
+   Desde 2026-12-18 (pedido do dono, inspirado no onboarding do Fitfolio, com as cores do RONDO): no computador a tela é
+   DIVIDIDA. À esquerda só a foto da primeira tela do site (o mascote na rocha olhando as montanhas) com o R do RONDO, branco,
+   no meio dela; à direita as perguntas: no alto voltar, a barra de progresso e "3 de 17"; o RONDIN bem pequeno, no meio, em
+   cima da pergunta, que se forma palavra por palavra enquanto ele fala; os cartões de resposta; e, no pé, o aviso de que as
+   respostas ficam protegidas. No celular é só a coluna da direita. Os textos ficam à esquerda e em letra fina.
    O fundo é preto, com ondas de voz que nascem no orbe, poeira de luz e névoas roxas (componentes/FundoRondin). */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PrecisaCodigo, acordarServidor, cadastrar, entrar, nomeEstaLivre } from '../api/conta';
 import { concluirCadastroSocial, type ResultadoSocial } from '../api/loginSocial';
@@ -19,6 +25,7 @@ import { BotoesSociais, temLoginSocial } from '../componentes/BotoesSociais';
 import { CampoFlutuante, CampoRef } from '../componentes/CampoFlutuante';
 import { FundoRondin } from '../componentes/FundoRondin';
 import { Icone } from '../componentes/Icone';
+import { Marca } from '../componentes/Marca';
 import { Orbe } from '../componentes/Orbe';
 import { Botao, T } from '../componentes/Ui';
 import { useLayoutLargo } from '../lib/largura';
@@ -59,7 +66,7 @@ const Palavra = React.memo(function Palavra({ texto, visivel, destaque, reduzido
 });
 
 /* ---------- a legenda: as palavras surgem no ritmo da fala; a última fica em destaque (também usada em telas/Apresentacao.tsx) ---------- */
-export function Legenda({ largo, texto, chave, taxa, duracaoMs, indiceVoz, completa, aoCompletar }: { largo: boolean; texto: string; chave: number; taxa: number; duracaoMs: number; indiceVoz: number; completa: boolean; aoCompletar: () => void }) {
+export function Legenda({ largo, texto, chave, taxa, duracaoMs, indiceVoz, completa, aoCompletar, esquerda }: { largo: boolean; texto: string; chave: number; taxa: number; duracaoMs: number; indiceVoz: number; completa: boolean; aoCompletar: () => void; esquerda?: boolean }) {
   const palavras = useMemo(() => texto.split(/\s+/).filter(Boolean), [texto]);
   const inicios = useMemo(() => { let i = 0; return palavras.map((p) => { const o = texto.indexOf(p, i); i = o + p.length; return o; }); }, [palavras, texto]);
   const [n, setN] = useState(0);
@@ -99,7 +106,7 @@ export function Legenda({ largo, texto, chave, taxa, duracaoMs, indiceVoz, compl
   }, [n, palavras.length, chave]);
 
   return (
-    <View accessible accessibilityLabel={texto} accessibilityLiveRegion="polite" style={[st.legenda, largo && { minHeight: 62 }]}>
+    <View accessible accessibilityLabel={texto} accessibilityLiveRegion="polite" style={[st.legenda, largo && { minHeight: 62 }, esquerda && st.legendaEsquerda]}>
       {palavras.map((p, i) => (
         <Palavra key={`${chave}-${i}`} texto={`${p}${i < palavras.length - 1 ? ' ' : ''}`} visivel={i < n} destaque={i === n - 1} reduzido={reduzido} />
       ))}
@@ -122,13 +129,37 @@ function Pilula({ opcao, marcada, aoPressionar, tecla, multi }: { opcao: Opcao; 
     >
       {tecla ? <View style={[st.tecla, marcada && st.teclaMarcada]}><T tam={12} peso="400" cor={marcada ? '#ffffff' : cores.texto2}>{tecla}</T></View> : null}
       <View style={{ flex: 1, minWidth: 0 }}>
-        <T tam={15} peso="400" cor={cores.texto}>{opcao.rotulo}</T>
+        <T tam={15} peso="300" cor={cores.texto}>{opcao.rotulo}</T>
         {opcao.nota ? <T tam={12} cor={cores.texto3} style={{ marginTop: 2 }}>{opcao.nota}</T> : null}
       </View>
       <View style={[st.marca, multi && st.marcaQuadrada, marcada && st.marcaFeita]}>
         {marcada ? <Icone nome="ok" tamanho={13} cor={TINTA} espessura={2.6} /> : null}
       </View>
     </Pressable>
+  );
+}
+
+/* a foto da esquerda, no computador (pedido do dono em 2026-12-18): a mesma da primeira tela do site
+   (vitrine/src/assets/cenas/hero-rocha.webp), com o mascote mago na rocha olhando as montanhas. Ela cobre o painel inteiro e
+   fica posicionada para o mascote cair perto do meio, em qualquer tamanho de janela. No meio dela, o R do RONDO em branco
+   (o símbolo da marca, sem o nome; até 2026-12-18 havia a frase "Vença o você de ontem" no canto, que o dono trocou pelo R). */
+const FOTO_LADO = require('../../assets/cenas/hero-rocha.webp');
+const FOTO_TAM = { w: 1672, h: 941 };
+const FOTO_FOCO = { x: 0.68, y: 0.6 };   // onde o mascote está na foto (fração da largura e da altura)
+
+function PainelFoto({ largura, altura }: { largura: number; altura: number }) {
+  /* um pouco maior que o necessário para cobrir (18%), para o mascote poder ficar abaixo do R, sem os dois se cobrirem */
+  const escala = Math.max(largura / FOTO_TAM.w, altura / FOTO_TAM.h) * 1.18;
+  const w = FOTO_TAM.w * escala, h = FOTO_TAM.h * escala;
+  const left = Math.min(0, Math.max(largura - w, largura * 0.52 - FOTO_FOCO.x * w));
+  const top = Math.min(0, Math.max(altura - h, altura * 0.74 - FOTO_FOCO.y * h));
+  return (
+    <View style={[st.painelFoto, { width: largura }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Image source={FOTO_LADO} style={{ position: 'absolute', width: w, height: h, left, top }} resizeMode="cover" accessibilityIgnoresInvertColors />
+      {/* um véu bem leve no meio, para o R branco ler sobre o céu claro */}
+      <LinearGradient colors={['rgba(0,0,0,0.05)', 'rgba(0,0,0,0.28)', 'rgba(0,0,0,0.05)']} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
+      <View style={st.marcaFoto}><Marca altura={Math.round(Math.min(largura * 0.24, altura * 0.2, 150))} cor="#ffffff" /></View>
+    </View>
   );
 }
 
@@ -169,8 +200,11 @@ export function Rondin({ modo, aoEntrar, aoVoltar, aoSocial, aoTrocarModo }: Pro
      tela estreita ou baixa, para caber. No computador ela cresce mais (até 1,4), e quem manda é a altura da janela: a coluna
      precisa de umas 640 unidades de altura para a pergunta mais comprida caber sem rolar. */
   const { largo } = useLayoutLargo();
+  /* no computador, a foto ocupa uns 40% da janela à esquerda; a escala conta só a largura que sobra para as perguntas */
+  const larguraFoto = largo ? Math.round(Math.min(680, Math.max(380, width * 0.4))) : 0;
+  const larguraPerguntas = width - larguraFoto;
   const k = Platform.OS !== 'web' ? 1
-    : largo ? Math.min(1.4, Math.max(0.9, Math.min(width / 390, height / 640)))
+    : largo ? Math.min(1.3, Math.max(0.9, Math.min(larguraPerguntas / 470, height / 700)))
       : Math.min(1.12, Math.max(0.78, Math.min(width / 390, height / 720)));
 
   const [resp, setResp] = useState<Respostas>({});
@@ -479,8 +513,9 @@ export function Rondin({ modo, aoEntrar, aoVoltar, aoSocial, aoTrocarModo }: Pro
   const campoAberto = respondendo && (passo.tipo === 'campo' || passo.tipo === 'entrar' || passo.tipo === 'credenciais');
   const opcoesAbertas = respondendo && (passo.tipo === 'idioma' || passo.tipo === 'opcoes' || passo.tipo === 'multi');   // sobra pouca altura: o orbe encolhe para as opções caberem
   /* com o zoom, a janela "cabe" menos unidades: as contas usam a janela já dividida por k. O tamanho já inclui a moldura do orbe. */
-  const teto = largo ? (campoAberto ? 210 : opcoesAbertas ? 230 : 300) : (campoAberto ? 176 : opcoesAbertas ? 196 : 276);   // no computador o orbe é maior
-  const orbe = Math.round(Math.max(130, Math.min(teto, (width / k) * (campoAberto ? 0.5 : 0.72), (height / k) * (largo ? 0.36 : 0.32))));
+  /* o RONDIN fica bem pequeno, em cima da pergunta (desde 2026-12-18; antes era grande, no meio da tela) */
+  const orbe = largo ? 92 : 84;
+  void campoAberto; void opcoesAbertas;
   useEffect(() => { const id = setTimeout(medirOrbe, 60); return () => clearTimeout(id); }, [medirOrbe, width, height, orbe, modo, fase]);
   /* a etapa em que a conversa está, contando só as perguntas */
   const perguntas = passos.filter((p) => p.tipo !== 'fala' && p.tipo !== 'criar');
@@ -491,50 +526,78 @@ export function Rondin({ modo, aoEntrar, aoVoltar, aoSocial, aoTrocarModo }: Pro
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#000000' }}>
-      {/* preto com ondas de voz que nascem no orbe, poeira de luz e névoas roxas; o estado do orbe regula a força das ondas */}
+    <View style={{ flex: 1, flexDirection: largo ? 'row' : 'column', backgroundColor: '#000000' }}>
+      {/* no computador, a foto à esquerda; as perguntas ficam na coluna da direita */}
+      {largo ? <PainelFoto largura={larguraFoto} altura={height} /> : null}
+      <View style={{ flex: 1 }}>
+      {/* o fundo preto da coluna das perguntas */}
       <FundoRondin estado={estadoOrbe} cx={centro?.x} cy={centro?.y} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           style={{ flex: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'flex-start', paddingTop: insets.top + 12, paddingBottom: insets.bottom + 28, paddingHorizontal: 20 }}
+          contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'flex-start', paddingTop: insets.top + (largo ? 24 : 10), paddingBottom: insets.bottom + 18, paddingHorizontal: largo ? 36 : 20 }}
         >
           <View style={[st.coluna, largo ? st.colunaLarga : null, k !== 1 ? ({ zoom: k } as object) : null]}>
-            {/* a linha do alto: no cadastro, só o número da pergunta ("3 / 16"), no centro. A seta de voltar fica presa no canto
-                de cima da tela (mais abaixo), fora da coluna */}
+            {/* a linha do alto: voltar, a barra de progresso e "3 de 17" (no entrar, só o voltar) */}
             <View style={st.topo}>
+              <Pressable
+                accessibilityRole="button" accessibilityLabel={indice <= 0 ? ui.voltarInicio : ui.voltarPergunta} onPress={voltar} hitSlop={6}
+                style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [st.voltar, (hovered || pressed) && { backgroundColor: 'rgba(255,255,255,0.14)' }]}
+              >
+                <Icone nome="voltar" tamanho={20} cor="#ffffff" />
+              </Pressable>
               {modo === 'cadastro' ? (
-                <View accessible accessibilityRole="text" accessibilityLabel={`${ui.etapa} ${etapa} / ${perguntas.length}`} style={st.contador}>
-                  <T tam={13} peso="500" cor={cores.texto}>{etapa}</T>
-                  <T tam={13} cor={cores.texto3}>/ {perguntas.length}</T>
-                </View>
-              ) : null}
+                <>
+                  <View
+                    accessible accessibilityRole="progressbar" accessibilityLabel={`${etapa} ${ui.de} ${perguntas.length}`}
+                    accessibilityValue={{ min: 0, max: perguntas.length, now: etapa }} style={st.trilho}
+                  >
+                    <View style={[st.trilhoCheio, { width: `${Math.round((etapa / Math.max(1, perguntas.length)) * 100)}%` }]} />
+                  </View>
+                  <View style={st.contador} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+                    <T tam={12.5} peso="400" cor={cores.texto}>{etapa}</T>
+                    <T tam={12.5} peso="200" cor={cores.texto3}>{ui.de} {perguntas.length}</T>
+                  </View>
+                </>
+              ) : <View style={{ flex: 1 }} />}
             </View>
 
-            <View style={{ alignItems: 'center', marginTop: 6 }}>
+            {/* o miolo: no computador fica no meio da altura, como no onboarding de referência; no celular, logo abaixo do alto */}
+            <View style={largo ? st.miolo : null}>
+            {/* o RONDIN bem pequeno, no meio, em cima da pergunta (pedido do dono); enquanto ele fala, o "Pular" fica à direita */}
+            <View style={st.linhaOrbe}>
               <View ref={orbeRef} collapsable={false} onLayout={medirOrbe}>
                 <Orbe
                   hud tamanho={orbe} estado={estadoOrbe} pulso={teclas} aoPressionar={tocarNoOrbe}
                   rotulo={fase === 'falando' && !completa ? ui.orbePular : ui.orbeRepetir}
                 />
               </View>
+              {fase === 'falando' && !completa ? (
+                <Pressable
+                  accessibilityRole="button" accessibilityLabel={ui.pular} onPress={pular} hitSlop={8}
+                  style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [st.pularCanto, (hovered || pressed) && { backgroundColor: 'rgba(255,255,255,0.16)' }]}
+                >
+                  <T tam={13} peso="400" cor="#ffffff">{ui.pularCurto}</T>
+                  <Icone nome="setaDireita" tamanho={15} cor="#ffffff" />
+                </Pressable>
+              ) : null}
             </View>
 
-            <Legenda largo={largo} texto={fala} chave={chave} taxa={sotaque.taxa} duracaoMs={duracaoMs} indiceVoz={indiceVoz} completa={completa} aoCompletar={aoCompletarLegenda} />
+            <Legenda esquerda largo={largo} texto={fala} chave={chave} taxa={sotaque.taxa} duracaoMs={duracaoMs} indiceVoz={indiceVoz} completa={completa} aoCompletar={aoCompletarLegenda} />
 
             {/* as respostas: aparecem junto com a pergunta, sem esperar a fala acabar */}
             {respondendo ? (
-              <View style={{ marginTop: 14, width: '100%' }}>
+              <View style={{ marginTop: 24, width: '100%' }}>
                 {passo.tipo === 'idioma' ? (
-                  <View style={[st.grade, largo && { maxWidth: 560, flexWrap: 'nowrap' }]}>
+                  <View style={st.grade}>
                     {SOTAQUES.map((s, i) => (
                       <Pressable
                         key={s.id} accessibilityRole="button" accessibilityLabel={`${s.nome}, ${s.nota}`} onPress={() => escolherIdioma(s)}
-                        style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.cartaoIdioma, largo && st.cartaoIdiomaLargo, hovered && st.pilulaSobre, pressed && { opacity: 0.8, transform: [{ scale: 0.98 }] }]}
+                        style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.cartaoIdioma, hovered && st.pilulaSobre, pressed && { opacity: 0.8, transform: [{ scale: 0.98 }] }]}
                       >
                         <View style={st.tecla}><T tam={12} peso="400" cor={cores.texto2}>{i + 1}</T></View>
                         <View style={{ flex: 1 }}>
-                          <T tam={15.5} peso="500">{s.nome}</T>
+                          <T tam={15} peso="300">{s.nome}</T>
                           <T tam={11.5} cor={cores.texto3} style={{ marginTop: 1 }}>{s.nota}</T>
                         </View>
                       </Pressable>
@@ -698,45 +761,49 @@ export function Rondin({ modo, aoEntrar, aoVoltar, aoSocial, aoTrocarModo }: Pro
                 ) : null}
               </View>
             ) : null}
+            </View>
+
+            {/* no pé, o aviso de que as respostas ficam protegidas (no cadastro) */}
+            {modo === 'cadastro' ? (
+              <View style={st.protegidas}>
+                <Icone nome="cadeado" tamanho={13} cor={cores.texto3} />
+                <T tam={12} peso="200" cor={cores.texto3} style={{ flexShrink: 1 }}>{ui.protegidas}</T>
+              </View>
+            ) : null}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-      {/* a seta de voltar, no canto de cima à esquerda da tela, no celular e no computador: volta uma pergunta */}
-      <Pressable
-        accessibilityRole="button" accessibilityLabel={indice <= 0 ? ui.voltarInicio : ui.voltarPergunta} onPress={voltar} hitSlop={8}
-        style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [st.setaCanto, largo ? { top: insets.top + 24, left: 24 } : { top: insets.top + 8, left: 10 }, (hovered || pressed) && { backgroundColor: cores.cartao2 }]}
-      >
-        <Icone nome="voltar" tamanho={24} cor="#ffffff" />
-      </Pressable>
-      {/* "Pular", no canto de cima à direita, enquanto ele fala (pedido do dono, 2026-11-30): a fala inteira aparece na hora, a
-          voz para e as respostas ficam prontas. Tocar no orbe faz o mesmo, mas ninguém adivinhava */}
-      {fase === 'falando' && !completa ? (
-        <Pressable
-          accessibilityRole="button" accessibilityLabel={ui.pular} onPress={pular} hitSlop={8}
-          style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [st.pularCanto, largo ? { top: insets.top + 28, right: 24 } : { top: insets.top + 14, right: 12 }, (hovered || pressed) && { backgroundColor: 'rgba(255,255,255,0.16)' }]}
-        >
-          <T tam={13.5} peso="500" cor="#ffffff">{ui.pularCurto}</T>
-          <Icone nome="setaDireita" tamanho={15} cor="#ffffff" />
-        </Pressable>
-      ) : null}
+      </View>
     </View>
   );
 }
 
 const st = estilos(() => StyleSheet.create({
-  coluna: { width: '100%', maxWidth: 440, alignSelf: 'center' },
-  colunaLarga: { maxWidth: 520, paddingHorizontal: 26, paddingBottom: 24, borderRadius: 4 },   // sem fundo próprio: as ondas passam por trás
-  topo: { height: 44, alignItems: 'center', justifyContent: 'center' },
-  contador: { flexDirection: 'row', alignItems: 'baseline', gap: 5 },
-  setaCanto: { position: 'absolute', width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  coluna: { width: '100%', maxWidth: 440, alignSelf: 'center', flexGrow: 1 },
+  colunaLarga: { maxWidth: 500 },
+  /* a foto da esquerda, no computador */
+  painelFoto: { height: '100%', overflow: 'hidden', backgroundColor: '#0b0f08' },
+  marcaFoto: { position: 'absolute', top: 0, right: 0, bottom: '8%', left: 0, alignItems: 'center', justifyContent: 'center' },   // o R no meio, um pouco acima do mascote
+  /* a linha do alto: voltar, a barra de progresso e "3 de 17" */
+  topo: { flexDirection: 'row', alignItems: 'center', gap: 14, height: 44 },
+  voltar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.07)' },
+  trilho: { flex: 1, height: 4, borderRadius: 2, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.1)' },
+  trilhoCheio: { height: '100%', borderRadius: 2, backgroundColor: '#22c55e' },   // o verde do RONDIN
+  contador: { flexDirection: 'row', alignItems: 'baseline', gap: 4, minWidth: 44, justifyContent: 'flex-end' },
+  /* o RONDIN pequeno, à esquerda, e o "Pular" à direita enquanto ele fala */
+  linhaOrbe: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 26 },
   pularCanto: {
-    position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, paddingLeft: 14, paddingRight: 10,
+    position: 'absolute', right: 0, flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, paddingLeft: 14, paddingRight: 10,
     borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', backgroundColor: 'rgba(255,255,255,0.08)',
   },
   legenda: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginTop: 16, minHeight: 88, paddingHorizontal: 4 },
+  legendaEsquerda: { justifyContent: 'flex-start', paddingHorizontal: 0, marginTop: 18, minHeight: 64 },
+  /* o aviso no pé: as respostas ficam protegidas */
+  protegidas: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 'auto', paddingTop: 28 },
+  miolo: { flexGrow: 1, justifyContent: 'center', paddingBottom: 24 },
   /* as respostas: numa coluna mais estreita e mais compactas (pedido do dono, 2026-11-17) */
   /* as respostas: cartões da largura da coluna, um embaixo do outro (desde 2026-12-18; antes, pílulas soltas no meio) */
-  opcoes: { gap: 8, width: '100%', maxWidth: 420, alignSelf: 'center' },
+  opcoes: { gap: 8, width: '100%' },
   pilula: {
     minHeight: 58, paddingVertical: 9, paddingLeft: 10, paddingRight: 14, borderRadius: 16, borderWidth: 1, borderColor: 'transparent',
     backgroundColor: 'rgba(255,255,255,0.055)', flexDirection: 'row', alignItems: 'center', gap: 12, width: '100%',
@@ -749,11 +816,11 @@ const st = estilos(() => StyleSheet.create({
   marcaQuadrada: { borderRadius: 6 },
   marcaFeita: { backgroundColor: '#ffffff', borderColor: '#ffffff' },
   /* o tipo de corpo: as fotos em grade, duas por linha no celular e quatro lado a lado no computador */
-  gradeFotos: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, width: '100%', maxWidth: 330, alignSelf: 'center' },
+  gradeFotos: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, width: '100%', maxWidth: 330 },
   cartaoFoto: { flexBasis: '47%', flexGrow: 1, borderRadius: 18, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.055)' },
   cartaoFotoLargo: { flexBasis: '22%' },
   fotoCorpo: { width: '100%', aspectRatio: 2 / 3, backgroundColor: '#f4f4f2' },
-  grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, width: '100%', maxWidth: 420, alignSelf: 'center' },
+  grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, width: '100%' },
   cartaoIdioma: {
     flexGrow: 1, flexBasis: '100%', minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, paddingHorizontal: 14,
     borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.055)',
@@ -763,7 +830,7 @@ const st = estilos(() => StyleSheet.create({
   cartaoIdiomaLargo: { flexBasis: 0, flexGrow: 1, minWidth: 0 },
   olho: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   /* os campos de digitar: mais estreitos que o texto da fala, no meio (pedido do dono, 2026-11-16) */
-  formulario: { gap: 10, width: '100%', maxWidth: 320, alignSelf: 'center' },
+  formulario: { gap: 10, width: '100%', maxWidth: 380 },
   esqueci: { alignSelf: 'flex-end', marginTop: -4, paddingVertical: 2 },
   ou: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 2 },
   ouLinha: { flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.1)' },

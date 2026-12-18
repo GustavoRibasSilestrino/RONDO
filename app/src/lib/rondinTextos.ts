@@ -24,6 +24,8 @@ export type Textos = {
     orbePular: string; orbeRepetir: string; pular: string; pularCurto: string; continuar: string;
     entrar: string; entrando: string; acordando: string; email: string; senha: string; verSenha: string; esconderSenha: string; codigo2f: string; codigo2fDica: string; codigo2fErrado: string; esqueci: string; semConta: string; semContaPergunta: string; criarContaLink: string; comApple: string; comGoogle: string; comEmail: string; outrasFormas: string; ou: string;
     tentar: string; abreNoNavegador: string; termos: string; privacidade: string; dias: string;
+    de: string;          // "3 de 17", no alto das perguntas
+    protegidas: string;  // o aviso no pé das perguntas (desde 2026-12-18)
   };
   rec: Record<string, string>;         // a tela "esqueci a senha"
   srv: Record<string, string>;         // o que o servidor responde, na língua da pessoa
@@ -33,12 +35,13 @@ const PT: Textos = {
   amigo: 'amigo', campeao: 'campeão',
   fala: {
     idioma: 'Antes de começar, escolha a sua língua.',
+    idade: 'Antes de tudo: o RONDO é para pessoas com 14 anos ou mais. Entre 14 e 17 anos, com a autorização de um responsável. Qual é o seu caso?',
     boasVindas: 'Olá, eu sou o RONDIN e irei lhe acompanhar nessa jornada.',   // a tela de apresentação (telas/Apresentacao.tsx)
     apresentacao: 'Vamos criar a sua conta e montar o seu perfil de treino.',
     entrar: 'Oi! Eu sou o RONDIN, o agente do RONDO. Que ótimo ter você de volta! É só entrar com o seu e-mail e a sua senha.',
     nome: 'Como eu posso te chamar?',
     objetivo: 'Prazer, {nome}! Qual é o seu grande objetivo agora?',
-    sexo: 'Para calcular as suas calorias direitinho, qual destas opções combina com você?',
+    sexo: 'Como você se identifica? Isso me ajuda a acertar as contas de calorias. Você pode não informar.',
     nascimento: 'Qual é a sua data de nascimento? Pode digitar só os números.',
     respNome: 'Como você tem menos de dezoito anos, preciso da autorização de um dos seus pais ou responsável. Qual é o nome dele?',
     respEmail: 'E o e-mail dele?',
@@ -71,7 +74,8 @@ const PT: Textos = {
   op: {
     'objetivo.gordura': 'Perder gordura', 'objetivo.massa': 'Ganhar massa muscular', 'objetivo.forma': 'Manter a forma',
     'objetivo.forca': 'Ficar mais forte', 'objetivo.saude': 'Ter mais saúde e disposição', 'objetivo.corrida': 'Correr mais e melhor',
-    'sexo.m': 'Masculino', 'sexo.f': 'Feminino', 'sexo.nd': 'Prefiro não dizer',
+    'sexo.f': 'Feminino', 'sexo.m': 'Masculino', 'sexo.nb': 'Não binário', 'sexo.nd': 'Prefiro não informar',
+    'idade.sim': 'Tenho 14 anos ou mais', 'idade.nao': 'Ainda não completei 14 anos',
     'respAutoriza.sim': 'Sim, autoriza', 'respAutoriza.nao': 'Ainda não',
     'experiencia.nunca': 'Nunca treinei', 'experiencia.iniciante': 'Iniciante', 'experiencia.intermediario': 'Intermediário', 'experiencia.avancado': 'Avançado',
     'local.academia': 'Na academia', 'local.casa': 'Em casa', 'local.rua': 'Ao ar livre', 'local.misto': 'Um pouco de tudo',
@@ -82,6 +86,7 @@ const PT: Textos = {
     'termos.aceito': 'Aceito', 'termos.ler': 'Quero ler antes',
   },
   nota: {
+    'idade.sim': 'Seguir para as perguntas', 'idade.nao': 'O RONDO não está disponível para menores de 14 anos',
     'experiencia.iniciante': 'até 6 meses', 'experiencia.intermediario': '1 a 3 anos', 'experiencia.avancado': 'mais de 3 anos',
   },
   com: {
@@ -92,10 +97,12 @@ const PT: Textos = {
     'objetivo.saude': 'O melhor objetivo de todos. Seu eu do futuro agradece.',
     'objetivo.corrida': 'Pista livre! Vou te acompanhar a cada quilômetro.',
     'sexo.nd': 'Tudo bem. Vou usar uma média nas contas.',
+    'sexo.nb': 'Anotado. Nas contas de calorias eu uso uma média.',
     'experiencia.nunca': 'Todo mundo começa em algum lugar. Eu vou pegar leve no começo.',
     'experiencia.avancado': 'Veterano! Então vamos para o treino de verdade.',
   },
   barra: {
+    idade: 'Então ainda não dá para criar a sua conta: o RONDO é para pessoas com 14 anos ou mais. Quando você fizer 14, eu te espero aqui.',
     respAutoriza: 'Sem a autorização do responsável eu não consigo criar a conta. Quando ele estiver com você, é só autorizar.',
     termos: 'Claro, leia com calma pelos links aqui embaixo. Quando terminar, é só tocar em aceito.',
   },
@@ -114,6 +121,7 @@ const PT: Textos = {
     codigo2f: 'Código de verificação', codigo2fDica: 'Sua conta tem verificação em duas etapas. Digite o código de 6 números do aplicativo autenticador ou um código de reserva.', codigo2fErrado: 'Código incorreto ou vencido. Confira o aplicativo e tente de novo.',
     esqueci: 'Esqueci a senha', semConta: 'Ainda não tenho conta', semContaPergunta: 'Ainda não tem conta?', criarContaLink: 'Criar conta', comApple: 'Continuar com a Apple', comGoogle: 'Continuar com o Google', comEmail: 'Continuar com e-mail', outrasFormas: 'Outras formas de entrar', ou: 'ou', tentar: 'Tentar de novo', abreNoNavegador: 'abre no navegador',
     termos: 'Termos de Uso', privacidade: 'Política de Privacidade', dias: '{n} dias',
+    de: 'de', protegidas: 'Suas respostas ficam protegidas e não aparecem em logs gerais.',
   },
   rec: {
     titulo1: 'Esqueci a senha', texto1: 'Digite o e-mail da sua conta. Vamos mandar um código de 6 números para ele.', email: 'E-mail', enviarCodigo: 'Enviar código', enviando: 'Enviando…',
@@ -131,12 +139,13 @@ const EN: Textos = {
   amigo: 'friend', campeao: 'champ',
   fala: {
     idioma: 'Before we start, choose your language.',
+    idade: 'First things first: RONDO is for people aged 14 or older. From 14 to 17, with a parent or guardian\'s permission. Which one is you?',
     boasVindas: "Hi, I'm RONDIN, and I'll be with you on this journey.",
     apresentacao: "Let's create your account and set up your training profile.",
     entrar: 'Hi! I am RONDIN, the RONDO agent. Great to have you back! Just sign in with your email and your password.',
     nome: 'What should I call you?',
     objetivo: 'Nice to meet you, {nome}! What is your main goal right now?',
-    sexo: 'To work out your calories properly, which of these fits you?',
+    sexo: 'How do you identify? It helps me get your calorie math right. You can choose not to say.',
     nascimento: 'What is your date of birth? You can just type the numbers.',
     respNome: 'Since you are under eighteen, I need permission from a parent or guardian. What is their name?',
     respEmail: 'And their email?',
@@ -169,7 +178,8 @@ const EN: Textos = {
   op: {
     'objetivo.gordura': 'Lose fat', 'objetivo.massa': 'Build muscle', 'objetivo.forma': 'Stay in shape',
     'objetivo.forca': 'Get stronger', 'objetivo.saude': 'Feel healthier and more energetic', 'objetivo.corrida': 'Run more and better',
-    'sexo.m': 'Male', 'sexo.f': 'Female', 'sexo.nd': 'Prefer not to say',
+    'sexo.f': 'Female', 'sexo.m': 'Male', 'sexo.nb': 'Non-binary', 'sexo.nd': 'Prefer not to say',
+    'idade.sim': "I'm 14 or older", 'idade.nao': "I'm not 14 yet",
     'respAutoriza.sim': 'Yes, they authorize', 'respAutoriza.nao': 'Not yet',
     'experiencia.nunca': "I've never trained", 'experiencia.iniciante': 'Beginner', 'experiencia.intermediario': 'Intermediate', 'experiencia.avancado': 'Advanced',
     'local.academia': 'At the gym', 'local.casa': 'At home', 'local.rua': 'Outdoors', 'local.misto': 'A bit of everything',
@@ -180,6 +190,7 @@ const EN: Textos = {
     'termos.aceito': 'I accept', 'termos.ler': 'I want to read first',
   },
   nota: {
+    'idade.sim': 'Go on to the questions', 'idade.nao': "RONDO isn't available to people under 14",
     'experiencia.iniciante': 'up to 6 months', 'experiencia.intermediario': '1 to 3 years', 'experiencia.avancado': 'over 3 years',
   },
   com: {
@@ -190,10 +201,12 @@ const EN: Textos = {
     'objetivo.saude': 'The best goal of all. Your future self says thanks.',
     'objetivo.corrida': 'Clear track! I will be with you every kilometer.',
     'sexo.nd': 'That is fine. I will use an average in the math.',
+    'sexo.nb': 'Got it. For the calorie math I use an average.',
     'experiencia.nunca': 'Everyone starts somewhere. I will go easy at first.',
     'experiencia.avancado': 'A veteran! Then let us get to the real training.',
   },
   barra: {
+    idade: "Then you can't create your account yet: RONDO is for people aged 14 or older. When you turn 14, I'll be waiting here.",
     respAutoriza: "Without your guardian's authorization I can't create the account. When they are with you, just authorize.",
     termos: 'Of course, take your time with the links below. When you are done, just tap accept.',
   },
@@ -212,6 +225,7 @@ const EN: Textos = {
     codigo2f: 'Verification code', codigo2fDica: 'Your account has two-step verification. Enter the 6-digit code from your authenticator app or a backup code.', codigo2fErrado: 'Wrong or expired code. Check the app and try again.',
     esqueci: 'Forgot password', semConta: "I don't have an account yet", semContaPergunta: "Don't have an account?", criarContaLink: 'Sign up', comApple: 'Continue with Apple', comGoogle: 'Continue with Google', comEmail: 'Continue with email', outrasFormas: 'Other ways to sign in', ou: 'or', tentar: 'Try again', abreNoNavegador: 'opens in the browser',
     termos: 'Terms of Use', privacidade: 'Privacy Policy', dias: '{n} days',
+    de: 'of', protegidas: 'Your answers stay protected and never show up in general logs.',
   },
   rec: {
     titulo1: 'Forgot password', texto1: 'Type the email of your account. We will send a 6-digit code to it.', email: 'Email', enviarCodigo: 'Send code', enviando: 'Sending…',
@@ -233,12 +247,13 @@ const ES: Textos = {
   amigo: 'amigo', campeao: 'campeón',
   fala: {
     idioma: 'Antes de empezar, elige tu idioma.',
+    idade: 'Antes que nada: RONDO es para personas de 14 años o más. De 14 a 17 años, con la autorización de un responsable. ¿Cuál es tu caso?',
     boasVindas: 'Hola, soy RONDIN y te voy a acompañar en este viaje.',
     apresentacao: 'Vamos a crear tu cuenta y a armar tu perfil de entrenamiento.',
     entrar: '¡Hola! Soy RONDIN, el agente de RONDO. ¡Qué bueno tenerte de vuelta! Solo inicia sesión con tu correo y tu contraseña.',
     nome: '¿Cómo te llamo?',
     objetivo: '¡Mucho gusto, {nome}! ¿Cuál es tu gran objetivo ahora?',
-    sexo: 'Para calcular bien tus calorías, ¿cuál de estas opciones va contigo?',
+    sexo: '¿Cómo te identificas? Me ayuda a acertar las cuentas de calorías. Puedes no decirlo.',
     nascimento: '¿Cuál es tu fecha de nacimiento? Puedes escribir solo los números.',
     respNome: 'Como eres menor de dieciocho años, necesito la autorización de uno de tus padres o de tu tutor. ¿Cómo se llama?',
     respEmail: '¿Y su correo electrónico?',
@@ -271,7 +286,8 @@ const ES: Textos = {
   op: {
     'objetivo.gordura': 'Perder grasa', 'objetivo.massa': 'Ganar masa muscular', 'objetivo.forma': 'Mantener la forma',
     'objetivo.forca': 'Ganar fuerza', 'objetivo.saude': 'Tener más salud y energía', 'objetivo.corrida': 'Correr más y mejor',
-    'sexo.m': 'Masculino', 'sexo.f': 'Femenino', 'sexo.nd': 'Prefiero no decirlo',
+    'sexo.f': 'Femenino', 'sexo.m': 'Masculino', 'sexo.nb': 'No binario', 'sexo.nd': 'Prefiero no decirlo',
+    'idade.sim': 'Tengo 14 años o más', 'idade.nao': 'Todavía no cumplí 14 años',
     'respAutoriza.sim': 'Sí, autoriza', 'respAutoriza.nao': 'Todavía no',
     'experiencia.nunca': 'Nunca he entrenado', 'experiencia.iniciante': 'Principiante', 'experiencia.intermediario': 'Intermedio', 'experiencia.avancado': 'Avanzado',
     'local.academia': 'En el gimnasio', 'local.casa': 'En casa', 'local.rua': 'Al aire libre', 'local.misto': 'Un poco de todo',
@@ -282,6 +298,7 @@ const ES: Textos = {
     'termos.aceito': 'Acepto', 'termos.ler': 'Quiero leerlo antes',
   },
   nota: {
+    'idade.sim': 'Seguir a las preguntas', 'idade.nao': 'RONDO no está disponible para menores de 14 años',
     'experiencia.iniciante': 'hasta 6 meses', 'experiencia.intermediario': '1 a 3 años', 'experiencia.avancado': 'más de 3 años',
   },
   com: {
@@ -292,10 +309,12 @@ const ES: Textos = {
     'objetivo.saude': 'El mejor objetivo de todos. Tu yo del futuro te lo agradece.',
     'objetivo.corrida': '¡Pista libre! Te acompañaré en cada kilómetro.',
     'sexo.nd': 'Está bien. Usaré un promedio en las cuentas.',
+    'sexo.nb': 'Anotado. En las cuentas de calorías uso un promedio.',
     'experiencia.nunca': 'Todos empezamos por algún lado. Al principio iré con calma.',
     'experiencia.avancado': '¡Veterano! Entonces vamos al entrenamiento de verdad.',
   },
   barra: {
+    idade: 'Entonces todavía no puedes crear tu cuenta: RONDO es para personas de 14 años o más. Cuando cumplas 14, te espero aquí.',
     respAutoriza: 'Sin la autorización del responsable no puedo crear la cuenta. Cuando esté contigo, solo tienes que autorizar.',
     termos: 'Claro, léelo con calma en los enlaces de abajo. Cuando termines, solo toca en acepto.',
   },
@@ -314,6 +333,7 @@ const ES: Textos = {
     codigo2f: 'Código de verificación', codigo2fDica: 'Tu cuenta tiene verificación en dos pasos. Escribe el código de 6 números de la app autenticadora o un código de respaldo.', codigo2fErrado: 'Código incorrecto o vencido. Revisa la app e inténtalo de nuevo.',
     esqueci: 'Olvidé la contraseña', semConta: 'Todavía no tengo cuenta', semContaPergunta: '¿Todavía no tienes cuenta?', criarContaLink: 'Crear cuenta', comApple: 'Continuar con Apple', comGoogle: 'Continuar con Google', comEmail: 'Continuar con correo', outrasFormas: 'Otras formas de entrar', ou: 'o', tentar: 'Intentar de nuevo', abreNoNavegador: 'se abre en el navegador',
     termos: 'Términos de Uso', privacidade: 'Política de Privacidad', dias: '{n} días',
+    de: 'de', protegidas: 'Tus respuestas quedan protegidas y no aparecen en registros generales.',
   },
   rec: {
     titulo1: 'Olvidé mi contraseña', texto1: 'Escribe el correo de tu cuenta. Le enviaremos un código de 6 números.', email: 'Correo electrónico', enviarCodigo: 'Enviar código', enviando: 'Enviando…',

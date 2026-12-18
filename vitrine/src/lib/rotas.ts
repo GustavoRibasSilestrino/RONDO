@@ -3,7 +3,8 @@
 export const APP_CRIAR = "/app?conta=criar";
 export const APP_ENTRAR = "/app?conta=entrar";
 export const APP = "/app";
-/* da loja para a tela do RONDIN do próprio site (components/Entrar.tsx): entra ou cria a conta e volta para a loja, sem ir
-   para o app (pedido do dono em 2026-11-18) */
-export const ENTRAR_LOJA = "/entrar?volta=loja";
-export const CRIAR_LOJA = "/entrar?volta=loja&modo=criar";
+/* da loja: entra ou cria a conta na tela nova do RONDIN, no app, e volta para a loja (o app lê o `volta=loja` em
+   app/src/lib/entrada.ts). Desde 2026-12-18 (pedido do dono) todo "Entrar" e "Criar conta" do site vai para essa tela; a
+   tela antiga do próprio site (/entrar) saiu, e quem abrir /entrar é levado para o app (main.tsx). */
+export const ENTRAR_LOJA = "/app?conta=entrar&volta=loja";
+export const CRIAR_LOJA = "/app?conta=criar&volta=loja";

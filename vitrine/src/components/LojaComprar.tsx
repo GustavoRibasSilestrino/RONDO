@@ -7,7 +7,7 @@
    o aviso de que ele foi guardado na conta. Quem pede menos movimento vê o resultado sem clarão.
 
    A conta: comprar pede a conta do RONDO, a mesma do app (lib/conta.ts). Sem conta, o "Comprar" mostra o aviso "Você não
-   está na sua conta" e o botão "Entrar ou criar conta", que leva à tela do RONDIN do próprio site (/entrar). Depois de
+   está na sua conta" e o botão "Entrar ou criar conta", que leva à tela do RONDIN, no app (/app?conta=entrar&volta=loja). Depois de
    entrar, a pessoa volta para a loja com este mesmo mascote aberto de novo (`lembrarMascote`).
    O PAGAMENTO é pela Stripe (desde 2026-11-30), EMBUTIDO nesta janela (lib/stripeEmbutido.ts): "Comprar" monta ali mesmo o
    pagamento da Stripe (cartão, Pix com o QR code, Apple Pay, Google Pay, Link), sem sair do site. Quando ele termina, a tela
