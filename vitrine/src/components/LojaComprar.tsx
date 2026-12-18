@@ -1,6 +1,9 @@
 /* A tela de compra de um browniezinho (desde 2026-11-27, quando a loja passou a vender cada mascote separado, sem sorteio;
-   antes era a abertura de pacote, LojaAbrir.tsx). Em pixel art, como a loja: o mascote escolhido grande, com a luz amarela
-   girando atrás, a raridade, o nome, o número na coleção e o preço. Ao comprar, um clarão amarelo e a fanfarra da raridade, e
+   antes era a abertura de pacote, LojaAbrir.tsx). Desde 2026-12-18 (pedido do dono: "igual ao design de quem possui ele dentro
+   do app, só que para comprar") no desenho da tela do mascote do app (app/src/telas/perfil/TelaMascote.tsx): a tela toda na
+   cor do mascote indo para o preto, um cartão grande e arredondado na cor dele, com a fotinha, o nome, a raridade e o número
+   em cima, o mascote no meio com um brilho claro atrás, e embaixo a pílula de vidro (se a conta já tem este mascote). Abaixo
+   do cartão, no lugar do nível, o preço e as ações em pílulas. (Antes, em pixel art, com a luz amarela girando atrás.) Ao comprar, um clarão amarelo e a fanfarra da raridade, e
    o aviso de que ele foi guardado na conta. Quem pede menos movimento vê o resultado sem clarão.
 
    A conta: comprar pede a conta do RONDO, a mesma do app (lib/conta.ts). Sem conta, o "Comprar" mostra o aviso "Você não
@@ -11,14 +14,15 @@
    passa a "confirmando" e pergunta ao servidor até o pedido ficar pago; aí vem o clarão e a fanfarra. Se a forma de
    pagamento precisar sair do site (raro), a pessoa volta para /loja?pedido=<id> e a tela abre de novo em "confirmando". Pix pode demorar: passado um tempo, ela avisa que o mascotinho chega sozinho quando o
    pagamento cair. Com a loja fechada, só a conta do dono compra, e só no modo de teste da Stripe (nada é cobrado). */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RARIDADES, TOTAL_MASCOTES, chaveDe, preco, type Mascote as Escolhido } from "../data/loja";
 import { ErroApi, iniciarPagamento, verPedido, type MascoteDaConta } from "../lib/api";
 import { contaRecusada, rotuloDa, useConta } from "../lib/conta";
 import { clarao, recompensa } from "../lib/somLoja";
 import { ENTRAR_LOJA } from "../lib/rotas";
 import { montarPagamento } from "../lib/stripeEmbutido";
-import { reduceMotion } from "../lib/util";
+import { corDoMascote, misturar, paletaDoCartao } from "../lib/corMascote";
+import { reduceMotion, vars } from "../lib/util";
 import { Estrelas, Mascote } from "./LojaPartes";
 
 type Fase = "compra" | "comprando" | "pagando" | "confirmando" | "esperando" | "comprado";
@@ -34,7 +38,6 @@ export function mascoteLembrado(): string | null {
   try { const c = sessionStorage.getItem(LEMBRAR); sessionStorage.removeItem(LEMBRAR); return c && /^\d-\d{1,2}$/.test(c) ? c : null; } catch { return null; }
 }
 
-const CERTO = "M7 1h1v1H7zM6 2h1v1H6zM5 3h1v1H5zM4 4h1v1H4zM3 5h1v1H3zM2 4h1v1H2zM1 3h1v1H1z";
 const CLARAO_MS = 700;
 
 /* `podeComprar`: a compra de mascotes está liberada (false = fechada até a venda abrir, para todas as contas; null = ainda
@@ -145,39 +148,67 @@ export function LojaComprar({ mascote, tem = 0, aoFechar, aoGuardar, podeComprar
   const m = atual;
   const raridade = m ? RARIDADES[m.linha] : null;
   const rotulo = conta ? rotuloDa(conta) : "";
+  /* as cores da tela, as mesmas da tela do mascote do app: o fundo e o cartão na cor do mascote */
+  const cores = useMemo(() => {
+    if (!m || !raridade) return undefined;
+    const cor = corDoMascote(chaveDe(m.linha, m.coluna), "#7b3fd0");
+    const p = paletaDoCartao(cor);
+    return vars({
+      "--cm-cor": cor, "--cm-borda": p.borda, "--cm-texto": p.texto, "--cm-texto2": p.texto2, "--cm-vidro": p.vidro, "--cm-traco": p.traco,
+      "--cm-fundo1": misturar(cor, "#000000", 0.48), "--cm-fundo2": misturar(cor, "#000000", 0.86), "--cm-foto": misturar(cor, "#ffffff", 0.78),
+    });
+  }, [m, raridade]);
+
+  const pilula = fase === "comprado"
+    ? (quantos > 1 ? `Agora você tem ${quantos}` : "Guardado na sua conta")
+    : tem ? `Você já tem ${tem}` : "Ainda não é seu";
 
   return (
     <dialog
-      ref={dialogo} className="abre compra" data-fase={fase} data-r={m?.raridade}
+      ref={dialogo} className="abre compra cm" data-fase={fase} data-r={m?.raridade} style={cores}
       aria-labelledby="abre-titulo" onClose={aoFechar}
       onClick={(e) => { if (e.target === e.currentTarget && fase !== "comprando" && fase !== "pagando") fechar(); }}
     >
       {m && raridade ? (
-        <div className="abre-quadro">
-          <button type="button" className="abre-fechar" aria-label="Fechar" onClick={fechar}>
-            <svg viewBox="0 0 9 9" shapeRendering="crispEdges" aria-hidden="true"><path d="M1 0h1v1h1v1h1v1h1V2h1V1h1V0h1v2H7v1H6v1H5v1h1v1h1v1h1v2H7V8H6V7H5V6H4v1H3v1H2v1H1V7h1V6h1V5h1V4H3V3H2V2H1z" fill="currentColor" /></svg>
-          </button>
+        <div className="cm-coluna">
+          {/* o cartão do mascote, com as duas folhas empilhadas por baixo (como no app) */}
+          <div className="cm-pilha">
+            <div className="cm-cartao">
+              <i className="cm-brilho" aria-hidden="true" />
+              <div className="cm-palco">
+                <Mascote key={chaveDe(m.linha, m.coluna)} linha={m.linha} coluna={m.coluna} className="cm-mascote" />
+                {clareando ? <i className="compra-clarao" aria-hidden="true" /> : null}
+              </div>
 
-          {/* o palco: a luz amarela girando atrás e o mascote em cima de um chão de grama */}
-          <div className="abre-palco compra-palco">
-            <i className="abre-raios" aria-hidden="true" />
-            <i className="compra-chao" aria-hidden="true" />
-            <Mascote key={chaveDe(m.linha, m.coluna)} linha={m.linha} coluna={m.coluna} className="abre-mascote" />
-            {clareando ? <i className="compra-clarao" aria-hidden="true" /> : null}
+              {/* em cima: a fotinha e o nome */}
+              <div className="cm-topo">
+                <span className="cm-foto" aria-hidden="true"><Mascote linha={m.linha} coluna={m.coluna} /></span>
+                <div className="cm-nome">
+                  <h2 id="abre-titulo">{m.nome}</h2>
+                  <p><Estrelas n={raridade.estrelas} />{raridade.nome} · Nº {m.numero} de {TOTAL_MASCOTES}</p>
+                </div>
+                <button type="button" className="cm-redondo" aria-label="Fechar" onClick={fechar}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+                </button>
+              </div>
+
+              {/* embaixo: se ela já tem este mascote (ou, depois da compra, quantos tem agora) */}
+              <p className="cm-pilula" role={fase === "comprado" ? "status" : undefined}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3" fill="none" stroke="currentColor" strokeWidth="1.9" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" strokeWidth="1.9" /></svg>
+                {pilula}
+              </p>
+            </div>
           </div>
 
-          <div className="abre-texto">
-            <p className="abre-raridade" data-r={raridade.id}><Estrelas n={raridade.estrelas} />{raridade.nome}</p>
-            <h2 id="abre-titulo">{m.nome}</h2>
-            <p className="compra-numero">Nº {m.numero} de {TOTAL_MASCOTES}{tem ? <span> · na sua conta: {tem}</span> : null}</p>
-
+          {/* o preço e as ações, no lugar do nível e das ações da tela do app */}
+          <div className="cm-painel">
             {fase === "pagando" ? (
               <>
-                <p className="abre-preco"><b>{preco(m.centavos)}</b><span>{teste ? "modo de teste: nada é cobrado" : "pagamento seguro pela Stripe"}</span></p>
+                <p className="cm-preco"><b>{preco(m.centavos)}</b><span>{teste ? "modo de teste: nada é cobrado" : "pagamento seguro pela Stripe"}</span></p>
                 {/* o pagamento da Stripe, montado aqui (lib/stripeEmbutido.ts) */}
                 <div className="compra-pagamento" ref={caixaPagamento} aria-label="Pagamento" />
-                <div className="abre-acoes">
-                  <button type="button" className="px-btn px-btn-escuro" onClick={() => { setPagamento(null); setFase("compra"); }}>Voltar</button>
+                <div className="cm-acoes">
+                  <button type="button" className="cm-btn cm-btn-vidro" onClick={() => { setPagamento(null); setFase("compra"); }}>Voltar</button>
                 </div>
               </>
             ) : fase === "confirmando" || fase === "esperando" ? (
@@ -185,51 +216,48 @@ export function LojaComprar({ mascote, tem = 0, aoFechar, aoGuardar, podeComprar
                 {fase === "confirmando"
                   ? <p><b>Confirmando o pagamento...</b> Só um instante: assim que a Stripe confirmar, o mascotinho entra na sua conta.</p>
                   : <p><b>O pagamento ainda não foi confirmado.</b> Se você pagou com Pix, pode levar alguns minutos: o mascotinho entra na sua conta sozinho quando o pagamento cair.</p>}
-                <div className="abre-acoes">
-                  <button type="button" className="px-btn px-btn-escuro" ref={marcarPrincipal} onClick={fechar}>Voltar à loja</button>
+                <div className="cm-acoes">
+                  <button type="button" className="cm-btn cm-btn-vidro" ref={marcarPrincipal} onClick={fechar}>Voltar à loja</button>
                 </div>
               </div>
             ) : fase === "comprado" ? (
               <>
-                <p className="abre-guardado" role="status">
-                  <svg viewBox="0 0 9 7" shapeRendering="crispEdges" aria-hidden="true"><path d={CERTO} fill="currentColor" /></svg>
-                  {quantos > 1 ? `Na sua conta: agora você tem ${quantos}` : rotulo ? `Guardado na conta ${rotulo}` : "Guardado na sua conta"}
-                </p>
-                <div className="abre-acoes">
-                  <button type="button" className="px-btn" ref={marcarPrincipal} onClick={fechar}>Voltar à loja</button>
+                <p className="cm-texto">{rotulo ? <>Guardado na conta <b>{rotulo}</b>. </> : null}No app, ele aparece em Perfil, Coleção.</p>
+                <div className="cm-acoes">
+                  <button type="button" className="cm-btn" ref={marcarPrincipal} onClick={fechar}>Voltar à loja</button>
                 </div>
               </>
             ) : (
               <>
-                <p className="abre-preco"><b>{preco(m.centavos)}</b><span>{teste ? "modo de teste: nada é cobrado" : "cartão ou Pix"}</span></p>
-                <p className="compra-sem-sorteio">Sem sorteio: vai para a sua conta exatamente este mascotinho.</p>
+                <p className="cm-preco"><b>{preco(m.centavos)}</b><span>{teste ? "modo de teste: nada é cobrado" : "cartão ou Pix"}</span></p>
+                <p className="cm-texto">Sem sorteio: vai para a sua conta exatamente este mascotinho.</p>
                 {erro ? <p className="abre-erro" role="alert">{erro}</p> : null}
                 {pedindoConta && !token ? (
                   /* sem conta: o aviso e o caminho para a tela do RONDIN do site; de volta, este mascote abre de novo */
                   <div className="abre-sem-conta" role="status">
                     <p><b>Você não está na sua conta.</b> Para levar um mascotinho, entre na sua conta do RONDO ou crie uma agora.</p>
-                    <div className="abre-acoes">
-                      <a className="px-btn" ref={marcarPrincipal} href={ENTRAR_LOJA} onClick={() => lembrarMascote(chaveDe(m.linha, m.coluna))}>Entrar ou criar conta</a>
-                      <button type="button" className="px-btn px-btn-escuro" onClick={() => setPedindoConta(false)}>Voltar</button>
+                    <div className="cm-acoes">
+                      <a className="cm-btn" ref={marcarPrincipal} href={ENTRAR_LOJA} onClick={() => lembrarMascote(chaveDe(m.linha, m.coluna))}>Entrar ou criar conta</a>
+                      <button type="button" className="cm-btn cm-btn-vidro" onClick={() => setPedindoConta(false)}>Voltar</button>
                     </div>
                   </div>
                 ) : token && fechada ? (
                   /* com conta, mas a loja ainda não vende: nada de mascote de graça antes do pagamento existir */
                   <div className="abre-em-breve" role="status">
                     <p><b>A loja abre em breve.</b> Por enquanto as compras estão fechadas. Quando abrirem, é só voltar aqui e levar o seu mascotinho.</p>
-                    <div className="abre-acoes">
-                      <button type="button" className="px-btn" disabled>Em breve</button>
-                      <button type="button" className="px-btn px-btn-escuro" ref={marcarPrincipal} onClick={fechar}>Voltar</button>
+                    <div className="cm-acoes">
+                      <button type="button" className="cm-btn" disabled>Em breve</button>
+                      <button type="button" className="cm-btn cm-btn-vidro" ref={marcarPrincipal} onClick={fechar}>Voltar</button>
                     </div>
                   </div>
                 ) : (
                   <>
-                    {conta ? <p className="abre-quem">Vai para a conta <b>{rotulo}</b>. O pagamento é feito com segurança pela Stripe.</p> : null}
-                    <div className="abre-acoes">
-                      <button type="button" className="px-btn" ref={marcarPrincipal} onClick={comprar} aria-disabled={fase === "comprando" || undefined}>
-                        {fase === "comprando" ? "Abrindo o pagamento..." : "Comprar"}
+                    {conta ? <p className="cm-texto cm-quem">Vai para a conta <b>{rotulo}</b>. O pagamento é feito com segurança pela Stripe.</p> : null}
+                    <div className="cm-acoes">
+                      <button type="button" className="cm-btn" ref={marcarPrincipal} onClick={comprar} aria-disabled={fase === "comprando" || undefined}>
+                        {fase === "comprando" ? "Abrindo o pagamento..." : `Comprar por ${preco(m.centavos)}`}
                       </button>
-                      <button type="button" className="px-btn px-btn-escuro" onClick={fechar}>Voltar</button>
+                      <button type="button" className="cm-btn cm-btn-vidro" onClick={fechar}>Voltar</button>
                     </div>
                   </>
                 )}

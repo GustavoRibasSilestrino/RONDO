@@ -539,3 +539,82 @@ html:has(dialog.abre[open]) { overflow: hidden; }
 .loja-entrar { font: 600 .95rem/1 var(--lj-8bit); letter-spacing: 0; text-transform: none; }
 .loja-raridades .loja-quadro { margin: 12px; padding: clamp(1.1rem, 3vw, 1.9rem); }
 .loja-conta { font: 600 .92rem/1 var(--lj-8bit); letter-spacing: 0; text-transform: none; }
+
+/* ---------- a janela de compra no desenho da tela do mascote do app (desde 2026-12-18, pedido do dono; LojaComprar.tsx) ----------
+   Como app/src/telas/perfil/TelaMascote.tsx no tema escuro: a tela toda na cor do mascote, indo para o preto; uma coluna de
+   até 500 px com o cartão grande e arredondado na cor dele (as bordas de cima e de baixo mais fechadas, um brilho claro atrás
+   do mascote, duas folhas empilhadas por baixo), a fotinha e o nome em cima, a pílula de vidro tracejada embaixo; abaixo do
+   cartão, o preço e os botões em pílula (o principal na cor do mascote, o outro de vidro). As cores vêm do mascote
+   (lib/corMascote.ts), com o texto branco ou escuro, o que ler melhor. */
+.cm { background: linear-gradient(180deg, var(--cm-fundo1) 0%, var(--cm-fundo2) 42%, #050505 82%); color: #f4f4f4; font-family: "Bricolage Grotesque Variable", system-ui, sans-serif; scrollbar-color: rgba(255, 255, 255, .25) transparent; }
+.cm[open] { display: flex; justify-content: center; align-items: flex-start; }
+.cm::backdrop { background: #050505; }
+.cm-coluna {
+  display: flex; flex-direction: column; width: min(100%, 500px); min-height: 100%;
+  padding: max(12px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
+}
+.cm-pilha { position: relative; flex: 1 0 auto; min-height: clamp(22rem, 60dvh, 36rem); margin-bottom: 30px; }
+.cm-pilha::before, .cm-pilha::after { content: ""; position: absolute; height: 80px; border-radius: 30px; }
+.cm-pilha::before { left: 30px; right: 30px; bottom: -16px; background: color-mix(in srgb, var(--cm-borda) 32%, transparent); }
+.cm-pilha::after { left: 15px; right: 15px; bottom: -8px; background: color-mix(in srgb, var(--cm-borda) 55%, transparent); }
+.cm-cartao {
+  position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: 32px; color: var(--cm-texto);
+  background: linear-gradient(180deg, var(--cm-borda) 0%, var(--cm-borda) 14%, var(--cm-cor) 50%, var(--cm-borda) 86%, var(--cm-borda) 100%);
+  box-shadow: 0 14px 26px color-mix(in srgb, var(--cm-borda) 50%, transparent);
+}
+/* a área livre do meio, entre o nome e a pílula: o brilho claro e o mascote */
+.cm-brilho, .cm-palco { position: absolute; left: 0; right: 0; top: 70px; bottom: 96px; }
+.cm-brilho { background: radial-gradient(50% 46% at 50% 50%, rgba(255, 255, 255, .36) 0%, rgba(255, 255, 255, .09) 55%, rgba(255, 255, 255, 0) 100%); }
+.cm-palco { display: grid; place-items: center; }
+.cm-mascote { --masc: min(62%, 17rem); filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .35)); }
+.cm[data-fase="comprado"] .cm-mascote { animation: abre-pula .6s var(--lj-salto) .12s both; }
+.cm-topo { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; align-items: center; gap: 10px; }
+.cm-foto { position: relative; flex: none; width: 46px; height: 46px; overflow: hidden; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .9); background: var(--cm-foto); }
+.cm-foto .masc { --masc: 74px; position: absolute; left: -14px; top: -3px; }
+.cm-nome { flex: 1; min-width: 0; }
+.cm .cm-nome h2 { margin: 0; overflow: hidden; font: 500 1.06rem/1.3 "Bricolage Grotesque Variable", system-ui, sans-serif; letter-spacing: 0; color: var(--cm-texto); white-space: nowrap; text-overflow: ellipsis; }
+.cm-nome p { display: flex; align-items: center; gap: 6px; margin-top: 1px; overflow: hidden; font-size: .78rem; color: var(--cm-texto2); white-space: nowrap; }
+.cm-nome .px-estrelas svg { width: 9px; height: 9px; min-width: 0; min-height: 0; color: var(--cm-texto); }
+.cm-redondo {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--cm-texto);
+  background: var(--cm-vidro); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); cursor: pointer; transition: opacity .15s;
+}
+.cm-redondo svg { width: 18px; height: 18px; }
+.cm-redondo:hover { opacity: .78; }
+.cm-pilula {
+  position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  height: 52px; border: 1.5px dashed var(--cm-traco); border-radius: 26px; background: var(--cm-vidro);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font-weight: 500; font-size: .94rem; color: var(--cm-texto);
+}
+.cm-pilula svg { width: 19px; height: 19px; flex: none; }
+/* o painel embaixo do cartão: o preço, o texto e as ações */
+.cm-painel { display: flex; flex-direction: column; gap: .7rem; padding: 0 4px; }
+.cm-preco { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .8rem; }
+.cm-preco b { font: 650 1.75rem/1.1 "Archivo Variable", "Archivo", system-ui, sans-serif; letter-spacing: -.03em; color: #fff; font-variant-numeric: tabular-nums; }
+.cm-preco span { font-size: .88rem; color: rgba(255, 255, 255, .6); }
+.cm-texto { font-size: .9rem; line-height: 1.4; color: rgba(255, 255, 255, .62); text-wrap: pretty; }
+.cm-texto b { color: #fff; font-weight: 600; }
+.cm-acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: .3rem; }
+.cm-btn {
+  flex: 1 1 10rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; padding: 0 1.2rem;
+  border: 1px solid transparent; border-radius: 999px; background: var(--cm-borda); color: var(--cm-texto);
+  font: 500 .97rem/1 "Bricolage Grotesque Variable", system-ui, sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: opacity .15s, transform .15s;
+}
+.cm-btn:hover { opacity: .9; }
+.cm-btn:active { opacity: .82; transform: scale(.98); }
+.cm-btn:disabled, .cm-btn[aria-disabled="true"] { opacity: .5; cursor: default; transform: none; }
+.cm-btn-vidro { height: 48px; background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .14); color: #fff; }
+.cm-btn:focus-visible, .cm-redondo:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+/* os avisos, no mesmo jeito: cantos redondos e vidro, sem as molduras de pixel */
+.cm .abre-sem-conta, .cm .abre-em-breve, .cm .abre-erro {
+  margin: .2rem 0 0; padding: .9rem 1rem; border-radius: 18px; box-shadow: none; font-size: .92rem; line-height: 1.45;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); color: rgba(255, 255, 255, .8);
+}
+.cm .abre-sem-conta b, .cm .abre-em-breve b { color: #fff; font-weight: 600; }
+.cm .abre-sem-conta .cm-acoes, .cm .abre-em-breve .cm-acoes { margin-top: .8rem; }
+.cm .abre-erro { background: rgba(224, 82, 79, .14); border-color: rgba(224, 82, 79, .5); color: #ffc2bc; font-weight: 500; }
+/* pagando: o cartão encolhe e o pagamento da Stripe entra no painel */
+.cm[data-fase="pagando"] .cm-pilha { min-height: 15rem; flex-grow: 0; }
+.cm .compra-pagamento { margin: .2rem 0; border-radius: 18px; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .cm-btn, .cm-redondo { transition: none; } }
