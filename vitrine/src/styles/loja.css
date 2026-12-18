@@ -618,3 +618,36 @@ html:has(dialog.abre[open]) { overflow: hidden; }
 .cm[data-fase="pagando"] .cm-pilha { min-height: 15rem; flex-grow: 0; }
 .cm .compra-pagamento { margin: .2rem 0; border-radius: 18px; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .cm-btn, .cm-redondo { transition: none; } }
+/* no computador (desde 2026-12-18, pedido do dono: "proporcional à tela do computador, mais moderno e bonito"): duas colunas
+   no meio da tela, o cartão do mascote à esquerda, alto, e à direita o nome grande, o preço e as ações; atrás, um brilho
+   grande na cor do mascote. No celular continua a coluna única do app. */
+.cm-cabeca { display: none; }
+@media (min-width: 900px) and (min-height: 560px) {
+  .cm[open] { align-items: center; }
+  .cm::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(45% 60% at 32% 50%, color-mix(in srgb, var(--cm-cor) 38%, transparent), transparent 70%);
+  }
+  .cm-coluna {
+    position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center;
+    gap: clamp(2.5rem, 6vw, 6rem); width: min(100% - 4rem, 1120px); min-height: 0; padding: 2rem 0;
+  }
+  .cm-pilha { min-height: 0; height: min(84dvh, 46rem); margin: 0 0 16px; }
+  .cm-mascote { --masc: min(66%, 22rem); }
+  .cm-painel { gap: 1rem; max-width: 30rem; padding: 0; }
+  .cm-cabeca { display: block; margin-bottom: .4rem; }
+  .cm-cabeca p { display: flex; align-items: center; gap: .5rem; font-size: .95rem; color: rgba(255, 255, 255, .62); }
+  .cm-cabeca .px-estrelas svg { width: 11px; height: 11px; min-width: 0; min-height: 0; color: var(--cm-cor); }
+  .cm-cabeca strong {
+    display: block; margin-top: .5rem; font: 650 clamp(2.8rem, 4.6vw, 4.2rem)/1 "Archivo Variable", "Archivo", system-ui, sans-serif;
+    letter-spacing: -.045em; color: #fff; overflow-wrap: anywhere;
+  }
+  .cm-preco b { font-size: 2.4rem; }
+  .cm-preco span { font-size: 1rem; }
+  .cm-texto { font-size: 1.02rem; max-width: 28rem; }
+  .cm-acoes { flex-direction: column; gap: 12px; margin-top: .8rem; }
+  .cm-btn { flex: none; height: 56px; font-size: 1.05rem; }
+  .cm-btn-vidro { height: 52px; }
+  .cm[data-fase="pagando"] .cm-pilha { height: min(84dvh, 46rem); }
+  .cm[data-fase="pagando"] .cm-painel { max-width: none; }
+}

@@ -10,7 +10,7 @@ import { Nome } from "./ui";
 
 export const CONTATO = "contato@userondo.com.br";   // o contato público do RONDO (chega no Gmail da equipe), desde 2026-12-01
 export const RESPONSAVEL = "Gustavo Ribas Silestrino";
-const ATUALIZADO = "1º de dezembro de 2026";   // lápis pago, pagamento dentro do site (script e cookies da Stripe), e-mail de pagamento. Antes: 30/11   // compras na loja de mascotinhos pela Stripe (Termos, Privacidade, Reembolso e Suboperadores). Antes: 27/11, Brevo e segurança da conta
+const ATUALIZADO = "18 de dezembro de 2026";   // idade mínima de 14 anos. Antes: 01/12   // lápis pago, pagamento dentro do site (script e cookies da Stripe), e-mail de pagamento. Antes: 30/11   // compras na loja de mascotinhos pela Stripe (Termos, Privacidade, Reembolso e Suboperadores). Antes: 27/11, Brevo e segurança da conta
 
 const Email = () => <a href={`mailto:${CONTATO}`}>{CONTATO}</a>;
 /* o contato das compras na loja: o mesmo que a Stripe mostra no recibo (chega no Gmail do RONDO) */
@@ -204,8 +204,8 @@ function Privacidade() {
 
       <h2>8. Crianças e adolescentes</h2>
       <p>
-        Qualquer idade pode usar o RONDO, mas quem tem menos de 18 anos só cria a conta com a autorização de um dos pais ou
-        responsável, que informa o nome e o e-mail. O responsável pode pedir a qualquer momento a cópia ou a exclusão dos
+        O RONDO é para pessoas com 14 anos ou mais: quem ainda não tem 14 anos não consegue criar conta nem entrar. Quem tem
+        de 14 a 17 anos só cria a conta com a autorização de um dos pais ou responsável, que informa o nome e o e-mail. O responsável pode pedir a qualquer momento a cópia ou a exclusão dos
         dados pelo e-mail <Email />. Tratamos esses dados no melhor interesse da criança ou do adolescente.
       </p>
 
@@ -269,8 +269,8 @@ function Termos() {
 
       <h2>2. Quem pode usar</h2>
       <p>
-        Qualquer idade. Quem tem menos de 18 anos precisa da autorização de um dos pais ou responsável, informada no
-        cadastro. O responsável responde pelo uso do app pelo menor. <b>Comprar na loja é só para maiores de 18 anos.</b>
+        Pessoas com 14 anos ou mais. Quem tem de 14 a 17 anos precisa da autorização de um dos pais ou responsável, informada
+        no cadastro. O responsável responde pelo uso do app pelo menor. <b>Comprar na loja é só para maiores de 18 anos.</b>
       </p>
 
       <h2>3. A sua conta</h2>

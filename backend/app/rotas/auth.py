@@ -14,8 +14,8 @@ from app.config import config
 import jwt
 from pydantic import BaseModel, EmailStr, Field
 
-from app.esquemas import CadastroIn, CadastroSocialIn, EsqueciSenhaIn, LoginIn, LoginOut, RedefinirSenhaIn, SenhaIn, SenhaOut, SocialIn, StatusOut, UsuarioOut, conferir_cadastro
-from app.legal import VERSAO_PRIVACIDADE, VERSAO_TERMOS
+from app.esquemas import CadastroIn, CadastroSocialIn, EsqueciSenhaIn, LoginIn, LoginOut, RedefinirSenhaIn, SenhaIn, SenhaOut, SocialIn, StatusOut, UsuarioOut, abaixo_da_idade_minima, conferir_cadastro
+from app.legal import MSG_IDADE_MINIMA, VERSAO_PRIVACIDADE, VERSAO_TERMOS
 from app.protecao import conta_travada, registrar_falha, zerar_falhas
 from app.modelos import CodigoReserva, Consentimento, RedefinicaoSenha, TrocaEmail, Usuario
 from app.servicos import conta as servico_conta
@@ -139,6 +139,8 @@ def login(dados: LoginIn, request: Request, tarefas: BackgroundTasks, sessao: Se
     zerar_falhas(email)
     if usuario.banido:
         raise HTTPException(403, penalidades.MSG_BANIDA)
+    if abaixo_da_idade_minima(usuario.nascimento):
+        raise HTTPException(403, MSG_IDADE_MINIMA)
     if usuario.totp_ativo:   # verificação em duas etapas: além da senha, o código do aplicativo (ou um de reserva)
         if not (dados.codigo or "").strip():
             raise _falta_codigo("Digite o código de 6 números do seu aplicativo autenticador.")
@@ -175,6 +177,8 @@ def _entrada_social(info: InfoSocial, dados: SocialIn, request: Request, tarefas
     entrada. O aviso de aparelho novo vale igual."""
     usuario = sessao.scalar(select(Usuario).where(Usuario.email == info.email))
     if usuario:
+        if abaixo_da_idade_minima(usuario.nascimento):
+            raise HTTPException(403, MSG_IDADE_MINIMA)
         if not usuario.email_confirmado:
             _tomar_posse(sessao, usuario)
         _entrou(sessao, usuario, dados.aparelho, request, tarefas)

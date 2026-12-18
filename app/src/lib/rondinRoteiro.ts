@@ -86,9 +86,12 @@ export const mascararData = (v: string): string => {
   const n = v.replace(/\D/g, '').slice(0, 8);
   return n.length > 4 ? `${n.slice(0, 2)}/${n.slice(2, 4)}/${n.slice(4)}` : n.length > 2 ? `${n.slice(0, 2)}/${n.slice(2)}` : n;
 };
+/* o RONDO é para quem tem 14 anos ou mais (o servidor também recusa: backend/app/legal.py, IDADE_MINIMA). De 14 a 17 anos, a
+   conta precisa da autorização de um responsável */
+export const IDADE_MINIMA = 14;
 export const ehMenor = (r: Respostas): boolean => {
   const iso = lerData(String(r.nascimento ?? ''));
-  return iso !== null && idadeDe(iso) < 18;
+  return iso !== null && idadeDe(iso) >= IDADE_MINIMA && idadeDe(iso) < 18;
 };
 
 const faixa = (v: string, min: number, max: number, o: string): string | undefined => {
@@ -116,7 +119,7 @@ export function passosCadastro(r: Respostas, idioma: Idioma): Passo[] {
     { id: 'sexo', tipo: 'opcoes', fala: () => f.sexo, opcoes: opcoes(t, 'sexo', ['m', 'f', 'nd']) },
     {
       id: 'nascimento', tipo: 'campo', campo: 'data', rotulo: t.campo.nascimento, fala: () => f.nascimento,
-      validar: (v) => (lerData(v) ? undefined : e.nascimento),
+      validar: (v) => { const iso = lerData(v); return !iso ? e.nascimento : idadeDe(iso) < IDADE_MINIMA ? e.idadeMinima : undefined; },
     },
   ];
   if (ehMenor(r)) {
@@ -144,6 +147,8 @@ export function passosCadastro(r: Respostas, idioma: Idioma): Passo[] {
       id: 'peso', tipo: 'campo', campo: 'numero', rotulo: t.campo.peso, sufixo: t.sufixo.peso, fala: () => f.peso,
       validar: (v) => faixa(v, 30, 300, e.peso),
     },
+    /* o tipo de corpo (pedido do dono em 2026-12-18): cada opção tem uma foto, mostradas em grade (FOTOS_CORPO, telas/Rondin.tsx) */
+    { id: 'corpo', tipo: 'opcoes', fala: () => f.corpo, opcoes: opcoes(t, 'corpo', ['magro', 'medio', 'grande', 'pesado']) },
     { id: 'experiencia', tipo: 'opcoes', fala: () => f.experiencia, opcoes: opcoes(t, 'experiencia', ['nunca', 'iniciante', 'intermediario', 'avancado']) },
     {
       id: 'dias', tipo: 'opcoes', fala: () => f.dias,
@@ -191,7 +196,7 @@ export function montarPerfil(r: Respostas, sotaque: string, hoje: Date = new Dat
   const fit: PerfilFit = {
     sotaque, objetivo: um(r.objetivo), sexo, altura: Math.round(numero(um(r.altura))), peso,
     experiencia: um(r.experiencia), diasSemana: Number(um(r.dias)) || 3, local: um(r.local),
-    foco: lista(r.foco), lesoes: lista(r.lesoes), dia: um(r.dia),
+    foco: lista(r.foco), lesoes: lista(r.lesoes), dia: um(r.dia), corpo: um(r.corpo) || undefined,
     criadoEm: hoje.toISOString(),
   };
   return {
@@ -220,7 +225,7 @@ export function listarFalas(idioma: Idioma): string[] {
       add(p.fala({}));
       if (p.tipo === 'opcoes') { p.opcoes.forEach((o) => { add(o.comentario); add(p.barra?.(o.id)); }); }
       if (p.tipo === 'multi') p.opcoes.forEach((o) => add(o.comentario));
-      if (p.tipo === 'campo') for (const teste of ['', 'x', '0', '1', '999', 'a@', '31/02/2020']) add(p.validar(teste, {}));
+      if (p.tipo === 'campo') for (const teste of ['', 'x', '0', '1', '999', 'a@', '31/02/2020', '01/01/2020']) add(p.validar(teste, {}));
     }
   }
   add(t.fala.boasVindas);     // a tela de apresentação, antes de entrar ou criar conta

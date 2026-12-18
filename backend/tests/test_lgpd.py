@@ -414,3 +414,20 @@ def test_conta_com_email_provado_pelo_codigo_nao_e_tomada(cliente, chaves_de_tes
     cliente.post("/auth/redefinir-senha", json={"email": "gente@example.com", "codigo": codigo, "nova": "NovaSenha#26"})
     cliente.post("/auth/google", json={"id_token": _id_token(chaves_de_teste)})
     assert cliente.post("/auth/login", json={"email": "gente@example.com", "senha": "NovaSenha#26"}).status_code == 200
+
+
+def test_menor_de_14_nao_cria_conta_nem_entra(cliente):
+    """14 anos ou mais (app/legal.py, IDADE_MINIMA): abaixo disso não cria conta, mesmo com responsável, e uma conta antiga
+    de quem tem menos de 14 não entra nem usa a sessão que já tinha."""
+    resp = {"nome": "Mae da Bia", "email": "mae@x.com", "autoriza": True}
+    r = cliente.post("/auth/cadastro", json=_corpo(email="bia@x.com", nascimento=_anos_atras(13), responsavel=resp))
+    assert r.status_code == 422 and "14 anos" in r.text
+    assert cliente.post("/auth/cadastro", json=_corpo(email="bia@x.com", nascimento=_anos_atras(14), responsavel=resp)).status_code == 201
+    token = cliente.post("/auth/login", json={"email": "bia@x.com", "senha": "Segredo#2026"}).json()["token"]
+    with Sessao() as s:   # a data guardada passa a dizer 13 anos (uma conta antiga, de antes da regra)
+        u = s.query(Usuario).filter_by(email="bia@x.com").one()
+        u.nascimento = date.fromisoformat(_anos_atras(13))
+        s.commit()
+    r = cliente.post("/auth/login", json={"email": "bia@x.com", "senha": "Segredo#2026"})
+    assert r.status_code == 403 and "14 anos" in r.json()["detail"]
+    assert cliente.get("/auth/eu", headers={"Authorization": f"Bearer {token}"}).status_code == 403

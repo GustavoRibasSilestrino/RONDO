@@ -45,6 +45,7 @@ const PT: Textos = {
     respAutoriza: 'O responsável autoriza a criação da sua conta e o uso dos seus dados, como descrito na Política de Privacidade?',
     altura: 'Agora o seu corpo. Quantos centímetros de altura você tem?',
     peso: 'E quanto você pesa hoje, em quilos?',
+    corpo: 'Qual destas fotos mais parece com o seu corpo hoje?',
     experiencia: 'Agora o seu treino. Qual é a sua experiência com exercícios?',
     dias: 'Quantos dias por semana você consegue treinar?',
     local: 'Onde você vai treinar?',
@@ -62,6 +63,7 @@ const PT: Textos = {
   },
   sufixo: { altura: 'cm', peso: 'kg' },
   erro: {
+    idadeMinima: 'O RONDO é para pessoas com 14 anos ou mais.',
     nome: 'Digite o seu nome.', nascimento: 'Digite uma data que exista, no formato dia, mês e ano.', respNome: 'Digite o nome do responsável.',
     email: 'Digite um e-mail válido.', altura: 'Digite a altura em centímetros, entre 120 e 230.', peso: 'Digite o peso em quilos, entre 30 e 300.',
     senha: 'A senha precisa ter pelo menos 10 caracteres, uma letra maiúscula, um número e um símbolo.', senhaLogin: 'A senha tem pelo menos 6 caracteres.',
@@ -75,6 +77,7 @@ const PT: Textos = {
     'local.academia': 'Na academia', 'local.casa': 'Em casa', 'local.rua': 'Ao ar livre', 'local.misto': 'Um pouco de tudo',
     'foco.peito_braco': 'Peito e braços', 'foco.costas': 'Costas', 'foco.pernas': 'Pernas e glúteos', 'foco.ombros': 'Ombros', 'foco.abdomen': 'Abdômen', 'foco.corpo': 'Corpo todo',
     'lesoes.nenhuma': 'Nenhuma', 'lesoes.joelho': 'Joelho', 'lesoes.ombro': 'Ombro', 'lesoes.coluna': 'Coluna', 'lesoes.punho': 'Punho ou cotovelo', 'lesoes.outra': 'Outra',
+    'corpo.magro': 'Corpo magro', 'corpo.medio': 'Corpo médio', 'corpo.grande': 'Corpo grande', 'corpo.pesado': 'Corpo pesado',
     'dia.sentado': 'Quase sempre sentado', 'dia.leve': 'Ando um pouco', 'dia.moderado': 'Em pé e me movimentando', 'dia.pesado': 'Trabalho pesado, muito ativo',
     'termos.aceito': 'Aceito', 'termos.ler': 'Quero ler antes',
   },
@@ -140,6 +143,7 @@ const EN: Textos = {
     respAutoriza: 'Does your guardian authorize the creation of your account and the use of your data, as described in the Privacy Policy?',
     altura: 'Now your body. How tall are you, in centimeters?',
     peso: 'And how much do you weigh today, in kilograms?',
+    corpo: 'Which of these photos looks most like your body today?',
     experiencia: 'Now your training. How much experience do you have with exercise?',
     dias: 'How many days a week can you train?',
     local: 'Where will you train?',
@@ -157,6 +161,7 @@ const EN: Textos = {
   },
   sufixo: { altura: 'cm', peso: 'kg' },
   erro: {
+    idadeMinima: 'RONDO is for people aged 14 or older.',
     nome: 'Type your name.', nascimento: 'Type a real date, in day, month and year order.', respNome: "Type the guardian's name.",
     email: 'Type a valid email.', altura: 'Type your height in centimeters, between 120 and 230.', peso: 'Type your weight in kilograms, between 30 and 300.',
     senha: 'The password needs at least 10 characters, a capital letter, a number and a symbol.', senhaLogin: 'The password has at least 6 characters.',
@@ -170,6 +175,7 @@ const EN: Textos = {
     'local.academia': 'At the gym', 'local.casa': 'At home', 'local.rua': 'Outdoors', 'local.misto': 'A bit of everything',
     'foco.peito_braco': 'Chest and arms', 'foco.costas': 'Back', 'foco.pernas': 'Legs and glutes', 'foco.ombros': 'Shoulders', 'foco.abdomen': 'Abs', 'foco.corpo': 'Whole body',
     'lesoes.nenhuma': 'None', 'lesoes.joelho': 'Knee', 'lesoes.ombro': 'Shoulder', 'lesoes.coluna': 'Spine', 'lesoes.punho': 'Wrist or elbow', 'lesoes.outra': 'Other',
+    'corpo.magro': 'Lean body', 'corpo.medio': 'Average body', 'corpo.grande': 'Large body', 'corpo.pesado': 'Heavy body',
     'dia.sentado': 'Mostly sitting', 'dia.leve': 'I walk a little', 'dia.moderado': 'On my feet and moving', 'dia.pesado': 'Physical work, very active',
     'termos.aceito': 'I accept', 'termos.ler': 'I want to read first',
   },
@@ -239,6 +245,7 @@ const ES: Textos = {
     respAutoriza: '¿El responsable autoriza la creación de tu cuenta y el uso de tus datos, como se describe en la Política de Privacidad?',
     altura: 'Ahora tu cuerpo. ¿Cuántos centímetros mides?',
     peso: '¿Y cuánto pesas hoy, en kilos?',
+    corpo: '¿Cuál de estas fotos se parece más a tu cuerpo hoy?',
     experiencia: 'Ahora tu entrenamiento. ¿Qué experiencia tienes con el ejercicio?',
     dias: '¿Cuántos días a la semana puedes entrenar?',
     local: '¿Dónde vas a entrenar?',
@@ -256,6 +263,7 @@ const ES: Textos = {
   },
   sufixo: { altura: 'cm', peso: 'kg' },
   erro: {
+    idadeMinima: 'RONDO es para personas de 14 años o más.',
     nome: 'Escribe tu nombre.', nascimento: 'Escribe una fecha que exista, en orden día, mes y año.', respNome: 'Escribe el nombre del responsable.',
     email: 'Escribe un correo válido.', altura: 'Escribe tu altura en centímetros, entre 120 y 230.', peso: 'Escribe tu peso en kilos, entre 30 y 300.',
     senha: 'La contraseña necesita al menos 10 caracteres, una mayúscula, un número y un símbolo.', senhaLogin: 'La contraseña tiene al menos 6 caracteres.',
@@ -269,6 +277,7 @@ const ES: Textos = {
     'local.academia': 'En el gimnasio', 'local.casa': 'En casa', 'local.rua': 'Al aire libre', 'local.misto': 'Un poco de todo',
     'foco.peito_braco': 'Pecho y brazos', 'foco.costas': 'Espalda', 'foco.pernas': 'Piernas y glúteos', 'foco.ombros': 'Hombros', 'foco.abdomen': 'Abdomen', 'foco.corpo': 'Cuerpo entero',
     'lesoes.nenhuma': 'Ninguna', 'lesoes.joelho': 'Rodilla', 'lesoes.ombro': 'Hombro', 'lesoes.coluna': 'Columna', 'lesoes.punho': 'Muñeca o codo', 'lesoes.outra': 'Otra',
+    'corpo.magro': 'Cuerpo delgado', 'corpo.medio': 'Cuerpo medio', 'corpo.grande': 'Cuerpo grande', 'corpo.pesado': 'Cuerpo pesado',
     'dia.sentado': 'Casi siempre sentado', 'dia.leve': 'Camino un poco', 'dia.moderado': 'De pie y en movimiento', 'dia.pesado': 'Trabajo pesado, muy activo',
     'termos.aceito': 'Acepto', 'termos.ler': 'Quiero leerlo antes',
   },
@@ -334,5 +343,6 @@ export function traduzirErro(msg: string, idioma: Idioma): string {
   if (/sem conexão/i.test(msg)) return s.conexao;
   if (/não está configurado/i.test(msg)) return s.servidor;
   if (/código inválido ou vencido/i.test(msg)) return s.codigo;
+  if (/14 anos ou mais/i.test(msg)) return TEXTOS[idioma].erro.idadeMinima;
   return s.padrao;
 }

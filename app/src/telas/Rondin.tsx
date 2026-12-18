@@ -11,7 +11,7 @@
    Tamanho: no navegador a coluna inteira escala com a janela (`k`), para caber sem rolar e nunca ficar gigante.
    O fundo é preto, com ondas de voz que nascem no orbe, poeira de luz e névoas roxas (componentes/FundoRondin). */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PrecisaCodigo, acordarServidor, cadastrar, entrar, nomeEstaLivre } from '../api/conta';
 import { concluirCadastroSocial, type ResultadoSocial } from '../api/loginSocial';
@@ -53,9 +53,9 @@ const Palavra = React.memo(function Palavra({ texto, visivel, destaque, reduzido
   const cor = destaque ? cores.destaque2 : cores.texto;
   if (Platform.OS === 'web') {
     const transicao = reduzido ? null : ({ transition: `opacity ${DURACAO_FADE}ms ease-out, color ${DURACAO_FADE}ms ease-out`, willChange: 'opacity' } as object);
-    return <T tam={20} peso="300" cor={cor} style={[{ opacity: visivel ? 1 : 0, lineHeight: 29 }, transicao]}>{texto}</T>;
+    return <T tam={23} peso="200" cor={cor} style={[{ opacity: visivel ? 1 : 0, lineHeight: 31, letterSpacing: -0.4 }, transicao]}>{texto}</T>;
   }
-  return <Animated.View style={{ opacity: op }}><T tam={20} peso="300" cor={cor} style={{ lineHeight: 29 }}>{texto}</T></Animated.View>;
+  return <Animated.View style={{ opacity: op }}><T tam={23} peso="200" cor={cor} style={{ lineHeight: 31, letterSpacing: -0.4 }}>{texto}</T></Animated.View>;
 });
 
 /* ---------- a legenda: as palavras surgem no ritmo da fala; a última fica em destaque (também usada em telas/Apresentacao.tsx) ---------- */
@@ -110,18 +110,46 @@ export function Legenda({ largo, texto, chave, taxa, duracaoMs, indiceVoz, compl
 const TINTA = '#0a0a0a';   // o texto sobre a caixa branca (a opção marcada)
 
 /* ---------- uma opção para tocar ---------- */
-function Pilula({ opcao, marcada, aoPressionar, tecla }: { opcao: Opcao; marcada?: boolean; aoPressionar: () => void; tecla?: number }) {
+function Pilula({ opcao, marcada, aoPressionar, tecla, multi }: { opcao: Opcao; marcada?: boolean; aoPressionar: () => void; tecla?: number; multi?: boolean }) {
+  /* desde 2026-12-18 (pedido do dono, inspirado no onboarding do fitfolio, sem copiar): cada resposta é um cartão escuro da
+     largura da coluna, com o número da tecla num quadradinho à esquerda e a marcação à direita (bolinha; quadradinho nas de
+     várias respostas). Marcada, o cartão clareia e a marcação fica branca com o "ok" (o preto e branco do app) */
   return (
     <Pressable
-      accessibilityRole="button" accessibilityState={{ selected: !!marcada }} accessibilityLabel={opcao.nota ? `${opcao.rotulo}, ${opcao.nota}` : opcao.rotulo}
+      accessibilityRole={multi ? 'checkbox' : 'button'} accessibilityState={multi ? { checked: !!marcada } : { selected: !!marcada }} accessibilityLabel={opcao.nota ? `${opcao.rotulo}, ${opcao.nota}` : opcao.rotulo}
       onPress={aoPressionar}
-      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.pilula, hovered && !marcada && st.pilulaSobre, marcada && st.pilulaMarcada, pressed && { opacity: 0.8, transform: [{ scale: 0.98 }] }]}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.pilula, hovered && !marcada && st.pilulaSobre, marcada && st.pilulaMarcada, pressed && { opacity: 0.85, transform: [{ scale: 0.985 }] }]}
     >
-      {/* marcada, a caixa fica branca e o texto escuro (preto e branco, desde 2026-11-27) */}
-      {tecla ? <View style={[st.tecla, marcada && { borderColor: 'rgba(10,10,10,0.35)' }]}><T tam={10.5} peso="500" cor={marcada ? TINTA : cores.destaque2}>{tecla}</T></View> : null}
-      <View style={{ flexShrink: 1 }}>
-        <T tam={14} peso="500" cor={marcada ? TINTA : cores.texto}>{opcao.rotulo}</T>
-        {opcao.nota ? <T tam={11.5} cor={marcada ? 'rgba(10,10,10,0.72)' : cores.texto3} style={{ marginTop: 1 }}>{opcao.nota}</T> : null}
+      {tecla ? <View style={[st.tecla, marcada && st.teclaMarcada]}><T tam={12} peso="400" cor={marcada ? '#ffffff' : cores.texto2}>{tecla}</T></View> : null}
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <T tam={15} peso="400" cor={cores.texto}>{opcao.rotulo}</T>
+        {opcao.nota ? <T tam={12} cor={cores.texto3} style={{ marginTop: 2 }}>{opcao.nota}</T> : null}
+      </View>
+      <View style={[st.marca, multi && st.marcaQuadrada, marcada && st.marcaFeita]}>
+        {marcada ? <Icone nome="ok" tamanho={13} cor={TINTA} espessura={2.6} /> : null}
+      </View>
+    </Pressable>
+  );
+}
+
+/* as fotos do tipo de corpo (pedido do dono em 2026-12-18), da mais magra à mais pesada; o roteiro só tem os ids
+   (lib/rondinRoteiro.ts, pergunta "corpo"), porque o conferidor de textos roda no Node e não carrega imagens */
+const FOTOS_CORPO: Record<string, number> = {
+  magro: require('../../assets/corpo/magro.webp'), medio: require('../../assets/corpo/medio.webp'),
+  grande: require('../../assets/corpo/grande.webp'), pesado: require('../../assets/corpo/pesado.webp'),
+};
+
+/* uma opção com foto: a foto em cima, o nome embaixo e a bolinha no canto */
+function CartaoFoto({ opcao, foto, aoPressionar, largo }: { opcao: Opcao; foto: number; aoPressionar: () => void; largo: boolean }) {
+  return (
+    <Pressable
+      accessibilityRole="button" accessibilityLabel={opcao.rotulo} onPress={aoPressionar}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.cartaoFoto, largo && st.cartaoFotoLargo, hovered && st.pilulaSobre, pressed && { opacity: 0.85, transform: [{ scale: 0.985 }] }]}
+    >
+      <View style={st.fotoCorpo}><Image source={foto} style={{ width: '100%', height: '100%' }} resizeMode="cover" accessibilityIgnoresInvertColors /></View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 11 }}>
+        <T tam={14} peso="400" style={{ flex: 1 }} linhas={1}>{opcao.rotulo}</T>
+        <View style={st.marca} />
       </View>
     </Pressable>
   );
@@ -504,7 +532,7 @@ export function Rondin({ modo, aoEntrar, aoVoltar, aoSocial, aoTrocarModo }: Pro
                         key={s.id} accessibilityRole="button" accessibilityLabel={`${s.nome}, ${s.nota}`} onPress={() => escolherIdioma(s)}
                         style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.cartaoIdioma, largo && st.cartaoIdiomaLargo, hovered && st.pilulaSobre, pressed && { opacity: 0.8, transform: [{ scale: 0.98 }] }]}
                       >
-                        {largo ? <View style={st.tecla}><T tam={10.5} peso="500" cor={cores.destaque2}>{i + 1}</T></View> : null}
+                        <View style={st.tecla}><T tam={12} peso="400" cor={cores.texto2}>{i + 1}</T></View>
                         <View style={{ flex: 1 }}>
                           <T tam={15.5} peso="500">{s.nome}</T>
                           <T tam={11.5} cor={cores.texto3} style={{ marginTop: 1 }}>{s.nota}</T>
@@ -514,9 +542,15 @@ export function Rondin({ modo, aoEntrar, aoVoltar, aoSocial, aoTrocarModo }: Pro
                   </View>
                 ) : null}
 
-                {passo.tipo === 'opcoes' ? (
+                {passo.tipo === 'opcoes' && passo.id === 'corpo' ? (
+                  <View style={[st.gradeFotos, largo && { maxWidth: 520 }]}>
+                    {passo.opcoes.map((o) => <CartaoFoto key={o.id} opcao={o} foto={FOTOS_CORPO[o.id]} largo={largo} aoPressionar={() => escolher(passo, o)} />)}
+                  </View>
+                ) : null}
+
+                {passo.tipo === 'opcoes' && passo.id !== 'corpo' ? (
                   <View style={st.opcoes}>
-                    {passo.opcoes.map((o, i) => <Pilula key={o.id} opcao={o} tecla={largo && i < 9 ? i + 1 : undefined} aoPressionar={() => escolher(passo, o)} />)}
+                    {passo.opcoes.map((o, i) => <Pilula key={o.id} opcao={o} tecla={i < 9 ? i + 1 : undefined} aoPressionar={() => escolher(passo, o)} />)}
                     {passo.links ? (
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, width: '100%', justifyContent: 'center', marginTop: 4 }}>
                         {[[ui.termos, '/termos'], [ui.privacidade, '/privacidade']].map(([t, c]) => (
@@ -533,7 +567,7 @@ export function Rondin({ modo, aoEntrar, aoVoltar, aoSocial, aoTrocarModo }: Pro
                   <View>
                     <View style={st.opcoes}>
                       {passo.opcoes.map((o, i) => (
-                        <Pilula key={o.id} opcao={o} marcada={marcadas.includes(o.id)} tecla={largo && i < 9 ? i + 1 : undefined} aoPressionar={() => alternar(passo, o)} />
+                        <Pilula key={o.id} multi opcao={o} marcada={marcadas.includes(o.id)} tecla={i < 9 ? i + 1 : undefined} aoPressionar={() => alternar(passo, o)} />
                       ))}
                     </View>
                     <View style={{ marginTop: 18 }}>
@@ -701,18 +735,28 @@ const st = estilos(() => StyleSheet.create({
   },
   legenda: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginTop: 16, minHeight: 88, paddingHorizontal: 4 },
   /* as respostas: numa coluna mais estreita e mais compactas (pedido do dono, 2026-11-17) */
-  opcoes: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 7, width: '100%', maxWidth: 400, alignSelf: 'center' },
+  /* as respostas: cartões da largura da coluna, um embaixo do outro (desde 2026-12-18; antes, pílulas soltas no meio) */
+  opcoes: { gap: 8, width: '100%', maxWidth: 420, alignSelf: 'center' },
   pilula: {
-    minHeight: 38, paddingVertical: 7, paddingHorizontal: 13, borderRadius: 11, borderWidth: 1, borderColor: cores.linha2,
-    backgroundColor: `rgba(${cores.tom},0.07)`, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, maxWidth: '100%',
+    minHeight: 58, paddingVertical: 9, paddingLeft: 10, paddingRight: 14, borderRadius: 16, borderWidth: 1, borderColor: 'transparent',
+    backgroundColor: 'rgba(255,255,255,0.055)', flexDirection: 'row', alignItems: 'center', gap: 12, width: '100%',
   },
   pilulaSobre: { ...CINZA_SOBRE },   // o cursor em cima: só o cinza, sem brilho (pedido do dono, 2026-11-16)
-  pilulaMarcada: { backgroundColor: cores.destaqueForte, borderColor: cores.destaque2, boxShadow: '0 0 18px -8px rgba(255,255,255,0.55)' },
-  tecla: { width: 20, height: 20, borderRadius: 5, borderWidth: 1, borderColor: 'rgba(182,182,182,0.4)', alignItems: 'center', justifyContent: 'center' },
-  grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, width: '100%', maxWidth: 400, alignSelf: 'center' },
+  pilulaMarcada: { backgroundColor: 'rgba(255,255,255,0.12)', borderColor: 'rgba(255,255,255,0.22)' },
+  tecla: { width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
+  teclaMarcada: { backgroundColor: 'rgba(255,255,255,0.14)' },
+  marca: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' },
+  marcaQuadrada: { borderRadius: 6 },
+  marcaFeita: { backgroundColor: '#ffffff', borderColor: '#ffffff' },
+  /* o tipo de corpo: as fotos em grade, duas por linha no celular e quatro lado a lado no computador */
+  gradeFotos: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, width: '100%', maxWidth: 330, alignSelf: 'center' },
+  cartaoFoto: { flexBasis: '47%', flexGrow: 1, borderRadius: 18, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.055)' },
+  cartaoFotoLargo: { flexBasis: '22%' },
+  fotoCorpo: { width: '100%', aspectRatio: 2 / 3, backgroundColor: '#f4f4f2' },
+  grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, width: '100%', maxWidth: 420, alignSelf: 'center' },
   cartaoIdioma: {
-    flexGrow: 1, flexBasis: '100%', minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 7, paddingHorizontal: 14,
-    borderRadius: 12, borderWidth: 1, borderColor: cores.linha2, backgroundColor: `rgba(${cores.tom},0.07)`,
+    flexGrow: 1, flexBasis: '100%', minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, paddingHorizontal: 14,
+    borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.055)',
   },
   /* computador: as três línguas lado a lado e do MESMO tamanho (antes a terceira caía para outra linha e esticava, 2026-11-26);
      no celular, uma embaixo da outra */

@@ -202,6 +202,11 @@ export function LojaComprar({ mascote, tem = 0, aoFechar, aoGuardar, podeComprar
 
           {/* o preço e as ações, no lugar do nível e das ações da tela do app */}
           <div className="cm-painel">
+            {/* só no computador: o nome grande no topo do painel (o h2 do cartão continua sendo o título da janela) */}
+            <div className="cm-cabeca" aria-hidden="true">
+              <p><Estrelas n={raridade.estrelas} />{raridade.nome} · Nº {m.numero} de {TOTAL_MASCOTES}</p>
+              <strong>{m.nome}</strong>
+            </div>
             {fase === "pagando" ? (
               <>
                 <p className="cm-preco"><b>{preco(m.centavos)}</b><span>{teste ? "modo de teste: nada é cobrado" : "pagamento seguro pela Stripe"}</span></p>

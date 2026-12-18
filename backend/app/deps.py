@@ -3,6 +3,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.banco import obter_sessao
+from app.legal import MSG_IDADE_MINIMA
 from app.modelos import Usuario
 from app.seguranca import ler_token, marca_da_senha
 
@@ -34,4 +35,7 @@ def usuario_atual(usuario: Usuario | None = Depends(usuario_opcional)) -> Usuari
     if usuario.banido:   # conta banida pela política de conteúdo (servicos/penalidades.py): nada passa
         from app.servicos.penalidades import MSG_BANIDA
         raise HTTPException(403, MSG_BANIDA)
+    from app.esquemas import abaixo_da_idade_minima   # aqui dentro: esquemas não depende de deps, mas evita ciclo na importação
+    if abaixo_da_idade_minima(usuario.nascimento):   # 14 anos ou mais (app/legal.py): vale também para quem já estava entrado
+        raise HTTPException(403, MSG_IDADE_MINIMA)
     return usuario

@@ -7,7 +7,7 @@ import { publicarPost } from '../api/social';
 import { Folha, Tela, useAviso } from '../componentes/Estrutura';
 import { GraficoLinha } from '../componentes/Grafico';
 import { Icone } from '../componentes/Icone';
-import { PilhaPastas } from '../componentes/PilhaPastas';
+import { CartoesTreino } from '../componentes/CartoesTreino';
 import { TreinosVazio } from '../componentes/TreinosVazio';
 import { Lixeira, type Retangulo } from '../componentes/Lixeira';
 import { EscuroContexto, Botao, Chip, T } from '../componentes/Ui';
@@ -21,7 +21,7 @@ import { esconderBotaoMais } from '../lib/botaoMais';
 import { cores, estilos, larguraMax } from '../tema';
 
 const DESCANSO_MS = 90_000;
-const SEMANA = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+const SEMANA = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
 
 export function Treino() {
   const { estado } = useLoja();
@@ -96,7 +96,7 @@ function Lista() {
   /* a semana: segunda a domingo, com os dias em que houve treino */
   const hoje = new Date();
   const segunda = somarDias(hoje, -diaDaSemana(hoje));
-  const dias = Array.from({ length: 7 }, (_, k) => { const d = somarDias(segunda, k); return { letra: SEMANA[k], treinou: estado.treinos.some((t) => t.data === iso(d)), hoje: iso(d) === iso(hoje) }; });
+  const dias = Array.from({ length: 7 }, (_, k) => { const d = somarDias(segunda, k); return { letra: SEMANA[k], numero: d.getDate(), treinou: estado.treinos.some((t) => t.data === iso(d)), hoje: iso(d) === iso(hoje) }; });
   const naSemana = dias.filter((d) => d.treinou).length;
 
   /* as últimas 8 semanas: dias ativos (constância) e toneladas levantadas (evolução) */
@@ -118,7 +118,6 @@ function Lista() {
   const dif = atualSemana.volume - anteriorSemana.volume;
 
   const totalSeries = (r: Rotina) => r.exercicios.reduce((t, x) => t + x.series, 0);
-  const colunaUtil = Math.min(width, larguraMax) - 40;   // a largura da pilha de pastas
 
   /* excluir um treino pela lixeira: o próprio sai da lista; o sugerido e o fixo ficam escondidos (perfil.treinosOcultos). Qualquer
      um sai, inclusive o último (pedido do dono, 2026-11-17). Dá para desfazer por 5 s. */
@@ -158,17 +157,18 @@ function Lista() {
       {/* a semana (sem treino salvo e sem histórico, ela some: o celular de exemplo fala sozinho) */}
       {rotinas.length || estado.treinos.length ? (
       <View style={st.semana}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <T tam={14} peso="500">Esta semana</T>
-          <T tam={13}>{naSemana} {naSemana === 1 ? 'treino' : 'treinos'}</T>
+        {/* desde 2026-12-18 (referência do dono): os dias como números grandes e finos, o nome do dia embaixo e um ponto nos
+            dias em que houve treino; hoje fica num contorno */}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <T tam={14} peso="300" cor={cores.texto2}>Esta semana</T>
+          <T tam={13} cor={cores.texto2}>{naSemana} {naSemana === 1 ? 'treino' : 'treinos'}</T>
         </View>
-        <View style={st.dias}>
+        <View style={st.dias} accessible accessibilityLabel={`Esta semana: ${dias.filter((d) => d.treinou).map((d) => d.letra).join(', ') || 'nenhum treino ainda'}`}>
           {dias.map((d, k) => (
-            <View key={k} style={{ alignItems: 'center', gap: 6 }}>
-              <View style={[st.dia, d.treinou && st.diaFeito, d.hoje && !d.treinou && st.diaHoje]}>
-                {d.treinou ? <Icone nome="ok" tamanho={16} cor="#ffffff" espessura={2.4} /> : null}
-              </View>
-              <T tam={11.5} peso={d.hoje ? '500' : '300'} style={{ opacity: d.hoje ? 1 : 0.7 }}>{d.letra}</T>
+            <View key={k} style={[st.dia, d.hoje && st.diaHoje]}>
+              <T tam={24} peso="200" style={{ lineHeight: 28, opacity: d.hoje || d.treinou ? 1 : 0.55 }}>{d.numero}</T>
+              <T tam={10.5} cor={cores.texto3}>{d.letra}</T>
+              <View style={[st.ponto, d.treinou && st.pontoFeito]} />
             </View>
           ))}
         </View>
@@ -178,7 +178,7 @@ function Lista() {
         <View style={st.divisor} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexShrink: 1 }}>
-            <T tam={24} peso="300">{serie === 'constancia' ? atualSemana.ativos : fmt(atualSemana.volume, 1)}</T>
+            <T tam={44} peso="200" style={{ lineHeight: 50 }}>{serie === 'constancia' ? atualSemana.ativos : fmt(atualSemana.volume, 1)}</T>
             <T tam={12} cor={cores.texto2} linhas={1}>{serie === 'constancia' ? (atualSemana.ativos === 1 ? 'dia ativo' : 'dias ativos') : 't levantadas'}</T>
           </View>
           <View style={st.alternar}>
@@ -202,12 +202,20 @@ function Lista() {
       ) : null}
 
       {/* os treinos da pessoa, em pastas empilhadas. Sem nenhum, o celular de exemplo com "Meus treinos" e o botão Novo treino */}
-      {rotinas.length ? <PilhaPastas
-        rotinas={rotinas} largura={colunaUtil} escolhida={escolhida}
-        aoEscolher={setEscolhida}
-        aoAbrir={(id) => { setEscolhida(id); setAberto(id); }}
-        arrasto={{ lixeira, podeExcluir, aoSobreLixeira: setSobreLixeira, aoJogarNaLixeira: excluir, aoCancelar: () => { setEscolhida(null); setSobreLixeira(false); } }}
-      /> : <TreinosVazio aoNovo={() => setEditor({ inicial: null })} />}
+      {rotinas.length ? (
+        <View style={{ marginTop: 22 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12 }}>
+            <T tam={22} peso="200">Seus treinos</T>
+            <T tam={12.5} cor={cores.texto3}>{rotinas.length} {rotinas.length === 1 ? 'treino' : 'treinos'}</T>
+          </View>
+          <CartoesTreino
+            rotinas={rotinas}
+            ultimaVez={(id) => { const d = ultimaData(id); return d ? haQuanto(d) : null; }}
+            aoAbrir={(id) => setAberto(id)}
+            aoNovo={() => setEditor({ inicial: null })}
+          />
+        </View>
+      ) : <TreinosVazio aoNovo={() => setEditor({ inicial: null })} />}
 
       {/* a pasta aberta: o treino com os exercícios e o botão de começar */}
       <Folha aberta={!!rotinaAberta} aoFechar={() => setAberto(null)} titulo={rotinaAberta?.nome}>
@@ -235,6 +243,10 @@ function Lista() {
             ))}
             <Botao titulo="Começar treino" icone="treino" aoPressionar={() => { const id = rotinaAberta.id; setAberto(null); iniciar(id); }} style={{ marginTop: 6 }} />
             {rotinaAberta.propria ? <Botao tipo="fantasma" titulo="Editar treino" aoPressionar={() => { setAberto(null); abrirEditar(rotinaAberta); }} /> : null}
+            {/* excluir (desde 2026-12-18 fica aqui; antes era arrastar a pasta até a lixeira). Dá para desfazer por 5 s */}
+            <Pressable accessibilityRole="button" onPress={() => { const id = rotinaAberta.id; setAberto(null); excluir(id); }} hitSlop={6} style={{ alignSelf: 'center', paddingVertical: 10, paddingHorizontal: 12 }}>
+              <T tam={13.5} cor={cores.erro}>Excluir treino</T>
+            </Pressable>
           </View>
         ) : null}
       </Folha>
@@ -507,11 +519,12 @@ function ConteudoResumo({ r, aoFechar }: { r: Resumo; aoFechar: () => void }) {
 
 const st = estilos(() => StyleSheet.create({
   /* lista */
-  semana: { marginTop: 18, padding: 16, borderRadius: 20, borderWidth: 1, borderColor: cores.linha, backgroundColor: cores.cartao },
-  dias: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 },
-  dia: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: cores.linha2 },
-  diaFeito: { backgroundColor: cores.destaqueForte, borderColor: cores.destaqueForte },
-  diaHoje: { borderColor: cores.destaque },
+  semana: { marginTop: 18, padding: 18, borderRadius: 28, backgroundColor: cores.cartao },
+  dias: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 12, marginHorizontal: -4 },
+  dia: { width: 42, alignItems: 'center', gap: 2, paddingTop: 6, paddingBottom: 8, borderRadius: 16, borderWidth: 1, borderColor: 'transparent' },
+  diaHoje: { borderColor: cores.linha2, backgroundColor: cores.cartao2 },
+  ponto: { width: 5, height: 5, borderRadius: 3, marginTop: 4, backgroundColor: cores.linha2 },
+  pontoFeito: { backgroundColor: '#c9ef7a' },
   hero: { marginTop: 14, padding: 20, borderRadius: 28, borderWidth: 1.5, borderColor: cores.destaqueForte, backgroundColor: cores.cartao },
   selo: { alignSelf: 'flex-start', paddingVertical: 5, paddingHorizontal: 12, borderRadius: 999, backgroundColor: cores.destaqueForte },
   metas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },

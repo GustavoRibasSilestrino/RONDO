@@ -4,7 +4,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
-from app.legal import MAIORIDADE
+from app.legal import IDADE_MINIMA, MAIORIDADE, MSG_IDADE_MINIMA
 
 # ---------- a senha nova (desde 2026-11-30, pedido do dono): os mesmos requisitos que o app e o site mostram ----------
 # (app/src/lib/forcaSenha.ts e vitrine/src/lib/forcaSenha.ts). Vale para criar a conta, trocar a senha e "Esqueci a senha";
@@ -31,6 +31,11 @@ def idade_em(nascimento: date, hoje: date) -> int:
     return hoje.year - nascimento.year - ((hoje.month, hoje.day) < (nascimento.month, nascimento.day))
 
 
+def abaixo_da_idade_minima(nascimento: date | None) -> bool:
+    """Conta de quem ainda não tem 14 anos. Contas antigas, sem data de nascimento, passam."""
+    return nascimento is not None and idade_em(nascimento, date.today()) < IDADE_MINIMA
+
+
 def conferir_cadastro(nascimento: date, aceita_termos: bool, aceita_privacidade: bool, responsavel: "ResponsavelIn | None", email: str):
     """Data de nascimento, aceite dos documentos e autorização do responsável de quem tem menos de 18 anos. Devolve o responsável
     (ou None, para adultos: não guardamos dados de responsável à toa)."""
@@ -39,6 +44,8 @@ def conferir_cadastro(nascimento: date, aceita_termos: bool, aceita_privacidade:
         raise ValueError("Data de nascimento inválida.")
     if not (aceita_termos and aceita_privacidade):
         raise ValueError("Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.")
+    if idade_em(nascimento, hoje) < IDADE_MINIMA:
+        raise ValueError(MSG_IDADE_MINIMA)
     if idade_em(nascimento, hoje) < MAIORIDADE:
         if not responsavel or not responsavel.autoriza:
             raise ValueError("Menores de 18 anos precisam da autorização de um responsável.")

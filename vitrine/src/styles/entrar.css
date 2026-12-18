@@ -166,3 +166,135 @@
 .senha-forca[data-nivel="media"] { --cor-forca: #ff9a5c; }
 .senha-forca[data-nivel="forte"], .senha-forca[data-nivel="muitoForte"] { --cor-forca: #3ddc97; }
 @media (prefers-reduced-motion: reduce) { .senha-forca li, .senha-tique, .senha-trilho div { transition: none; } }
+
+/* ===== visual do onboarding do fitfolio (pedido do dono em 2026-12-18: "siga o design desse site, com as mesmas fontes
+   finas") =====
+   Fundo quase preto; no computador a tela se divide em duas, a foto do mago na rocha à esquerda e o formulário à direita.
+   Títulos finos e grandes com as letras juntas (Archivo 450), texto cinza-claro, campos sem borda sobre um vidro bem leve,
+   cantos de 14px e o botão principal em pílula. Tudo alinhado à esquerda. */
+.entrar {
+  --ent-vidro: rgba(255, 255, 255, .055);
+  --ent-vidro-2: rgba(255, 255, 255, .085);
+  --ent-texto-2: #a7a8a2;
+  --ent-fino: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  display: grid; grid-template-columns: 1fr; overflow: clip; background: #020202;
+}
+.entrar-arte { display: none; }
+.entrar-lado { position: relative; min-width: 0; display: flex; flex-direction: column; min-height: 100svh; }
+
+.entrar-voltar { gap: .7rem; color: var(--ent-texto-2); font-size: .92rem; }
+.entrar-voltar svg { width: 18px; height: 18px; }
+.entrar-voltar-bola { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--ent-vidro); transition: background .2s; }
+.entrar-voltar:hover .entrar-voltar-bola { background: var(--ent-vidro-2); }
+.entrar-voltar:focus-visible { outline: none; }
+.entrar-voltar:focus-visible .entrar-voltar-bola { outline: 2px solid var(--verde-claro); outline-offset: 2px; }
+
+.entrar-palco {
+  align-items: stretch; flex: 1; justify-content: center;
+  width: min(100% - var(--gutter) * 2, 28.5rem); padding: 1.5rem 0 calc(2.5rem + env(safe-area-inset-bottom));
+}
+.entrar-rondin { width: 84px; height: 84px; margin: 0 0 1.1rem -6px; }
+.entrar-rondin video { width: 84px !important; height: 84px !important; }
+.entrar-rondin::before { width: 170px; height: 170px; background: radial-gradient(circle, rgba(34, 197, 94, .22), transparent 66%); }
+
+.entrar-fala {
+  max-width: 16ch; margin: 0; text-align: left; text-wrap: balance;
+  font: 450 clamp(2rem, 7.4vw, 2.65rem)/1.05 var(--ent-fino); letter-spacing: -.045em; color: #f4f4f1;
+}
+.entrar-legenda {
+  max-width: 34ch; margin: .8rem 0 0; text-align: left; text-wrap: pretty;
+  font: 400 .97rem/1.55 var(--font-body); color: var(--ent-texto-2);
+}
+
+/* o cartão deixa de ser caixa: o formulário fica direto no fundo */
+.entrar-cartao { margin-top: 1.8rem; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+.entrar-abas { margin-bottom: 1.2rem; padding: 4px; border: 0; border-radius: 999px; background: var(--ent-vidro); }
+.entrar-abas button { min-height: 44px; border-radius: 999px; color: var(--ent-texto-2); font: 500 .95rem/1 var(--font-body); }
+.entrar-abas button[aria-selected="true"] { background: rgba(255, 255, 255, .12); box-shadow: none; color: #fff; }
+.entrar-abas button:focus-visible { outline-color: var(--verde-claro); }
+
+.entrar-ou { color: #6f706b; font-size: .82rem; margin: 1.1rem 0 1rem; }
+.entrar-ou::before, .entrar-ou::after { background: rgba(255, 255, 255, .07); }
+
+.entrar-form { gap: 1rem; }
+.entrar-form-titulo { font: 450 1.9rem/1.08 var(--ent-fino); letter-spacing: -.04em; color: #f4f4f1; }
+.entrar-form-sub { color: var(--ent-texto-2); }
+.entrar-campo { gap: .45rem; }
+.entrar-campo label { color: #d9d9d4; font-size: .88rem; font-weight: 450; }
+.entrar-campo input {
+  height: 56px; padding: 0 1.05rem; border: 1px solid transparent; border-radius: 14px; background: var(--ent-vidro); font-weight: 400;
+}
+.entrar-campo input:hover { border-color: transparent; background: var(--ent-vidro-2); }
+.entrar-campo input:focus { border-color: rgba(169, 188, 168, .7); background: var(--ent-vidro-2); box-shadow: 0 0 0 4px rgba(169, 188, 168, .14); }
+.entrar-campo input[aria-invalid="true"] { border-color: #ff7d93; }
+.entrar-campo input:-webkit-autofill { box-shadow: 0 0 0 100px #121212 inset; }
+.entrar-campo-dica { color: #7d7e78; }
+.entrar-senha button { top: 6px; right: 6px; border-radius: 10px; }
+
+/* as caixinhas viram linhas de escolha, como as opções do fitfolio */
+.entrar-check {
+  grid-template-columns: 1fr 22px; gap: .9rem; align-items: center; padding: .95rem 1rem; border-radius: 14px;
+  background: var(--ent-vidro); color: #d9d9d4; font-size: .9rem; transition: background .2s;
+}
+.entrar-check:hover { background: var(--ent-vidro-2); }
+.entrar-check:has(input:checked) { background: rgba(169, 188, 168, .14); }
+.entrar-check input { order: 2; margin: 0; accent-color: #8fa58e; }
+.entrar-check span { order: 1; }
+.entrar-check a { color: #fff; }
+.entrar-responsavel { border: 0; border-radius: 16px; background: rgba(255, 255, 255, .03); }
+.entrar-responsavel legend { color: var(--verde-claro); }
+
+.entrar-esqueci, .entrar-troca button, .entrar-link { color: var(--verde-claro); }
+.entrar-enviar { min-height: 54px; margin-top: .5rem; border-radius: 999px; font-weight: 600; }
+.entrar-troca { color: var(--ent-texto-2); }
+.entrar-alerta { border: 0; border-radius: 14px; }
+.entrar-feito { justify-items: start; text-align: left; }
+.entrar-feito-titulo { font: 450 1.9rem/1.08 var(--ent-fino); letter-spacing: -.04em; }
+.entrar-nota { max-width: none; margin-top: 1.4rem; text-align: left; color: #6f706b; font-size: .82rem; }
+
+/* computador: as duas metades */
+@media (min-width: 960px) {
+  .entrar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .entrar-arte {
+    position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; justify-content: flex-end; gap: .9rem;
+    height: 100svh; padding: clamp(2rem, 4vw, 3.5rem); overflow: hidden; color: #fff;
+    background:
+      linear-gradient(180deg, rgba(2, 2, 2, .1) 40%, rgba(2, 2, 2, .78)),
+      linear-gradient(90deg, transparent 70%, #020202),
+      url("../assets/cenas/hero-rocha.webp") 72% 50% / cover no-repeat;
+  }
+  .entrar-arte-marca { width: 132px; height: auto; }
+  .entrar-topo .entrar-marca { display: none; }
+  .entrar-arte p { margin: 0; max-width: 13ch; text-wrap: balance; font: 450 clamp(2.4rem, 3.6vw, 3.4rem)/1 var(--ent-fino); letter-spacing: -.045em; color: rgba(255, 255, 255, .92); }
+  .entrar-topo { padding-inline: clamp(1.5rem, 4vw, 3.5rem); height: 76px; }
+  .entrar-palco { width: min(100% - 4rem, 28.5rem); }
+}
+@media (prefers-reduced-motion: reduce) { .entrar-check, .entrar-voltar-bola { transition: none; } }
+/* o aviso de proteção embaixo do botão (como no fitfolio) */
+.entrar-protegido {
+  margin-top: -.35rem; color: #7d7e78; font-size: .8rem; line-height: 1.45; text-align: center; text-wrap: balance;
+}
+.entrar-protegido svg { display: inline-block; width: 15px; height: 15px; margin-right: .4rem; vertical-align: -3px; }
+
+/* a pergunta da idade (14 anos ou mais), em cartões de escolha */
+.entrar-idade { display: grid; gap: .75rem; }
+.entrar-idade .entrar-form-sub { margin: -.2rem 0 .5rem; }
+.entrar-opcao {
+  display: grid; grid-template-columns: 44px 1fr 20px; align-items: center; gap: .9rem; width: 100%; min-height: 72px;
+  padding: .8rem 1rem .8rem .8rem; border-radius: 18px; background: var(--ent-vidro); color: #f4f4f1; text-align: left;
+  transition: background .2s, transform .2s;
+}
+.entrar-opcao:hover { background: var(--ent-vidro-2); }
+.entrar-opcao:active { transform: scale(.99); }
+.entrar-opcao:focus-visible { outline: 2px solid var(--verde-claro); outline-offset: 2px; }
+.entrar-opcao-icone { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: rgba(169, 188, 168, .13); color: var(--verde-claro); }
+.entrar-opcao-icone svg { width: 20px; height: 20px; }
+.entrar-opcao-numero { background: rgba(255, 255, 255, .06); color: #a7a8a2; font: 500 .95rem/1 var(--ent-fino); }
+.entrar-opcao-texto { display: grid; gap: .2rem; min-width: 0; }
+.entrar-opcao-texto b { font-weight: 550; font-size: 1rem; }
+.entrar-opcao-texto small { color: #8d8e88; font-size: .84rem; line-height: 1.35; }
+.entrar-opcao-seta { color: #6f706b; }
+.entrar-opcao-seta svg { width: 18px; height: 18px; }
+.entrar-bloqueado a.entrar-enviar { display: inline-flex; align-items: center; text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .entrar-opcao { transition: none; } }

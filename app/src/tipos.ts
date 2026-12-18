@@ -30,6 +30,7 @@ export type PerfilFit = {
   foco: string[];
   lesoes: string[];
   dia: string;              // movimento fora do treino
+  corpo?: string;           // o tipo de corpo que a pessoa escolheu na foto: magro, medio, grande ou pesado (desde 2026-12-18)
   criadoEm: string;         // ISO
   treinosOcultos?: string[]; // treinos sugeridos que a pessoa jogou na lixeira (ids de lib/treinoSugerido.ts)
   /* o cadastro já teve estas perguntas (saíram em 2026-11-10, só ficaram as essenciais): contas antigas ainda as têm */

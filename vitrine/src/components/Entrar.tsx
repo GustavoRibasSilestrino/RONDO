@@ -170,6 +170,34 @@ function ForcaSenha({ senha }: { senha: string }) {
   );
 }
 
+/* ---------- a idade mínima: 14 anos (backend/app/legal.py, IDADE_MINIMA; pedido do dono em 2026-12-18) ----------
+   Antes de entrar ou criar conta, a pessoa diz se tem 14 anos ou mais. Quem diz que não fica nesta tela (a resposta vale até
+   fechar a aba). Não é a trava de verdade: o servidor recusa o cadastro, o login e a sessão de quem tem menos de 14. */
+const IDADE_MINIMA = 14;
+const CHAVE_IDADE = "rondo.idade14";
+type RespostaIdade = "sim" | "nao" | null;
+const lerIdade = (): RespostaIdade => { try { const v = sessionStorage.getItem(CHAVE_IDADE); return v === "sim" || v === "nao" ? v : null; } catch { return null; } };
+
+const ICONE_OK = "M20 6L9 17l-5-5";
+function PerguntaIdade({ aoResponder }: { aoResponder: (r: "sim" | "nao") => void }) {
+  return (
+    <div className="entrar-idade" role="group" aria-labelledby="entrar-idade-titulo">
+      <h2 id="entrar-idade-titulo" className="entrar-form-titulo">Primeiro, a sua idade</h2>
+      <p className="entrar-form-sub">O RONDO é para pessoas com 14 anos ou mais. De 14 a 17, a conta precisa da autorização de um responsável.</p>
+      <button type="button" className="entrar-opcao" onClick={() => aoResponder("sim")}>
+        <span className="entrar-opcao-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={ICONE_OK} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+        <span className="entrar-opcao-texto"><b>Tenho 14 anos ou mais</b><small>Seguir para entrar ou criar a conta.</small></span>
+        <span className="entrar-opcao-seta" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+      </button>
+      <button type="button" className="entrar-opcao" onClick={() => aoResponder("nao")}>
+        <span className="entrar-opcao-icone entrar-opcao-numero" aria-hidden="true">13</span>
+        <span className="entrar-opcao-texto"><b>Ainda não tenho 14</b><small>Por enquanto, o RONDO não está disponível para você.</small></span>
+        <span className="entrar-opcao-seta" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+      </button>
+    </div>
+  );
+}
+
 /* ---------- o resto do cadastro: nascimento, responsável (menores de 18) e o aceite ---------- */
 type Extras = { nascimento: string; respNome: string; respEmail: string; respAutoriza: boolean; aceite: boolean; marketing: boolean };
 const EXTRAS: Extras = { nascimento: "", respNome: "", respEmail: "", respAutoriza: false, aceite: false, marketing: false };
@@ -186,6 +214,7 @@ function conferirExtras(v: Extras, emailDaPessoa: string): Erros {
   const e: Erros = {};
   const anos = idade(v.nascimento);
   if (anos === null || v.nascimento > hoje() || anos > 120) e.nascimento = "Informe a sua data de nascimento.";
+  else if (anos < IDADE_MINIMA) e.nascimento = "O RONDO é para pessoas com 14 anos ou mais.";
   else if (anos < 18) {
     if (v.respNome.trim().length < 2) e.respNome = "Informe o nome do responsável.";
     if (!/^\S+@\S+\.\S+$/.test(v.respEmail.trim())) e.respEmail = "Informe o e-mail do responsável.";
@@ -202,7 +231,8 @@ const dadosDe = (v: Extras): DadosDoCadastro => ({
 });
 
 function CamposDoCadastro({ prefixo, v, mudar, erros }: { prefixo: string; v: Extras; mudar: (p: Partial<Extras>) => void; erros: Erros }) {
-  const menor = (idade(v.nascimento) ?? 18) < 18 && v.nascimento <= hoje();
+  const anos = idade(v.nascimento) ?? 18;
+  const menor = anos >= IDADE_MINIMA && anos < 18 && v.nascimento <= hoje();
   return (
     <>
       <Campo
@@ -240,6 +270,17 @@ function focarErro(form: HTMLFormElement | null) {
   requestAnimationFrame(() => form?.querySelector<HTMLElement>('[aria-invalid="true"], .entrar-alerta')?.focus());
 }
 
+/* o aviso de proteção embaixo do botão, como no onboarding do fitfolio (pedido do dono em 2026-12-18). É verdade no servidor:
+   a senha é guardada com Argon2 (backend/app/seguranca.py) e os registros anotam só o número da conta, nunca e-mail ou senha */
+function Protegido() {
+  return (
+    <p className="entrar-protegido">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      Seus dados ficam protegidos e a sua senha não aparece em nenhum registro.
+    </p>
+  );
+}
+
 /* ---------- a tela ---------- */
 export default function Entrar() {
   const params = new URLSearchParams(location.search);
@@ -263,6 +304,8 @@ export default function Entrar() {
   const form = useRef<HTMLFormElement>(null);
   const caixaGoogle = useRef<HTMLDivElement>(null);
   const [googleFalhou, setGoogleFalhou] = useState(false);
+  const [idade14, setIdade14] = useState<RespostaIdade>(lerIdade);
+  const responderIdade = (r: "sim" | "nao") => { try { sessionStorage.setItem(CHAVE_IDADE, r); } catch { /* sem armazenamento: vale só nesta tela */ } setIdade14(r); };
 
   useEffect(() => { document.title = `${google || modo === "criar" ? "Criar conta" : "Entrar"} · RONDO`; }, [modo, google]);
 
@@ -294,7 +337,7 @@ export default function Entrar() {
   /* "Continuar com o Google": quem já tem conta entra direto; na primeira vez, completa o cadastro aqui mesmo */
   useEffect(() => {
     const el = caixaGoogle.current;
-    if (!el || feito || google || conta) return;
+    if (!el || feito || google || conta || idade14 !== "sim") return;
     let vivo = true;
     const desenhar = () => desenharBotaoGoogle(el, Math.min(400, Math.max(220, el.clientWidth)), async (idToken) => {
       setAlerta(null); setIndo(true);
@@ -311,7 +354,7 @@ export default function Entrar() {
     void desenhar();
     return () => { vivo = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [feito, google, conta]);
+  }, [feito, google, conta, idade14]);
 
   const enviarEntrar = async (ev: FormEvent) => {
     ev.preventDefault();
@@ -405,6 +448,19 @@ export default function Entrar() {
         </div>
       </div>
     );
+  } else if (idade14 === "nao") {
+    cartao = (
+      <div className="entrar-feito entrar-bloqueado" role="status">
+        <p className="entrar-feito-titulo">Ainda não dá, mas a gente te espera</p>
+        <p>O RONDO é para pessoas com 14 anos ou mais. Quando você fizer 14, é só voltar aqui para criar a sua conta.</p>
+        <div className="entrar-feito-acoes">
+          <a className="btn btn-primary entrar-enviar" href="/">Voltar ao site</a>
+          <button type="button" className="entrar-link" onClick={() => { try { sessionStorage.removeItem(CHAVE_IDADE); } catch { /* nada */ } setIdade14(null); }}>Respondi errado</button>
+        </div>
+      </div>
+    );
+  } else if (idade14 !== "sim") {
+    cartao = <PerguntaIdade aoResponder={responderIdade} />;
   } else if (google) {
     cartao = (
       <form ref={form} className="entrar-form" onSubmit={enviarGoogle} noValidate aria-labelledby="entrar-google-titulo">
@@ -414,6 +470,7 @@ export default function Entrar() {
         <Campo id="google-nome" rotulo="Nome" autoComplete="name" required maxLength={120} value={nome} onChange={digitar(setNome, "nome")} erro={erros.nome} dica="É o nome que aparece no RONDO." />
         <CamposDoCadastro prefixo="google" v={extras} mudar={mudarExtras} erros={erros} />
         <Btn type="submit" className="entrar-enviar" disabled={indo}>{indo ? "Criando a conta..." : "Criar conta"}</Btn>
+              <Protegido />
         <button type="button" className="entrar-link" onClick={() => { setGoogle(null); setErros({}); setAlerta(null); }}>Usar outro jeito de entrar</button>
       </form>
     );
@@ -441,6 +498,7 @@ export default function Entrar() {
               ) : null}
               <a className="entrar-esqueci" href={APP_ENTRAR}>Esqueci a senha</a>
               <Btn type="submit" className="entrar-enviar" disabled={indo}>{indo ? "Entrando..." : "Entrar"}</Btn>
+              <Protegido />
               <p className="entrar-troca">Ainda não tem conta? <button type="button" onClick={() => trocar("criar")}>Criar conta</button></p>
             </form>
           ) : (
@@ -451,6 +509,7 @@ export default function Entrar() {
               <CampoSenha id="criar-senha" name="nova-senha" rotulo="Senha" nova required value={senha} onChange={digitar(setSenha, "senha")} erro={erros.senha} />
               <CamposDoCadastro prefixo="criar" v={extras} mudar={mudarExtras} erros={erros} />
               <Btn type="submit" className="entrar-enviar" disabled={indo}>{indo ? "Criando a conta..." : "Criar conta"}</Btn>
+              <Protegido />
               <p className="entrar-troca">Já tem conta? <button type="button" onClick={() => trocar("entrar")}>Entrar</button></p>
             </form>
           )}
@@ -461,9 +520,15 @@ export default function Entrar() {
 
   return (
     <div className="entrar">
+      {/* no computador, a metade esquerda é a foto (como no onboarding do fitfolio, pedido do dono em 2026-12-18) */}
+      <aside className="entrar-arte" aria-hidden="true">
+        <Nome className="entrar-arte-marca" />
+        <p>Vença o você de ontem.</p>
+      </aside>
+      <div className="entrar-lado">
       <header className="entrar-topo">
         <a className="entrar-voltar" href={volta.caminho}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <span className="entrar-voltar-bola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
           {volta.rotulo}
         </a>
         <a className="entrar-marca" href="/" aria-label="RONDO, página inicial"><Nome /></a>
@@ -480,6 +545,7 @@ export default function Entrar() {
         <section className="entrar-cartao" aria-label="Sua conta do RONDO">{cartao}</section>
         <p className="entrar-nota">A conta é a mesma do app do RONDO: entrou aqui, já está entrado lá.</p>
       </main>
+      </div>
     </div>
   );
 }
