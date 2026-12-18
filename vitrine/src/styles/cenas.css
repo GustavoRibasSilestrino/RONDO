@@ -5,11 +5,9 @@
 
 /* primeira tela: desde 2026-12-18 a foto é o mascote de chapéu de mago correndo na pista entre as montanhas, ao pôr do sol
    (hero-pista, imagem do dono; antes era a floresta com o nome RONDO de folhagem, hero-floresta, que continua na pasta).
-   O mascote fica à direita (de ~60% a ~80% da largura), o céu no terço de cima, onde mora o nome RONDO (.hero-nome), e o
-   título fica embaixo à esquerda, sobre a pista. No pé da tela entra a faixa de nuvens (.hero-nuvens), que emenda no preto.
-   --nuvem-h é a altura da faixa; ela sobe por cima da foto em 45% dessa altura, e o texto fica acima dela. */
+   O mascote fica à direita (de ~60% a ~80% da largura), o céu no terço de cima, e o
+   título fica embaixo à esquerda, sobre a pista. Logo abaixo da primeira tela vem a passagem de nuvens (.hero-nuvens). */
 .hero {
-  --nuvem-h: clamp(13rem, 34vw, 30rem);
   background:
     linear-gradient(180deg, rgba(2, 2, 2, .3) 0%, rgba(2, 2, 2, 0) 20%),
     linear-gradient(90deg, rgba(12, 12, 8, .62) 0%, rgba(12, 12, 8, .34) 34%, rgba(12, 12, 8, 0) 60%),
@@ -21,7 +19,7 @@
    a foto a cobre inteira. O bloco de texto mora no pé, logo acima das nuvens; um véu à esquerda e embaixo dele ajuda a leitura. */
 @media (min-width: 961px) {
   .hero {
-    height: 100svh; min-height: 34rem; padding-bottom: calc(var(--nuvem-h) * .3 + clamp(1rem, 3svh, 2rem));
+    height: 100svh; min-height: 34rem; padding-bottom: clamp(1.6rem, 5svh, 3rem);
     background:
       linear-gradient(180deg, rgba(2, 2, 2, .34) 0, rgba(2, 2, 2, 0) 16%),
       radial-gradient(54% 56% at 14% 78%, rgba(8, 8, 4, .7) 0%, rgba(8, 8, 4, .32) 55%, rgba(8, 8, 4, 0) 80%),
@@ -34,34 +32,36 @@
   .hero-texto .lead { margin-top: clamp(.6rem, 1.6svh, 1.2rem); }
   .hero-cta { margin-top: clamp(1rem, 2.6svh, 1.8rem); }
 }
-/* o nome RONDO no céu (2026-12-18, pedido do dono: "o nome do site na primeira tela, numa fonte bem bonita"): Cinzel, as
-   letras clássicas das inscrições em pedra, que combinam com os estandartes e o mago da foto. Creme quente da luz do pôr do sol,
-   com uma sombra dourada justa e outra larga e escura para ler sobre as nuvens claras. */
-.hero-nome {
-  position: absolute; z-index: 1; left: 0; right: 0; top: calc(var(--nav-h) + clamp(.4rem, 3.5svh, 2.6rem)); margin: 0;
-  text-align: center; pointer-events: none; user-select: none;
-  font: 700 clamp(3.6rem, 12.5vw, 11.5rem)/.9 "Cinzel Variable", "Cinzel", Georgia, serif; letter-spacing: .12em; padding-left: .12em;
-  color: #fff3d4;
-  text-shadow: 0 .03em 0 rgba(122, 78, 12, .75), 0 .06em .12em rgba(40, 28, 6, .5), 0 .12em .6em rgba(20, 16, 4, .45);
-}
-@media (max-width: 960px) and (max-aspect-ratio: 4/5) {
-  .hero-nome { top: calc(var(--nav-h) + 1.6rem); font-size: 16vw; }
-}
-/* as nuvens: duas faixas que se repetem na largura, a de trás um pouco mais alta e mais apagada; as duas terminam no preto,
-   que emenda no fundo preto da seção seguinte. A faixa sobe 45% da altura dela por cima da foto. */
+/* a passagem de nuvens (desde 2026-12-18), por cima do pé da primeira tela. Parada, nada aparece (Hero.tsx a empurra para
+   baixo, sobre o começo preto da lojinha e fora da tela).
+   Ao rolar (Hero.tsx), cada peça sobe mais rápido que a página, na velocidade do seu data-vel: as nuvens soltas, grandes e
+   espalhadas na largura, passam por cima da foto; atrás delas vem a faixa da frente, que escurece até o preto e emenda no
+   fundo preto da seção seguinte. As faixas andam devagar (quase junto da página), para o preto delas chegar colado no
+   começo da lojinha: as nuvens puxam a segunda tela, sem um vão preto no meio. */
 .hero-nuvens {
-  --nuvem-h: clamp(13rem, 34vw, 30rem);
-  position: relative; z-index: 2; height: var(--nuvem-h); margin-top: calc(var(--nuvem-h) * -.45); margin-bottom: -1px;
-  pointer-events: none; overflow: hidden;
+  --faixa-h: clamp(30rem, 70vw, 64rem);   /* a altura da muralha (a imagem tem 1,6 de largura por 1 de altura) */
+  position: relative; z-index: 2; height: var(--faixa-h); margin: calc(var(--faixa-h) * -1) 0 -1px; pointer-events: none;
+  clip-path: inset(-300vh 0 -300vh 0);   /* corta só as laterais: as nuvens largas não criam rolagem para o lado */
 }
-.hero-nuvens span { position: absolute; left: 0; right: 0; will-change: transform; background-repeat: repeat-x; }
-.hero-nuvens-tras {
-  top: -6%; bottom: 30%;
-  background: url("../assets/cenas/nuvens-tras.webp") 30% 100% / auto 100% repeat-x;
-}
-.hero-nuvens-frente { top: 0; height: 100%; background: url("../assets/cenas/nuvens-frente.webp") 0 100% / auto 100% repeat-x; }
-/* o preto continua embaixo da faixa da frente: ela sobe com a rolagem sem descobrir nada */
-.hero-nuvens-frente::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 40%; background: #000; }
+.hero-nuvens > * { position: absolute; will-change: transform; }
+.hero-nuvens-tras, .hero-nuvens-frente { left: 0; right: 0; top: 0; height: 100%; background-repeat: repeat-x; }
+.hero-nuvens-tras { background: url("../assets/cenas/nuvens-tras.webp") 30% 100% / auto 100% repeat-x; }
+/* a da frente é a muralha (desde 2026-12-18, pedido do dono: "nuvens densas, sem ver o fundo, maiores e mais juntas"):
+   seis fileiras de nuvens empilhadas e sobrepostas, as de baixo na frente e mais escuras, e o pé no preto puro.
+   Montada por código a partir das nuvens do dono (nuvens-muralha.webp). */
+.hero-nuvens-frente { background: url("../assets/cenas/nuvens-muralha.webp") 0 100% / auto 100% repeat-x; }
+.hero-nuvens-tras { height: 62%; }
+/* o preto continua embaixo das duas faixas: elas sobem com a rolagem sem descobrir nada */
+.hero-nuvens-tras::after, .hero-nuvens-frente::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 2px); height: 24px; background: #000; }
+/* as nuvens soltas: largas (de 30% a 95% da tela), espalhadas de um lado ao outro; as de trás um pouco mais escuras */
+.nuvem { display: block; height: auto; max-width: none; user-select: none; }
+.n-a { width: max(88vw, 34rem); right: -24vw; top: -2%; }
+.n-b { width: max(120vw, 46rem); left: -34vw; top: 6%; }
+.n-c { width: max(54vw, 22rem); left: 30vw; top: 12%; }
+.n-d { width: max(70vw, 28rem); left: 8vw; top: -4%; filter: brightness(.86) saturate(.9); }
+.n-e { width: max(64vw, 26rem); right: -6vw; top: 4%; filter: brightness(.78) saturate(.85); }
+.n-f { width: max(60vw, 24rem); left: -18vw; top: 10%; filter: brightness(.8); transform: scaleX(-1); }
+.n-g { width: max(48vw, 20rem); right: 22vw; top: 14%; filter: brightness(.7); }
 .hero-texto .lead { text-shadow: 0 1px 16px rgba(12, 12, 12, .8); }
 /* sombra no título da primeira tela, nas duas linhas (pedido do dono em 2026-11-19): uma sombra justa, que destaca as letras
    (a de pixel art e a fina) sobre a foto clara, e um halo largo */
@@ -88,7 +88,7 @@
 @media (max-width: 960px) and (max-aspect-ratio: 4/5) {
   .hero {
     display: flex; flex-direction: column;
-    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--nuvem-h) * .3 + clamp(1rem, 3svh, 2rem));
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(1.6rem, 5svh, 3rem));
     background:
       linear-gradient(180deg, rgba(2, 2, 2, .3) 0, rgba(2, 2, 2, 0) 12%, rgba(2, 2, 2, 0) 38%, rgba(30, 14, 8, .8) 52%, #1e0e08 58%, #120805 100%),
       url("../assets/cenas/hero-pista.webp") 78% 0 / auto 58% no-repeat,
@@ -123,4 +123,18 @@
   background:
     linear-gradient(180deg, var(--bg) 0%, rgba(5, 5, 7, .55) 30%, rgba(5, 5, 7, .55) 62%, var(--bg) 100%),
     url("../assets/cenas/serra-noite.webp") center 55% / cover no-repeat;
+}
+
+/* o título da primeira tela no estilo do título do Fitfolio (pedido do dono, 2026-12-18): Archivo em peso 650, letras bem
+   juntas e linhas apertadas; a primeira linha em creme claro, a segunda num cinza quente, e a palavra "ontem" escrita à mão
+   em Caveat, um pouco maior. Vale em todas as telas (fica no fim do arquivo para passar por cima de hero.css e acabamento.css). */
+.hero .hero-title, .hero .hero-title .trail {
+  font-family: "Archivo Variable", "Archivo", system-ui, sans-serif; font-weight: 650; font-style: normal;
+  letter-spacing: -.04em; line-height: 1.08;
+}
+.hero .hero-title { color: #f6f5ef; }
+.hero .hero-title .trail { color: #c9c8bd; }
+.hero .hero-mao {
+  font-family: "Caveat", "Segoe Print", cursive; font-weight: 500; font-style: normal; font-size: 1.12em;
+  letter-spacing: 0; color: #f6f5ef; padding-inline: .04em .02em;
 }

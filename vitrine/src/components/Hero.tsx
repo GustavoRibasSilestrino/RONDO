@@ -5,27 +5,55 @@ import { APP_CRIAR } from "../lib/rotas";
 import { reduceMotion } from "../lib/util";
 import { Btn } from "./ui";
 
-/* Topo: tela cheia com a foto do mascote correndo na pista entre as montanhas (imagem do dono, desde 2026-12-18), o nome
-   RONDO no céu em Cinzel e o título à esquerda. No pé, uma faixa de nuvens douradas (as nuvens do dono, montadas em
-   assets/cenas/nuvens-frente.webp e nuvens-tras.webp) que escurece até o preto e emenda na seção seguinte, de fundo preto.
-   Ao rolar, as nuvens sobem mais rápido que a página e cobrem a foto. */
+/* Topo: tela cheia com a foto do mascote correndo na pista entre as montanhas (imagem do dono, desde 2026-12-18) e o título
+   à esquerda. Logo abaixo da primeira tela vem a passagem de nuvens (as nuvens do dono, em assets/cenas): parada, ela fica
+   fora da tela e nada aparece; ao rolar, nuvens grandes e espalhadas sobem mais rápido que a página, cobrem a foto e trazem
+   atrás delas a faixa que escurece até o preto, emendada na seção seguinte (pedido do dono, 2026-12-18: "que apareça só
+   enquanto eu rolar, e que as nuvens venham puxando a segunda tela"). O nome RONDO grande no céu saiu no mesmo dia. */
+import nuvem1 from "../assets/cenas/nuvem-1.webp";
+import nuvem2 from "../assets/cenas/nuvem-2.webp";
+import nuvem3 from "../assets/cenas/nuvem-3.webp";
+import nuvem4 from "../assets/cenas/nuvem-4.webp";
+import nuvem5 from "../assets/cenas/nuvem-5.webp";
+
+/* as nuvens soltas: a imagem, a classe (posição e tamanho no CSS) e a velocidade (quanto ela sobe por pixel rolado) */
+const NUVENS: [string, string, number][] = [
+  [nuvem2, "n-a", 0.85], [nuvem1, "n-b", 0.62], [nuvem5, "n-c", 0.74], [nuvem3, "n-d", 0.5],
+  [nuvem4, "n-e", 0.4], [nuvem3, "n-f", 0.68], [nuvem5, "n-g", 0.32],
+];
 export function Hero() {
   const raiz = useRef<HTMLElement>(null);
   /* GSAP: a entrada em sequência (título, frase, botões). Só na primeira vez: de volta da loja, já está tudo no lugar */
   useLayoutEffect(() => {
     if (reduceMotion || !raiz.current) return;
     const nuvens = raiz.current.nextElementSibling;
-    /* as nuvens sobem com a rolagem (a da frente mais que a de trás) */
+    /* A passagem fica por cima do pé da foto. Parada, tudo nela está empurrado para baixo da borda da foto, sobre o
+       começo da lojinha, fora da tela (nada aparece). Ao rolar: as faixas sobem até o lugar delas e o preto encosta no começo da lojinha (as nuvens puxam
+       a segunda tela); as nuvens soltas sobem mais rápido, cada uma na sua velocidade, por cima da foto. */
     const ctxNuvens = gsap.context(() => {
-      const rolagem = { trigger: raiz.current, start: "top top", end: "bottom top", scrub: true };
-      gsap.to(".hero-nuvens-frente", { yPercent: -22, ease: "none", scrollTrigger: rolagem });
-      gsap.to(".hero-nuvens-tras", { yPercent: -10, ease: "none", scrollTrigger: { ...rolagem } });
+      if (!nuvens) return;
+      const alt = () => (nuvens as HTMLElement).offsetHeight;
+      const tela = () => window.innerHeight;
+      const rolagem = (fim: () => number) =>
+        ({ trigger: raiz.current, start: "top top", end: () => `+=${fim()}`, scrub: 0.4, invalidateOnRefresh: true });
+      nuvens.querySelectorAll<HTMLElement>("[data-vel]").forEach((el) => {
+        const vel = Number(el.dataset.vel);
+        if (el.dataset.faixa != null) {
+          /* a faixa nasce com o topo na borda de baixo da foto e sobe mais rápido que a página (1,8 px por px rolado):
+             as nuvens dela passam logo para cima da foto, sem deixar aparecer o preto da lojinha entre elas */
+          gsap.fromTo(el, { y: () => alt() }, { y: () => -alt() * vel, ease: "none", scrollTrigger: rolagem(() => alt() * (1 + vel) / 1.8) });
+        } else {
+          /* as soltas andam grudadas na muralha, formando a crista dela (pedido do dono, 2026-12-18: nuvens densas, sem
+             vão para ver o fundo): as da frente no mesmo ritmo, as de trás um pouco à frente, crescendo por trás da crista */
+          const ritmo = 1.8 + (el.dataset.frente != null ? 0 : vel * 0.5);
+          const fim = () => alt() * (ritmo / 1.8 - 1);
+          gsap.fromTo(el, { y: () => alt() }, { y: () => -fim(), ease: "none", scrollTrigger: rolagem(() => (alt() + fim()) / ritmo) });
+        }
+      });
     }, nuvens ?? undefined);
     if (!primeiraTela()) return () => ctxNuvens.revert();
     const ctx = gsap.context(() => {
       gsap.timeline({ defaults: { ease: "power3.out" } })
-        /* o nome nasce do céu: clareia e as letras se aproximam */
-        .from(".hero-nome", { opacity: 0, letterSpacing: "0.34em", duration: 1.8, ease: "expo.out", clearProps: "opacity,letterSpacing" }, 0)
         .from(".hero-title .ln", { yPercent: 40, opacity: 0, duration: 1, stagger: 0.14, clearProps: "transform,opacity" }, 0.15)
         .from(".hero-texto .lead", { y: 24, opacity: 0, duration: 0.9, clearProps: "transform,opacity" }, 0.55)
         /* os botões já nascem no lugar certo, os dois juntos: só clareiam (antes subiam 20 px um depois do outro, e o
@@ -39,13 +67,12 @@ export function Hero() {
     <>
     <section className="hero" id="inicio" ref={raiz}>
       <div className="hero-grao" aria-hidden="true" />
-      <p className="hero-nome" aria-hidden="true">RONDO</p>
 
       <div className="wrap hero-in hero-grade">
         <div className="hero-texto">
           <h1 className="hero-title" aria-label="Vença o você de ontem.">
-            <span className="ln titulo-pixel">Vença o você</span>
-            <span className="ln trail">de ontem.</span>
+            <span className="ln">Vença o você</span>
+            <span className="ln trail">de <em className="hero-mao">ontem</em>.</span>
           </h1>
           <p className="lead">Treino, dieta, constância e comunidade em um só app, e recados de voz para o seu eu do futuro.</p>
           <div className="hero-cta">
@@ -56,10 +83,12 @@ export function Hero() {
       </div>
 
     </section>
-    {/* a passagem para a seção de baixo: duas faixas de nuvens que terminam no preto */}
+    {/* a passagem para a seção de baixo: nuvens soltas e duas faixas que terminam no preto */}
     <div className="hero-nuvens" aria-hidden="true">
-      <span className="hero-nuvens-tras" />
-      <span className="hero-nuvens-frente" />
+      <span className="hero-nuvens-tras" data-faixa="" data-vel="0.3" />
+      {NUVENS.slice(3).map(([src, cls, vel]) => <img key={cls} className={`nuvem ${cls}`} src={src} alt="" data-vel={vel} decoding="async" />)}
+      <span className="hero-nuvens-frente" data-faixa="" data-vel="0" />
+      {NUVENS.slice(0, 3).map(([src, cls, vel]) => <img key={cls} className={`nuvem ${cls}`} src={src} alt="" data-vel={vel} data-frente="" decoding="async" />)}
     </div>
     </>
   );

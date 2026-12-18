@@ -10,9 +10,10 @@ import { adiantar, interceptarLinks, primeiraTela, rolagemGuardada, useRota } fr
 import "@fontsource-variable/bricolage-grotesque/opsz.css";
 /* letras de pixel da loja de browniezinhos (só baixam onde são usadas) */
 import "@fontsource-variable/pixelify-sans/index.css";
-import "@fontsource-variable/cinzel/index.css";   // o nome RONDO da primeira tela (2026-12-18)
 import "@fontsource/press-start-2p/latin-400.css";
 import "@fontsource/press-start-2p/latin-ext-400.css";
+import "@fontsource-variable/archivo/wght.css";   // o título da primeira tela, no estilo do Fitfolio (2026-12-18)
+import "@fontsource/caveat/latin-500.css";          // a palavra escrita à mão no mesmo título
 import "./styles/base.css";
 import "./styles/layout.css";
 import "./styles/components.css";
