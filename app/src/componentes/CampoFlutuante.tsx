@@ -49,7 +49,7 @@ export const CampoFlutuante = forwardRef<CampoRef, Props>(function CampoFlutuant
 
   return (
     <View>
-      <View style={[st.caixa, !naTelaEscura && st.caixaClara, alto && st.caixaAlta, foco && st.caixaFoco, foco && !naTelaEscura && { borderColor: coresClaras.destaque, backgroundColor: `rgba(${coresClaras.tinta},0.04)` }, !!erro && { borderColor: cores.erro }]}>
+      <View style={[st.caixa, naTelaEscura && st.caixaEscura, !naTelaEscura && st.caixaClara, alto && st.caixaAlta, foco && st.caixaFoco, foco && naTelaEscura && st.caixaEscuraFoco, foco && !naTelaEscura && { borderColor: coresClaras.destaque, backgroundColor: `rgba(${coresClaras.tinta},0.04)` }, !!erro && { borderColor: cores.erro }]}>
         {icone ? (
           <View style={[st.icone, alto && { alignSelf: 'flex-start', marginTop: 20 }]}>
             <Icone nome={icone} tamanho={18} cor={corIcone} />
@@ -61,6 +61,7 @@ export const CampoFlutuante = forwardRef<CampoRef, Props>(function CampoFlutuant
             numberOfLines={1}
             style={[
               st.rotulo,
+              naTelaEscura && !alto && st.rotuloEscuro,
               {
                 color: corRotulo,
                 transform: [
@@ -78,7 +79,7 @@ export const CampoFlutuante = forwardRef<CampoRef, Props>(function CampoFlutuant
             accessibilityLabel={rotulo}
             selectionColor={cores.destaque}
             placeholderTextColor={cores.placeholder}
-            style={[st.entrada, { color: cores.texto }, alto && st.entradaAlta, style]}
+            style={[st.entrada, { color: cores.texto }, naTelaEscura && st.entradaEscura, alto && st.entradaAlta, style]}
             onFocus={(e) => { setFoco(true); onFocus?.(e); }}
             onBlur={(e) => { setFoco(false); onBlur?.(e); }}
             {...resto}
@@ -105,6 +106,11 @@ const st = estilos(() => StyleSheet.create({
     height: 46, flexDirection: 'row', alignItems: 'center', paddingLeft: 13, paddingRight: 4,
     borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.03)',
   },
+  /* nas telas escuras do RONDIN: um vidro mais alto, sem contorno, que só acende de leve no foco (2026-12-18) */
+  caixaEscura: { height: 56, borderRadius: 16, paddingLeft: 16, borderColor: 'transparent', backgroundColor: 'rgba(255,255,255,0.055)' },
+  caixaEscuraFoco: { borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(255,255,255,0.08)' },
+  rotuloEscuro: { top: 18 },
+  entradaEscura: { height: 56, paddingTop: 18, fontSize: 15.5 },
   caixaAlta: { height: undefined, minHeight: 112, alignItems: 'stretch' },
   caixaFoco: { borderColor: `rgba(${escuro.tom},0.7)`, backgroundColor: 'rgba(255,255,255,0.04)' },
   caixaClara: { borderColor: `rgba(${coresClaras.tinta},0.16)`, backgroundColor: `rgba(${coresClaras.tinta},0.06)` },   // o véu acompanha o tema (branco no escuro)
