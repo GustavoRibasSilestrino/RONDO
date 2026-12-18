@@ -390,78 +390,107 @@ html:has(dialog.abre[open]) { overflow: hidden; }
 
 /* ---------- a divulgação na página inicial (LojaPromo.tsx) ----------
    Desde 2026-12-18 (pedido do dono, a partir de uma vitrine de potes que giram numa roda): o convite centralizado no alto e,
-   embaixo, um grande disco roxo com o nome da loja escrito em volta da borda; sobre ele, a roda de vinte mascotes, cada um
-   inclinado no sentido dela, que gira ao rolar a página. Geometria: --R é o raio da roda (do centro dela até o meio de cada
-   mascote), --item o tamanho de cada mascote; o centro da roda fica abaixo do palco e só o arco de cima aparece. */
-.lojinha {
-  position: relative; overflow: hidden; background: #000;   /* fundo preto (pedido do dono, 2026-11-26) */
-  color: var(--lj-tinta); font-family: var(--lj-letra); text-align: center;
-}
-/* as estrelinhas de pixel do céu, só no alto, apagando para baixo */
+   embaixo, um grande disco com o nome da loja escrito em volta; sobre ele, a roda de vinte mascotes, cada um inclinado no
+   sentido dela, que gira ao rolar a página. No mesmo dia (pedido do dono: "as fontes iguais às da primeira tela e o carrossel
+   mais moderno"): o texto saiu da letra de pixel para as letras da primeira tela, e a roda ganhou cara de vitrine moderna (o
+   disco liso com a borda de luz, um halo na cor da raridade atrás de cada mascote, a etiqueta de preço em vidro, os mascotes
+   flutuando devagar e, no computador, os outros apagando quando o mouse para num deles). Geometria: --R é o raio da roda (do
+   centro dela até o meio de cada mascote), --item o tamanho de cada mascote; o centro da roda fica abaixo do palco e só o
+   arco de cima aparece. */
+.lojinha { position: relative; overflow: hidden; background: #000; color: #f6f5ef; text-align: center; }   /* fundo preto (pedido do dono, 2026-11-26) */
+/* um brilho violeta bem apagado subindo do disco */
 .lojinha::before {
-  content: ""; position: absolute; inset: 0 0 40%; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='220' shape-rendering='crispEdges'%3E%3Cg fill='%23fff4dc'%3E%3Crect x='14' y='22' width='2' height='2' opacity='.7'/%3E%3Crect x='88' y='64' width='3' height='3' opacity='.45'/%3E%3Crect x='170' y='18' width='2' height='2' opacity='.55'/%3E%3Crect x='226' y='96' width='2' height='2' opacity='.8'/%3E%3Crect x='42' y='150' width='3' height='3' opacity='.35'/%3E%3Crect x='132' y='182' width='2' height='2' opacity='.6'/%3E%3Crect x='204' y='160' width='2' height='2' opacity='.4'/%3E%3C/g%3E%3Cg fill='%23ffd75a'%3E%3Crect x='118' y='112' width='2' height='2' opacity='.6'/%3E%3Crect x='246' y='30' width='2' height='2' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 260px 220px;
-  -webkit-mask-image: linear-gradient(180deg, #000 20%, transparent); mask-image: linear-gradient(180deg, #000 20%, transparent);
-  opacity: .55;
+  content: ""; position: absolute; inset: auto 0 0; height: 70%; pointer-events: none;
+  background: radial-gradient(60% 70% at 50% 100%, rgba(124, 58, 237, .22), transparent 70%);
 }
-.lojinha-topo { position: relative; z-index: 2; width: min(100% - var(--gutter) * 2, 46rem); margin-inline: auto; padding-top: clamp(3rem, 6vw, 5rem); }
-.lojinha h2 { margin-bottom: 1.1rem; font: 700 clamp(2rem, 4.6vw, 3.6rem)/1.06 var(--lj-letra); color: var(--lj-ouro-claro); text-wrap: balance; text-shadow: .045em .055em 0 #8a3f0c; }
-.lojinha h2 span { color: #d9b0ff; text-shadow: .045em .055em 0 #4a1d7c; }   /* o RONDO na cor da marca */
-.lojinha-topo > p { max-width: 42ch; margin: 0 auto 1.8rem; font-size: 1.125rem; line-height: 1.55; color: var(--lj-tinta-2); text-wrap: pretty; }
-.lojinha-topo > .lojinha-nota { margin: 1.1rem auto 0; font-size: .95rem; }
-.lojinha-nota b { font-weight: 700; color: var(--lj-ouro-claro); }
-/* a setinha de pixel no botão */
-.lojinha-btn { grid-auto-flow: column; gap: .85rem; }
-.lojinha-btn svg { width: 7px; height: 10px; fill: currentColor; shape-rendering: crispEdges; transition: translate .16s steps(2); }
-.lojinha-btn:hover svg { translate: 4px 0; }
+.lojinha-topo { position: relative; z-index: 2; width: min(100% - var(--gutter) * 2, 48rem); margin-inline: auto; padding-top: clamp(3rem, 6vw, 5rem); }
+/* o título igual ao da primeira tela: Archivo 650, letras juntas, a segunda linha em cinza quente, uma palavra à mão */
+.lojinha h2 {
+  margin-bottom: 1.2rem; font-family: "Archivo Variable", "Archivo", system-ui, sans-serif; font-weight: 650;
+  font-size: clamp(2.3rem, 5.2vw, 4.4rem); line-height: 1.08; letter-spacing: -.04em; color: #f6f5ef; text-wrap: balance;
+}
+.lojinha h2 .ln { display: block; }
+.lojinha h2 .trail { color: #c9c8bd; text-shadow: none; }   /* sem o rastro que a classe .trail ganha nos outros títulos */
+.lojinha-mao { font-family: "Caveat", "Segoe Print", cursive; font-weight: 500; font-style: normal; font-size: 1.14em; letter-spacing: 0; color: #f6f5ef; padding-inline: .04em .02em; }
+.lojinha-topo > p { max-width: 40ch; margin: 0 auto 1.8rem; font-family: var(--font-body); font-size: clamp(.98rem, 1.2vw, 1.1rem); font-weight: 300; line-height: 1.65; color: rgba(255, 255, 255, .8); text-wrap: pretty; }
+.lojinha-topo > .lojinha-nota { margin: 1.1rem auto 0; font-size: .9rem; color: rgba(255, 255, 255, .6); }
+.lojinha-nota b { font-weight: 600; color: #f6f5ef; }
 
 /* o palco */
 .lojinha-palco {
   --R: clamp(25rem, 64vw, 72rem);
   --item: clamp(8rem, 15vw, 15rem);
   --centro: calc(var(--item) * .78 + var(--R));   /* do alto do palco até o centro da roda */
-  position: relative; z-index: 1; display: block; height: calc(var(--item) * 1.2 + var(--R) * .4); margin-top: clamp(1.5rem, 4vw, 3rem);
+  position: relative; z-index: 1; display: block; height: calc(var(--item) * 1.25 + var(--R) * .4); margin-top: clamp(1.5rem, 4vw, 3rem);
   color: inherit; text-decoration: none; cursor: pointer;
 }
-/* o disco: a borda dele passa logo abaixo dos pés dos mascotes */
+/* o disco: escuro e liso, com uma borda fina de luz violeta e um anel interno; a borda passa logo abaixo dos pés */
 .lojinha-disco {
   position: absolute; left: 50%; top: var(--centro); width: calc((var(--R) - var(--item) * .3) * 2); aspect-ratio: 1; translate: -50% -50%;
   border-radius: 50%; pointer-events: none;
   background:
-    radial-gradient(circle at 50% 8%, rgba(255, 210, 120, .16), transparent 30%),
-    radial-gradient(circle at 50% 50%, #1c0b36 0 60%, #3a1670 84%, #5a25a0 97%, #7b3fd0 100%);
-  box-shadow: 0 -30px 120px -20px rgba(150, 80, 255, .45), inset 0 3px 0 rgba(255, 220, 160, .35);
+    radial-gradient(circle at 50% 0%, rgba(196, 160, 255, .22), transparent 38%),
+    radial-gradient(circle at 50% 50%, #07050d 0 62%, #170d2e 86%, #2a1652 100%);
+  box-shadow: 0 0 0 1px rgba(196, 160, 255, .5), 0 -24px 90px -10px rgba(139, 92, 246, .55), inset 0 2px 0 rgba(255, 255, 255, .25);
+}
+.lojinha-disco::after {   /* o anel interno, fininho */
+  content: ""; position: absolute; inset: 13%; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .08);
 }
 .lojinha-disco-texto { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.lojinha-disco-texto text { font: 400 24px/1 var(--lj-8bit); letter-spacing: 2px; fill: rgba(255, 215, 90, .55); }
+.lojinha-disco-texto text { font: 600 22px/1 "Archivo Variable", "Archivo", system-ui, sans-serif; letter-spacing: 6px; fill: rgba(255, 255, 255, .38); }
 /* a roda: um ponto no centro do disco; cada mascote é girado no seu ângulo e empurrado para fora até o raio */
 .lojinha-roda { position: absolute; left: 50%; top: var(--centro); width: 0; height: 0; will-change: transform; }
 .lojinha-item {
   position: absolute; left: calc(var(--item) * -.5); top: calc(var(--item) * -.6); width: var(--item);
-  display: grid; justify-items: center; gap: .35rem;
+  display: grid; justify-items: center; gap: .5rem;
   transform: rotate(var(--a)) translateY(calc(var(--R) * -1));
+  transition: opacity .35s var(--ease);
+}
+/* o halo na cor da raridade, atrás do mascote */
+.lojinha-halo {
+  position: absolute; left: 50%; top: 46%; width: 92%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--cor-r) 42%, transparent), transparent);
+  opacity: .55; transition: opacity .35s var(--ease), scale .45s var(--ease);
 }
 .lojinha-item .masc {
-  --masc: 100%;
-  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--cor-r) 40%, transparent)) drop-shadow(0 12px 10px rgba(0, 0, 0, .65));
-  transition: translate .3s var(--lj-salto), scale .3s var(--lj-salto);
+  --masc: 100%; position: relative;
+  filter: drop-shadow(0 14px 14px rgba(0, 0, 0, .55));
+  animation: lojinha-flutua 4.6s ease-in-out infinite; animation-delay: calc(var(--i) * -.37s);
+  transition: scale .45s var(--ease);
 }
-.lojinha-item:hover .masc { translate: 0 -8%; scale: 1.08; }
-.lojinha-item .px-estrelas { color: var(--cor-r); }
-.lojinha-item .px-estrelas svg { width: 9px; height: 9px; }
-/* a etiqueta que segue o mouse: uma plaquinha creme com o texto em pixel */
+@keyframes lojinha-flutua { 50% { translate: 0 -5%; } }
+/* a etiqueta de preço em vidro, com o pontinho na cor da raridade */
+.lojinha-preco {
+  position: relative; display: inline-flex; align-items: center; gap: .4rem; padding: .32rem .62rem;
+  font: 600 .78rem/1 var(--font-body); color: #f6f5ef; font-variant-numeric: tabular-nums; white-space: nowrap;
+  background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.lojinha-preco i { width: 7px; height: 7px; border-radius: 50%; background: var(--cor-r); box-shadow: 0 0 8px var(--cor-r); }
+/* no computador: o mascote sob o mouse cresce e os outros apagam */
+@media (hover: hover) and (pointer: fine) {
+  .lojinha-roda:has(.lojinha-item:hover) .lojinha-item:not(:hover) { opacity: .38; }
+  .lojinha-item:hover .masc { scale: 1.12; }
+  .lojinha-item:hover .lojinha-halo { opacity: 1; scale: 1.15; }
+}
+/* a etiqueta que segue o mouse: uma pílula de vidro com a setinha num círculo */
 .lojinha-etiqueta {
-  --b: 2px;
-  position: absolute; left: 0; top: 0; z-index: 3; padding: .62rem .8rem .55rem; margin: 14px 0 0 14px; pointer-events: none; white-space: nowrap;
-  font: 400 .62rem/1 var(--lj-8bit); letter-spacing: .03em; color: #1b0d06; background: var(--lj-creme);
-  box-shadow: 0 calc(var(--b) * -1) 0 0 var(--lj-contorno), calc(var(--b) * -1) 0 0 0 var(--lj-contorno), var(--b) 0 0 0 var(--lj-contorno), 0 var(--b) 0 0 var(--lj-contorno), 0 8px 14px -4px rgba(0, 0, 0, .6);
-  opacity: 0; scale: .7; transition: opacity .2s, scale .25s var(--lj-salto);
+  position: absolute; left: 0; top: 0; z-index: 3; display: inline-flex; align-items: center; gap: .6rem; margin: 16px 0 0 16px;
+  padding: .45rem .45rem .45rem 1rem; pointer-events: none; white-space: nowrap;
+  font: 600 .9rem/1 var(--font-body); color: #fff;
+  background: rgba(20, 14, 34, .55); border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px;
+  backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .7);
+  opacity: 0; scale: .8; transition: opacity .2s, scale .3s var(--ease);
 }
-.lojinha-etiqueta b { font-weight: 400; }
+.lojinha-etiqueta b { font-weight: 600; }
+.lojinha-etiqueta span { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: #fff; color: #120a22; font-size: .85rem; }
 .lojinha-palco.com-mouse .lojinha-etiqueta { opacity: 1; scale: 1; }
 @media (hover: none), (pointer: coarse) { .lojinha-etiqueta { display: none; } }
+@media (max-width: 600px) { .lojinha-preco { font-size: .68rem; padding: .26rem .5rem; } }
 @media (prefers-reduced-motion: reduce) {
-  .lojinha-item .masc, .lojinha-etiqueta { transition: none; }
+  .lojinha-item .masc { animation: none; }
+  .lojinha-item, .lojinha-item .masc, .lojinha-halo, .lojinha-etiqueta { transition: none; }
 }
 
 /* ---------- a conta na loja (LojaComprar.tsx, Loja.tsx e o menu de Conta.tsx, desde 2026-11-18) ----------

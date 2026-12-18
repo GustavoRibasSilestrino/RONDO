@@ -12,7 +12,8 @@ import { MAIS_BARATO, RARIDADES, TOTAL_MASCOTES, nomeDe, preco } from "../data/l
 import { gsap } from "../lib/gsap";
 import { useLojaAberta } from "../lib/lojaAberta";
 import { reduceMotion, vars } from "../lib/util";
-import { Estrelas, LOJA, Mascote } from "./LojaPartes";
+import { LOJA, Mascote } from "./LojaPartes";
+import { Btn } from "./ui";
 
 /* os vinte da roda, [linha, coluna] da folha, misturando as raridades para os vizinhos nunca serem da mesma */
 const RODA: [number, number][] = [
@@ -20,7 +21,7 @@ const RODA: [number, number][] = [
   [3, 10], [1, 5], [2, 9], [0, 9], [4, 6], [1, 9], [3, 11], [0, 12], [2, 4], [0, 0],
 ];
 const PASSO = 360 / RODA.length;   // 18 graus entre um mascote e o próximo
-const TEXTO_DISCO = `LOJINHA DO RONDO • ${TOTAL_MASCOTES} MASCOTINHOS DE TREINO • DO COMUM AO LENDÁRIO • ESCOLHA O SEU • `;
+const TEXTO_DISCO = `LOJINHA DO RONDO  ✦  ${TOTAL_MASCOTES} MASCOTINHOS DE TREINO  ✦  DO COMUM AO LENDÁRIO  ✦  `;
 
 export function LojaPromo() {
   const raiz = useRef<HTMLElement>(null);
@@ -68,12 +69,14 @@ export function LojaPromo() {
   return (
     <section className="lojinha" id="loja" ref={raiz} aria-labelledby="lojinha-titulo">
       <div className="lojinha-topo">
-        <h2 id="lojinha-titulo">A lojinha do <span>RONDO</span> abriu as portas.</h2>
+        {/* desde 2026-12-18 (pedido do dono) nas mesmas letras da primeira tela: o título em Archivo, com a palavra "portas"
+            escrita à mão em Caveat, a frase e o botão na Bricolage */}
+        <h2 id="lojinha-titulo" aria-label="A lojinha do RONDO abriu as portas.">
+          <span className="ln">A lojinha do RONDO</span>
+          <span className="ln trail">abriu as <em className="lojinha-mao">portas</em>.</span>
+        </h2>
         <p>{TOTAL_MASCOTES} mascotinhos de treino para colecionar, do comum ao lendário. Você escolhe o seu, vê o preço e leva para a sua conta, sem sorteio.</p>
-        <a className="px-btn lojinha-btn" href={LOJA}>
-          Entrar na loja
-          <svg viewBox="0 0 5 7" aria-hidden="true"><path d="M0 0h2v1h1v1h1v1h1v1H4v1H3v1H2v1H0z" /></svg>
-        </a>
+        <Btn href={LOJA}>Entrar na loja <span className="arrow">→</span></Btn>
         <p className="lojinha-nota">
           A partir de <b>{preco(MAIS_BARATO)}</b>
           {aberta ? ". Cartão, Pix, Apple Pay e Google Pay." : ". Loja em prévia: por enquanto nada é cobrado."}
@@ -93,14 +96,15 @@ export function LojaPromo() {
             const r = RARIDADES[linha];
             return (
               <span className="lojinha-item" key={`${linha}-${coluna}`} data-r={r.id} data-nome={nomeDe(linha, coluna)} data-preco={preco(r.centavos)}
-                style={vars({ "--a": `${i * PASSO}deg` })}>
+                style={vars({ "--a": `${i * PASSO}deg`, "--i": i })}>
+                <span className="lojinha-halo" />
                 <Mascote linha={linha} coluna={coluna} />
-                <Estrelas n={r.estrelas} />
+                <span className="lojinha-preco"><i />{preco(r.centavos)}</span>
               </span>
             );
           })}
         </span>
-        <span className="lojinha-etiqueta" ref={etiqueta}><b>{rotulo ?? "Ver na loja"}</b></span>
+        <span className="lojinha-etiqueta" ref={etiqueta}><b>{rotulo ?? "Ver na loja"}</b><span aria-hidden="true">↗</span></span>
       </a>
     </section>
   );
