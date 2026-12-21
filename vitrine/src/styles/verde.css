@@ -11,6 +11,10 @@
   --verde-claro: #a9bca8;
   --verde-menu: rgba(7, 38, 20, .9);
   --verde-menu-cheio: #06200f;
+  /* os títulos (desde 2026-12-21, pedido do dono: o verde do site e do app nas letras dos títulos): a segunda linha num verde
+     claro, da família do verde dos botões, e a palavra à mão um tom mais claro. Sobre o preto: 10:1 e 13:1. */
+  --verde-titulo: #9dc49a;
+  --verde-mao: #c2e0bd;
 }
 
 /* botões */

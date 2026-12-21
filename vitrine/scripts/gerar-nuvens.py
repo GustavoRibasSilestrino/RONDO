@@ -18,6 +18,22 @@ def escurecer(im, f):
     return Image.merge("RGBA", (r, g, b, a))
 
 
+def degrade(im, comeco=0.3, minimo=0.06):
+    """escurece de cima para baixo: branca até `comeco` (fração da altura) e quase preta no pé, para a nuvem se fundir
+    no preto da segunda tela (pedido do dono, 2026-12-21)"""
+    W, H = im.size
+    faixa = Image.new("L", (1, H))
+    for y in range(H):
+        t = max(0.0, min(1.0, (y / H - comeco) / (1 - comeco)))
+        t = t * t * (3 - 2 * t)   # suave nas duas pontas
+        faixa.putpixel((0, y), round(255 * (1 - (1 - minimo) * t)))
+    preto = Image.new("RGB", (W, H), (0, 0, 0))
+    r, g, b, a = im.split()
+    cor = Image.composite(Image.merge("RGB", (r, g, b)), preto, faixa.resize((W, H)))
+    r, g, b = cor.split()
+    return Image.merge("RGBA", (r, g, b, a))
+
+
 def tamanho(im, largura):
     return im.resize((largura, round(im.height * largura / im.width)), Image.LANCZOS)
 
@@ -50,7 +66,7 @@ def faixa(W, H, fileiras, semente, comeco_preto, cheio_preto):
     rnd = random.Random(semente)
     tela = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     # o preto por trás das fileiras de baixo: não sobra vão transparente entre as nuvens e o pé preto
-    preto_embaixo(tela, comeco_preto - 0.12, comeco_preto + 0.08)
+    preto_embaixo(tela, comeco_preto - 0.08, comeco_preto + 0.22)
     for (y_base, larg, brilho, passo) in fileiras:
         x = rnd.randint(0, passo)
         while x < W:
@@ -58,7 +74,7 @@ def faixa(W, H, fileiras, semente, comeco_preto, cheio_preto):
             if rnd.random() < 0.5:
                 im = ImageOps.mirror(im)
             l = round(larg * rnd.uniform(0.8, 1.15))
-            n = escurecer(tamanho(im, l), brilho * rnd.uniform(0.93, 1.05))
+            n = degrade(escurecer(tamanho(im, l), brilho * rnd.uniform(0.93, 1.05)), 0.35, 0.25)
             colar(tela, n, x - l // 2, round(y_base * H - n.height * 0.78))
             x += round(passo * rnd.uniform(0.75, 1.2))
     preto_embaixo(tela, comeco_preto, cheio_preto)
@@ -73,7 +89,7 @@ muralha = faixa(2400, 1500, [
     (0.60, 1150, 0.58, 620),
     (0.70, 1200, 0.44, 640),
     (0.80, 1250, 0.32, 660),
-], semente=7, comeco_preto=0.62, cheio_preto=0.9)
+], semente=7, comeco_preto=0.5, cheio_preto=0.88)
 muralha.save(f"{SAIDA}/nuvens-muralha.webp", "WEBP", quality=80, method=6)
 
 # a faixa de trás: duas fileiras baixas, mais apagadas
@@ -89,5 +105,5 @@ for i, (f, l, espelho) in enumerate(soltas, start=1):
     im = fontes[f]
     if espelho:
         im = ImageOps.mirror(im)
-    tamanho(im, l).save(f"{SAIDA}/nuvem-{i}.webp", "WEBP", quality=82, method=6)
+    degrade(tamanho(im, l)).save(f"{SAIDA}/nuvem-{i}.webp", "WEBP", quality=82, method=6)
 print("ok")

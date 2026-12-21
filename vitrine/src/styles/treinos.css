@@ -9,8 +9,8 @@
   font-size: clamp(2.3rem, 5.2vw, 4.4rem); line-height: 1.08; letter-spacing: -.04em; color: #f6f5ef; text-wrap: balance;
 }
 .treinos h2 .ln { display: block; }
-.treinos h2 .trail { color: #c9c8bd; text-shadow: none; }
-.treinos-mao { font-family: "Caveat", "Segoe Print", cursive; font-weight: 500; font-style: normal; font-size: 1.14em; letter-spacing: 0; color: #f6f5ef; padding-inline: .04em .02em; }
+.treinos h2 .trail { color: var(--verde-titulo); text-shadow: none; }
+.treinos-mao { font-family: "Caveat", "Segoe Print", cursive; font-weight: 500; font-style: normal; font-size: 1.14em; letter-spacing: 0; color: var(--verde-mao); padding-inline: .04em .02em; }
 .treinos-topo > p { max-width: 44ch; margin: 0 auto 1.8rem; font-family: var(--font-body); font-size: clamp(.98rem, 1.2vw, 1.1rem); font-weight: 300; line-height: 1.65; color: rgba(255, 255, 255, .8); text-wrap: pretty; }
 
 .treinos-fileira {

@@ -109,4 +109,4 @@
   letter-spacing: -.04em; line-height: 1.08;
 }
 .hero .hero-title { color: #f6f5ef; }
-.hero .hero-title .trail { color: #c9c8bd; }
+.hero .hero-title .trail { color: var(--verde-titulo); }

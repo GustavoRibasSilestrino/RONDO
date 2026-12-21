@@ -18,8 +18,8 @@ body { background: #000; }
   font-size: clamp(2.2rem, 4.8vw, 4.1rem); line-height: 1.08; letter-spacing: -.04em; color: #f6f5ef; text-wrap: balance;
 }
 .titulo-limpo .ln { display: block; }
-.titulo-limpo .trail { color: #c9c8bd; text-shadow: none; }
-.titulo-mao { font-family: "Caveat", "Segoe Print", cursive; font-weight: 500; font-style: normal; font-size: 1.14em; letter-spacing: 0; color: #f6f5ef; padding-inline: .04em .02em; }
+.titulo-limpo .trail { color: var(--verde-titulo); text-shadow: none; }
+.titulo-mao { font-family: "Caveat", "Segoe Print", cursive; font-weight: 500; font-style: normal; font-size: 1.14em; letter-spacing: 0; color: var(--verde-mao); padding-inline: .04em .02em; }
 
 /* as cabeças das seções no centro, como a dos treinos */
 .section-head { text-align: center; margin-inline: auto; }
