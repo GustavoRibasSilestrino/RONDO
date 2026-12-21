@@ -26,11 +26,11 @@
   .hero .hero-title { font-size: min(6vw, 8.4svh, 5.6rem); line-height: 1.02; }
 }
 /* a passagem de nuvens (desde 2026-12-18), por cima do pé da primeira tela. Parada, nada aparece (Hero.tsx a empurra para
-   baixo, sobre o começo preto da lojinha e fora da tela).
+   baixo, sobre o começo preto da segunda tela e fora da tela).
    Ao rolar (Hero.tsx), cada peça sobe mais rápido que a página, na velocidade do seu data-vel: as nuvens soltas, grandes e
    espalhadas na largura, passam por cima da foto; atrás delas vem a faixa da frente, que escurece até o preto e emenda no
    fundo preto da seção seguinte. As faixas andam devagar (quase junto da página), para o preto delas chegar colado no
-   começo da lojinha: as nuvens puxam a segunda tela, sem um vão preto no meio. */
+   começo da segunda tela (a dos treinos): as nuvens puxam a segunda tela, sem um vão preto no meio. */
 .hero-nuvens {
   --faixa-h: clamp(30rem, 70vw, 64rem);   /* a altura da muralha (a imagem tem 1,6 de largura por 1 de altura) */
   position: relative; z-index: 2; height: var(--faixa-h); margin: calc(var(--faixa-h) * -1) 0 -1px; pointer-events: none;

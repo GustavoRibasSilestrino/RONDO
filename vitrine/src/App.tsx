@@ -5,12 +5,12 @@ import { Constancia } from "./components/Constancia";
 import { Day } from "./components/Day";
 import { Hero } from "./components/Hero";
 import { Nav } from "./components/Nav";
-import { LojaPromo } from "./components/LojaPromo";
 import { Recado } from "./components/Recado";
 import { RondinFlutuante } from "./components/RondinFlutuante";
 import { Suporte } from "./components/Suporte";
 import { Clube, Entrar, Faq, Footer, Planos, Profissionais } from "./components/Sections";
 import { Tools } from "./components/Tools";
+import { TreinoPromo } from "./components/TreinoPromo";
 import { usePauseOffscreen, useSpotlight } from "./components/ui";
 import { APP_CRIAR } from "./lib/rotas";
 
@@ -31,7 +31,7 @@ export default function App() {
       <Nav />
       <main id="conteudo">
         <Hero />
-        <LojaPromo />
+        <TreinoPromo />
         <Day />
         <Compare />
         <Recado />

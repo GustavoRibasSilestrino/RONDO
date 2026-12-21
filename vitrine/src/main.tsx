@@ -33,6 +33,7 @@ import "./styles/rondin.css";
 import "./styles/botoes.css";
 import "./styles/vidro.css";
 import "./styles/loja.css";
+import "./styles/treinos.css";
 import "./styles/suporte.css";
 import "./styles/verde.css";   // verde só nos botões e no menu (2026-11-26); por último, para valer sobre os outros
 import "./styles/nav-vidro.css";   // a barra de cima em vidro líquido (2026-12-04), sobre o verde

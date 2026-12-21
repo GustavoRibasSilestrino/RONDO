@@ -10,12 +10,9 @@ import { Nome } from "./ui";
 
 export const CONTATO = "contato@userondo.com.br";   // o contato público do RONDO (chega no Gmail da equipe), desde 2026-12-01
 export const RESPONSAVEL = "Gustavo Ribas Silestrino";
-const ATUALIZADO = "18 de dezembro de 2026";   // idade mínima de 14 anos. Antes: 01/12   // lápis pago, pagamento dentro do site (script e cookies da Stripe), e-mail de pagamento. Antes: 30/11   // compras na loja de mascotinhos pela Stripe (Termos, Privacidade, Reembolso e Suboperadores). Antes: 27/11, Brevo e segurança da conta
+const ATUALIZADO = "21 de dezembro de 2026";   // mascotinhos só por missões: sai a venda, a Stripe e o reembolso deles. Antes: 18/12, idade mínima de 14 anos. Antes: 01/12   // lápis pago, pagamento dentro do site (script e cookies da Stripe), e-mail de pagamento. Antes: 30/11   // compras na loja de mascotinhos pela Stripe (Termos, Privacidade, Reembolso e Suboperadores). Antes: 27/11, Brevo e segurança da conta
 
 const Email = () => <a href={`mailto:${CONTATO}`}>{CONTATO}</a>;
-/* o contato das compras na loja: o mesmo que a Stripe mostra no recibo (chega no Gmail do RONDO) */
-const PAGAMENTO = "pagamento@userondo.com.br";
-const EmailPagamento = () => <a href={`mailto:${PAGAMENTO}`}>{PAGAMENTO}</a>;
 
 export function Pagina({ titulo, children, semData }: { titulo: string; children: ReactNode; semData?: boolean }) {
   return (
@@ -96,22 +93,11 @@ function Privacidade() {
         <li>Fotos que você escolheu mas não publicou.</li>
         <li>A imagem da câmera na análise da execução. O vídeo é analisado no próprio aparelho, quadro a quadro, e não é gravado nem enviado a ninguém. Para a análise funcionar, o aparelho baixa uma vez o programa que reconhece o corpo, do jsDelivr (cdn.jsdelivr.net) e do Google (storage.googleapis.com); esses serviços recebem o seu endereço de internet nesse download, como em qualquer página.</li>
       </ul>
-      <h3>Na loja de mascotinhos de treino (site)</h3>
+      <h3>Mascotinhos de treino</h3>
       <p>
-        Comprar um mascotinho ou um lápis de nome pede a sua conta do RONDO: o item vai direto para ela, e o servidor guarda
-        quais mascotes a conta tem, quantos e quando chegaram, e quantos lápis ela tem. A música e os sons da loja são gerados no próprio navegador; a escolha de ligar
-        ou desligar o som fica guardada nele. Se um dia houver códigos de resgate (vale-presente ou promoção), o código
-        resgatado fica ligado à sua conta.
-      </p>
-      <p>
-        <b>Pagamento:</b> o pagamento abre dentro do nosso site, num quadro da <b>Stripe</b>, a empresa que processa os
-        pagamentos do RONDO (cartão, Pix, Apple Pay, Google Pay e Link). Os dados do cartão, do Pix e da carteira digital são
-        digitados direto nesse quadro da Stripe e <b>não passam pelo nosso servidor</b>: nós nunca vemos o número do cartão.
-        Mandamos à Stripe o seu e-mail, o número do pedido, o item e o valor. Do nosso lado guardamos o pedido: o item
-        comprado, o valor, o e-mail usado, a situação do pagamento (aberto, pago, falhou, vencido, reembolsado ou contestado)
-        e as datas. A Stripe também trata os dados do pagamento para prevenir fraudes e cumprir as próprias obrigações legais,
-        como controladora independente, pela política dela
-        (<a href="https://stripe.com/br/privacy" target="_blank" rel="noopener noreferrer">stripe.com/br/privacy</a>).
+        Os mascotinhos <b>não são vendidos</b>: eles chegam à sua conta quando você cumpre missões no app. O servidor guarda
+        quais mascotes a conta tem, quantos e quando chegaram, e quantos lápis de nome ela tem. Na página de mascotes do site,
+        a música e os sons são gerados no próprio navegador; a escolha de ligar ou desligar o som fica guardada nele.
       </p>
       <h3>No suporte do site</h3>
       <p>
@@ -131,8 +117,7 @@ function Privacidade() {
       <p>Nome, e-mail, conselho (CRN ou CREF), número do registro e UF, para conferir o registro na consulta pública do conselho.</p>
       <h3>O que não coletamos</h3>
       <p>
-        Não usamos ferramentas de análise, publicidade ou rastreamento e não pedimos localização, contatos nem CPF. Os dados
-        de cartão e de Pix das compras na loja ficam só com a Stripe (veja acima). Os provedores de hospedagem guardam registros técnicos de acesso (como endereço IP e horário) por segurança.
+        Não usamos ferramentas de análise, publicidade ou rastreamento e não pedimos localização, contatos nem CPF. Os provedores de hospedagem guardam registros técnicos de acesso (como endereço IP e horário) por segurança.
       </p>
 
       <h2>3. Para que usamos e com qual base legal</h2>
@@ -140,7 +125,6 @@ function Privacidade() {
         <li><b>Prestar o serviço</b> (conta, sincronização, parte social): execução de contrato (art. 7º, V).</li>
         <li><b>Dados de saúde</b>: consentimento específico e destacado, dado no cadastro (art. 11, I).</li>
         <li><b>Menores de idade</b>: consentimento de um dos pais ou responsável (art. 14).</li>
-        <li><b>Compras na loja</b>: entregar o item comprado e cuidar de reembolsos é execução de contrato (art. 7º, V); guardar o registro da venda é cumprimento de obrigação legal e fiscal (art. 7º, II); a prevenção de fraudes é legítimo interesse (art. 7º, IX).</li>
         <li><b>Responder ao suporte</b>: atender o pedido que você mesmo fez, por execução de contrato e legítimo interesse (art. 7º, V e IX).</li>
         <li><b>E-mails de novidades</b>: só com consentimento separado, que começa desligado. Você desliga quando quiser no app (Configurações) ou pelo e-mail.</li>
         <li><b>Guardar o registro dos aceites e a segurança</b>: cumprimento de obrigação legal e legítimo interesse (art. 7º, II e IX).</li>
@@ -164,8 +148,7 @@ function Privacidade() {
       <h2>5. Transferência internacional</h2>
       <p>
         O banco de dados, o armazenamento de fotos, o servidor e o site ficam em fornecedores nos Estados Unidos, os
-        e-mails automáticos saem por um fornecedor na União Europeia e os pagamentos passam pela Stripe, no Brasil e nos
-        Estados Unidos (veja <a href="/suboperadores">Suboperadores</a>). Usamos fornecedores que oferecem acordos de tratamento de dados com
+        e-mails automáticos saem por um fornecedor na União Europeia (veja <a href="/suboperadores">Suboperadores</a>). Usamos fornecedores que oferecem acordos de tratamento de dados com
         garantias de proteção.
       </p>
 
@@ -178,9 +161,7 @@ function Privacidade() {
           <tr><td>Avisos, suspensões e banimento</td><td>Enquanto a conta existir. Ao apagar a conta, o histórico sai junto.</td></tr>
           <tr><td>Bloqueios e denúncias que você fez</td><td>Enquanto a conta existir. Denúncias contra uma conta apagada ficam, sem ligação com ela, como histórico da moderação.</td></tr>
           <tr><td>Registro dos aceites</td><td>Enquanto a conta existir.</td></tr>
-          <tr><td>Mascotes da loja</td><td>Enquanto a conta existir. Ao apagar a conta, saem junto.</td></tr>
-          <tr><td>Compras na loja (pedidos)</td><td>5 anos, porque a lei pede guardar o registro das vendas; depois saem do banco. Ao apagar a conta, o pedido fica só com o e-mail usado na compra, sem ligação com a conta.</td></tr>
-          <tr><td>Códigos de resgate da loja</td><td>7 dias; depois saem do banco, resgatados ou não (o mascote resgatado continua na conta).</td></tr>
+          <tr><td>Mascotes e lápis da coleção</td><td>Enquanto a conta existir. Ao apagar a conta, saem junto.</td></tr>
           <tr><td>Mensagens do suporte</td><td>1 ano; depois saem do banco. Ao apagar a conta, as mensagens ligadas a ela saem junto.</td></tr>
           <tr><td>Cadastro de profissional</td><td>Até você pedir a exclusão.</td></tr>
           <tr><td>Recados de voz</td><td>Só no seu aparelho, até você apagar.</td></tr>
@@ -214,13 +195,6 @@ function Privacidade() {
         O site usa só armazenamento essencial: a sua escolha sobre cookies e, se você entrou na sua conta, a sessão
         (veja abaixo). As fontes do site são servidas pelo próprio site, sem chamar serviços de terceiros. Não usamos
         cookies de análise, de publicidade nem de rastreamento.
-      </p>
-      <p>
-        <b>Pagamento na loja:</b> só quando você toca em Comprar, o site carrega o programa de pagamento da Stripe
-        (js.stripe.com). Ele recebe o seu endereço de internet e dados técnicos do navegador e pode gravar cookies próprios,
-        que a Stripe usa para a segurança do pagamento e a prevenção de fraudes. São necessários para a compra funcionar e
-        seguem a política da Stripe (<a href="https://stripe.com/br/legal/cookies-policy" target="_blank" rel="noopener noreferrer">stripe.com/br/legal/cookies-policy</a>).
-        Quem só olha a loja não carrega nada da Stripe.
       </p>
       <p> Se um dia usarmos, eles só serão ligados depois do seu
         aceite, e esta política será atualizada antes. O app guarda os seus dados e a sua sessão no próprio aparelho para
@@ -270,7 +244,7 @@ function Termos() {
       <h2>2. Quem pode usar</h2>
       <p>
         Pessoas com 14 anos ou mais. Quem tem de 14 a 17 anos precisa da autorização de um dos pais ou responsável, informada
-        no cadastro. O responsável responde pelo uso do app pelo menor. <b>Comprar na loja é só para maiores de 18 anos.</b>
+        no cadastro. O responsável responde pelo uso do app pelo menor.
       </p>
 
       <h2>3. A sua conta</h2>
@@ -321,45 +295,20 @@ function Termos() {
         só poderá orientar no que a sua profissão permite e responderá pelas próprias orientações.
       </p>
 
-      <h2>7. Compras na loja e planos pagos</h2>
-      <p>O app é gratuito. O que é pago é opcional:</p>
-      <h3>Mascotinhos de treino e lápis de nome (loja do site)</h3>
+      <h2>7. Mascotinhos de treino e planos pagos</h2>
+      <p>O app é gratuito.</p>
+      <h3>Mascotinhos de treino e lápis de nome</h3>
       <ul>
         <li>
-          <b>O que você compra:</b> itens digitais do RONDO. Um <b>mascotinho</b> é um colecionável que vai na hora para a
-          coleção da sua conta e aparece no app. Um <b>lápis de nome</b> fica guardado na conta e serve para dar, no app, um
-          nome próprio a um mascotinho da coleção (cada lápis vale um nome). Não são produtos físicos, não são assinatura e não
-          se renovam: cada compra é avulsa.
+          <b>Não estão à venda:</b> os mascotinhos são colecionáveis digitais que chegam à sua conta quando você cumpre
+          missões no app. O lápis de nome serve para dar, no app, um nome próprio a um mascotinho da coleção. Nada disso é
+          comprado com dinheiro.
         </li>
-        <li>
-          <b>Preço:</b> o preço mostrado antes de pagar é o preço final, já com as tarifas de pagamento. Não há nenhuma
-          cobrança a mais. Os preços podem mudar, mas a mudança não vale para compras já feitas.
-        </li>
-        <li>
-          <b>Pagamento:</b> feito pela Stripe, a empresa que processa os nossos pagamentos, com cartão, Pix, Apple Pay, Google
-          Pay ou Link, dentro do próprio site. O item entra na conta quando a Stripe confirma o pagamento; no Pix, isso pode
-          levar alguns minutos. A Stripe manda o recibo para o e-mail da sua conta.
-        </li>
-        <li><b>Quem pode comprar:</b> só maiores de 18 anos, com uma conta do RONDO.</li>
         <li>
           <b>Uso:</b> os itens são para uso dentro do RONDO. Eles não têm valor em dinheiro, não podem ser trocados por dinheiro
           nem vendidos fora do app. Trocar mascotinhos repetidos com outras pessoas, dentro do app, é permitido.
         </li>
-        <li>
-          <b>Arrependimento e reembolso:</b> você pode desistir em até 7 dias da compra e receber todo o valor de volta, como
-          prevê o Código de Defesa do Consumidor (art. 49). Cobranças indevidas ou em dobro também são devolvidas. Ao
-          reembolsar, o item sai da sua conta (um lápis já usado não é tirado, e o nome dado continua). Como pedir: veja
-          <a href="/reembolso"> Cancelamento e reembolso</a>.
-        </li>
-        <li>
-          <b>Contestação no banco:</b> se a compra for contestada no banco ou no cartão, o item sai da conta enquanto a
-          contestação é analisada, e volta se ela for encerrada a nosso favor. Antes de contestar, fale com a gente pelo
-          e-mail <EmailPagamento />: o reembolso direto é mais rápido.
-        </li>
-        <li>
-          <b>Se a conta for apagada ou banida:</b> os itens saem junto com a conta. Compras feitas há menos de 7 dias
-          podem ser reembolsadas mesmo assim, pelo e-mail <EmailPagamento />.
-        </li>
+        <li><b>Se a conta for apagada ou banida:</b> os itens saem junto com a conta.</li>
       </ul>
       <h3>Planos PRO e Profissional</h3>
       <p>
@@ -401,19 +350,8 @@ function Termos() {
 function Reembolso() {
   return (
     <Pagina titulo="Cancelamento e reembolso">
-      <h2>Mascotinhos de treino e lápis de nome (loja do site)</h2>
-      <ul>
-        <li><b>Preço:</b> o preço mostrado antes de pagar é o final, já com as tarifas de pagamento. Sem cobranças escondidas.</li>
-        <li><b>Entrega:</b> o item entra na sua conta assim que a Stripe confirma o pagamento (no Pix, pode levar alguns minutos). Se ele não aparecer em até 1 hora, escreva para <EmailPagamento />.</li>
-        <li><b>Arrependimento:</b> em até 7 dias da compra, você recebe todo o valor de volta, sem precisar explicar o motivo (Código de Defesa do Consumidor, art. 49). O item sai da sua conta; um lápis já usado não é tirado, e o nome dado continua.</li>
-        <li><b>Cobrança indevida ou em dobro:</b> devolvemos o valor cobrado a mais, a qualquer tempo.</li>
-        <li>
-          <b>Como pedir:</b> escreva para <EmailPagamento /> com o e-mail da sua conta e o item comprado (ou responda ao
-          recibo da Stripe). O valor volta pelo mesmo
-          meio de pagamento: no cartão, aparece na fatura em até 10 dias úteis, conforme o banco; no Pix, volta para a conta de
-          onde saiu.
-        </li>
-      </ul>
+      <h2>Mascotinhos de treino e lápis de nome</h2>
+      <p>Não são vendidos: chegam à sua conta pelas missões do app. Por isso não há compra, cobrança nem reembolso deles.</p>
 
       <h2>Planos PRO e Profissional</h2>
       <p className="legal-destaque">
@@ -443,7 +381,6 @@ const SUBOPERADORES = [
   { nome: "Render", faz: "Servidor da API (processa as requisições do app e do site)", onde: "Estados Unidos (Oregon)", dpa: "https://render.com/dpa" },
   { nome: "Vercel", faz: "Hospedagem do site e da versão web do app", onde: "Estados Unidos e rede global de entrega", dpa: "https://vercel.com/legal/dpa" },
   { nome: "Brevo", faz: "Envia os e-mails automáticos do RONDO, como o código de recuperação de senha e o aviso das mensagens do suporte", onde: "França e Bélgica (União Europeia)", dpa: "https://www.brevo.com/legal/termsofuse/#appendix-3-data-processing-agreement-dpa" },
-  { nome: "Stripe", faz: "Processa os pagamentos da loja de mascotinhos (cartão, Pix, Apple Pay, Google Pay e Link): recebe os dados do pagamento, o seu e-mail, o número do pedido e o valor", onde: "Brasil (Stripe Brasil Soluções de Pagamento Ltda.) e Estados Unidos", dpa: "https://stripe.com/br/legal/dpa" },
   { nome: "Google (Gmail)", faz: "Recebe os e-mails que você manda para o nosso contato e as mensagens do suporte do site", onde: "Estados Unidos e outros países", dpa: "https://policies.google.com/privacy" },
 ];
 
