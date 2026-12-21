@@ -14,22 +14,22 @@
    no meio dela; à direita as perguntas: no alto voltar, a barra de progresso e "3 de 17"; o RONDIN bem pequeno, no meio, em
    cima da pergunta, que se forma palavra por palavra enquanto ele fala; os cartões de resposta; e, no pé, o aviso de que as
    respostas ficam protegidas. No celular é só a coluna da direita. Os textos ficam à esquerda e em letra fina.
-   O fundo é preto, com ondas de voz que nascem no orbe, poeira de luz e névoas roxas (componentes/FundoRondin). */
+   Desde 2026-12-21 (pedido do dono, com um cartão de cadastro de viagem como modelo de layout): o fundo é a foto da trilha
+   na serra com o R do RONDO (assets/cenas/trilha-r.webp), desfocada e escurecida. Por cima, um cartão de vidro escuro de
+   cantos bem redondos: a borda de vidro em volta, as perguntas à esquerda e, no computador, a mesma foto nítida à direita,
+   num painel de cantos redondos dentro do cartão. No celular o cartão ocupa a tela, com uma margem de vidro, sem a foto. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PrecisaCodigo, acordarServidor, cadastrar, entrar, nomeEstaLivre } from '../api/conta';
 import { concluirCadastroSocial, type ResultadoSocial } from '../api/loginSocial';
 import { BotoesSociais, temLoginSocial } from '../componentes/BotoesSociais';
 import { CampoFlutuante, CampoRef } from '../componentes/CampoFlutuante';
-import { FundoRondin } from '../componentes/FundoRondin';
 import { Icone } from '../componentes/Icone';
-import { Marca } from '../componentes/Marca';
 import { Orbe } from '../componentes/Orbe';
 import { Botao, T } from '../componentes/Ui';
 import { useLayoutLargo } from '../lib/largura';
-import { useMovimentoReduzido } from '../lib/movimento';
+import { useMovimentoDoAparelho, useMovimentoReduzido } from '../lib/movimento';
 import { EstadoOrbe } from '../lib/orbe';
 import { Dita, Opcao, Passo, Respostas, emailValido, falasDe, lerData, mascararData, montarPerfil, passosCadastro, passosEntrar, primeiroNome, trechosDe } from '../lib/rondinRoteiro';
 import { TEXTOS, traduzirErro } from '../lib/rondinTextos';
@@ -139,26 +139,33 @@ function Pilula({ opcao, marcada, aoPressionar, tecla, multi }: { opcao: Opcao; 
   );
 }
 
-/* a foto da esquerda, no computador (pedido do dono em 2026-12-18): a mesma da primeira tela do site
-   (vitrine/src/assets/cenas/hero-rocha.webp), com o mascote mago na rocha olhando as montanhas. Ela cobre o painel inteiro e
-   fica posicionada para o mascote cair perto do meio, em qualquer tamanho de janela. No meio dela, o R do RONDO em branco
-   (o símbolo da marca, sem o nome; até 2026-12-18 havia a frase "Vença o você de ontem" no canto, que o dono trocou pelo R). */
-const FOTO_LADO = require('../../assets/cenas/hero-rocha.webp');
-const FOTO_TAM = { w: 1672, h: 941 };
-const FOTO_FOCO = { x: 0.68, y: 0.6 };   // onde o mascote está na foto (fração da largura e da altura)
+/* a foto da trilha na serra com o R do RONDO no meio (pedido do dono, 2026-12-21): o fundo da tela, desfocado, e o painel da
+   direita do cartão, nítido, no computador. O R já vem na foto. */
+const FOTO_TRILHA = require('../../assets/cenas/trilha-r.webp');
+
+/* o fundo: a foto cobrindo a tela, desfocada e escurecida, para o cartão de vidro ler por cima */
+function FundoTrilha() {
+  return (
+    <View style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Image source={FOTO_TRILHA} blurRadius={Platform.OS === 'web' ? 14 : 22} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%', transform: [{ scale: 1.08 }] }]} resizeMode="cover" accessibilityIgnoresInvertColors />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.38)' }]} />
+    </View>
+  );
+}
+
+/* o painel da direita do cartão, no computador: a foto nítida, de cantos redondos */
+const FOTO_TAM = { w: 1313, h: 1198 };
+const FOTO_R = { x: 0.51, y: 0.47 };   // onde o R está na foto (fração da largura e da altura)
 
 function PainelFoto({ largura, altura }: { largura: number; altura: number }) {
-  /* um pouco maior que o necessário para cobrir (18%), para o mascote poder ficar abaixo do R, sem os dois se cobrirem */
-  const escala = Math.max(largura / FOTO_TAM.w, altura / FOTO_TAM.h) * 1.18;
+  /* cobre o painel e deixa o R no meio dele, sem sobrar borda */
+  const escala = Math.max(largura / FOTO_TAM.w, altura / FOTO_TAM.h);
   const w = FOTO_TAM.w * escala, h = FOTO_TAM.h * escala;
-  const left = Math.min(0, Math.max(largura - w, largura * 0.52 - FOTO_FOCO.x * w));
-  const top = Math.min(0, Math.max(altura - h, altura * 0.74 - FOTO_FOCO.y * h));
+  const left = Math.min(0, Math.max(largura - w, largura / 2 - FOTO_R.x * w));
+  const top = Math.min(0, Math.max(altura - h, altura / 2 - FOTO_R.y * h));
   return (
-    <View style={[st.painelFoto, { width: largura }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Image source={FOTO_LADO} style={{ position: 'absolute', width: w, height: h, left, top }} resizeMode="cover" accessibilityIgnoresInvertColors />
-      {/* um véu bem leve no meio, para o R branco ler sobre o céu claro */}
-      <LinearGradient colors={['rgba(0,0,0,0.05)', 'rgba(0,0,0,0.28)', 'rgba(0,0,0,0.05)']} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
-      <View style={st.marcaFoto}><Marca altura={Math.round(Math.min(largura * 0.24, altura * 0.2, 150))} cor="#ffffff" /></View>
+    <View style={[st.painelFoto, { width: largura, height: altura }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Image source={FOTO_TRILHA} style={{ position: 'absolute', width: w, height: h, left, top }} resizeMode="cover" accessibilityIgnoresInvertColors />
     </View>
   );
 }
@@ -200,11 +207,15 @@ export function Rondin({ modo, aoEntrar, aoVoltar, aoSocial, aoTrocarModo }: Pro
      tela estreita ou baixa, para caber. No computador ela cresce mais (até 1,4), e quem manda é a altura da janela: a coluna
      precisa de umas 640 unidades de altura para a pergunta mais comprida caber sem rolar. */
   const { largo } = useLayoutLargo();
-  /* no computador, a foto ocupa uns 40% da janela à esquerda; a escala conta só a largura que sobra para as perguntas */
-  const larguraFoto = largo ? Math.round(Math.min(680, Math.max(380, width * 0.4))) : 0;
-  const larguraPerguntas = width - larguraFoto;
+  /* o cartão de vidro: no computador fica no meio da janela, com folga em volta; a foto ocupa a metade da direita dele e a
+     escala conta só a parte das perguntas */
+  const margem = largo ? Math.round(Math.min(56, Math.max(24, Math.min(width, height) * 0.05))) : 10;
+  const larguraCartao = largo ? Math.min(1240, width - margem * 2) : width - margem * 2;
+  const alturaCartao = largo ? Math.min(880, height - margem * 2) : height - margem * 2;
+  const larguraFoto = largo ? Math.round(larguraCartao * 0.48) : 0;
+  const larguraPerguntas = larguraCartao - larguraFoto - VIDRO_BORDA * 2;
   const k = Platform.OS !== 'web' ? 1
-    : largo ? Math.min(1.3, Math.max(0.9, Math.min(larguraPerguntas / 470, height / 700)))
+    : largo ? Math.min(1.2, Math.max(0.85, Math.min(larguraPerguntas / 470, alturaCartao / 720)))
       : Math.min(1.12, Math.max(0.78, Math.min(width / 390, height / 720)));
 
   const [resp, setResp] = useState<Respostas>({});
@@ -269,7 +280,7 @@ export function Rondin({ modo, aoEntrar, aoVoltar, aoSocial, aoTrocarModo }: Pro
 
   /* troca de pergunta: a tela nova surge esmaecendo, em vez de um corte seco (pedido do dono, 2026-12-21). A antiga sai na
      hora e a nova aparece do preto, subindo um tiquinho; com "reduzir movimento" ligado, entra sem animação */
-  const movimentoReduzido = useMovimentoReduzido();
+  const movimentoReduzido = useMovimentoDoAparelho();   // a troca suave entre as perguntas foi pedida pelo dono: fica
   const surgir = useRef(new Animated.Value(1)).current;
   const primeira = useRef(true);   // a primeira pergunta aparece na hora, sem esmaecer (nada de entrada, desde 2026-12-21)
   useEffect(() => {
@@ -539,16 +550,16 @@ export function Rondin({ modo, aoEntrar, aoVoltar, aoSocial, aoTrocarModo }: Pro
   }
 
   return (
-    <View style={{ flex: 1, flexDirection: largo ? 'row' : 'column', backgroundColor: '#000000' }}>
-      {/* no computador, a foto à esquerda; as perguntas ficam na coluna da direita */}
-      {largo ? <PainelFoto largura={larguraFoto} altura={height} /> : null}
+    <View style={{ flex: 1, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center', paddingTop: largo ? 0 : insets.top, paddingBottom: largo ? 0 : insets.bottom }}>
+      {/* o fundo: a foto da trilha, desfocada */}
+      <FundoTrilha />
+      {/* o cartão de vidro escuro: as perguntas à esquerda e, no computador, a foto à direita */}
+      <View style={[st.cartao, largo ? st.cartaoLargo : st.cartaoEstreito, { width: larguraCartao, height: largo ? alturaCartao : undefined, flex: largo ? undefined : 1 }]}>
       <View style={{ flex: 1 }}>
-      {/* o fundo preto da coluna das perguntas */}
-      <FundoRondin estado={estadoOrbe} cx={centro?.x} cy={centro?.y} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           style={{ flex: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'flex-start', paddingTop: insets.top + (largo ? 24 : 10), paddingBottom: insets.bottom + 18, paddingHorizontal: largo ? 36 : 20 }}
+          contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'flex-start', paddingTop: largo ? 26 : 14, paddingBottom: 18, paddingHorizontal: largo ? 40 : 16 }}
         >
           <View style={[st.coluna, largo ? st.colunaLarga : null, k !== 1 ? ({ zoom: k } as object) : null]}>
             {/* a linha do alto: voltar, a barra de progresso e "3 de 17" (no entrar, só o voltar) */}
@@ -787,16 +798,27 @@ export function Rondin({ modo, aoEntrar, aoVoltar, aoSocial, aoTrocarModo }: Pro
         </ScrollView>
       </KeyboardAvoidingView>
       </View>
+      {largo ? <PainelFoto largura={larguraFoto} altura={alturaCartao - VIDRO_BORDA * 2 - 2} /> : null}
+      </View>
     </View>
   );
 }
 
+/* a espessura da borda de vidro do cartão, em volta das perguntas e da foto */
+const VIDRO_BORDA = 12;
+
 const st = estilos(() => StyleSheet.create({
   coluna: { width: '100%', maxWidth: 440, alignSelf: 'center', flexGrow: 1 },
   colunaLarga: { maxWidth: 500 },
-  /* a foto da esquerda, no computador */
-  painelFoto: { height: '100%', overflow: 'hidden', backgroundColor: '#0b0f08' },
-  marcaFoto: { position: 'absolute', top: 0, right: 0, bottom: '8%', left: 0, alignItems: 'center', justifyContent: 'center' },   // o R no meio, um pouco acima do mascote
+  /* o cartão de vidro escuro (2026-12-21): a borda de vidro em volta, o miolo escuro e a foto nítida à direita */
+  cartao: {
+    flexDirection: 'row', overflow: 'hidden', padding: VIDRO_BORDA,
+    backgroundColor: 'rgba(12,16,13,0.62)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)',
+    ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(28px) saturate(140%)', WebkitBackdropFilter: 'blur(28px) saturate(140%)', boxShadow: '0 30px 80px -20px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.08)' } as object) : null),
+  },
+  cartaoLargo: { borderRadius: 40 },
+  cartaoEstreito: { borderRadius: 28, marginVertical: 10 },
+  painelFoto: { overflow: 'hidden', borderRadius: 30, backgroundColor: '#0b1a0f' },
   /* a linha do alto: voltar, a barra de progresso e "3 de 17" */
   topo: { flexDirection: 'row', alignItems: 'center', gap: 14, height: 44 },
   voltar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.07)' },

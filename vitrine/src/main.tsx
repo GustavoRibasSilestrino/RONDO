@@ -33,6 +33,7 @@ import "./styles/suporte.css";
 import "./styles/verde.css";   // verde só nos botões e no menu (2026-11-26); por último, para valer sobre os outros
 import "./styles/nav-vidro.css";   // a barra de cima em vidro líquido (2026-12-04), sobre o verde
 import "./styles/limpo.css";   // o site limpo (2026-12-21): por último, por cima de tudo
+import "./styles/parado.css";   // sem movimento de entrada nem efeitos nos botões (2026-12-21): o último de todos
 import { acordarServidor } from "./lib/api";
 
 /* sem zoom de pinça: o Safari do iPhone ignora o user-scalable=no do index.html, mas respeita cancelar o gesto

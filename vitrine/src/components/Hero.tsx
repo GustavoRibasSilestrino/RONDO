@@ -25,7 +25,8 @@ export function Hero() {
   const raiz = useRef<HTMLElement>(null);
   /* GSAP: a entrada em sequência (título, frase, botões). Só na primeira vez: depois de uma troca de tela, já está tudo no lugar */
   useLayoutEffect(() => {
-    if (reduceMotion || !raiz.current) return;
+    if (!raiz.current) return;
+    /* as nuvens andam com a rolagem (não são entrada): ficam mesmo com o site parado (styles/parado.css) */
     const nuvens = raiz.current.nextElementSibling;
     /* A passagem fica por cima do pé da foto. Parada, tudo nela está empurrado para baixo da borda da foto, sobre o
        começo da segunda tela, fora da tela (nada aparece). Ao rolar: as faixas sobem até o lugar delas e o preto encosta no começo da segunda tela (as nuvens puxam
@@ -52,7 +53,7 @@ export function Hero() {
         }
       });
     }, nuvens ?? undefined);
-    if (!primeiraTela()) return () => ctxNuvens.revert();
+    if (reduceMotion || !primeiraTela()) { ScrollTrigger.refresh(); return () => ctxNuvens.revert(); }
     const ctx = gsap.context(() => {
       gsap.timeline({ defaults: { ease: "power3.out" } })
         .from(".hero-title .ln", { yPercent: 40, opacity: 0, duration: 1, stagger: 0.14, clearProps: "transform,opacity" }, 0.15)

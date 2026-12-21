@@ -8,7 +8,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable } from 'react-native';
 import { BolaRondin } from './BolaRondin';
 import { amplitude, type EstadoOrbe } from '../lib/orbe';
-import { useMovimentoReduzido } from '../lib/movimento';
+import { useMovimentoDoAparelho } from '../lib/movimento';
 import { criarVida, POSE_PARADA, type Pose } from '../lib/rondinVida';
 import { nivelDaVoz } from '../lib/rondinVoz';
 
@@ -24,7 +24,7 @@ const NA_WEB = Platform.OS === 'web';
 const PASSO_MINIMO = NA_WEB ? 0 : 1 / 30;   // no celular, até 30 quadros por segundo, para não pesar
 
 export function Orbe({ tamanho, estado, hud, pulso, aoPressionar, rotulo }: Props) {
-  const reduzido = useMovimentoReduzido();
+  const reduzido = useMovimentoDoAparelho();
   const vida = useRef(criarVida(Math.floor(Math.random() * 1e6) + 1)).current;
   const [pose, setPose] = useState<Pose>(POSE_PARADA);
   const estadoRef = useRef(estado);

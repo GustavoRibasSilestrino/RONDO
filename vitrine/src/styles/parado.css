@@ -1,0 +1,23 @@
+/* O site parado (desde 2026-12-21, pedido do dono: "quero que tire o glitch de tudo que está dando, quando eu entro no site,
+   quando eu clico nos botões"). Vale para todo mundo o que antes era só para quem pedia menos movimento no sistema:
+   - nada entra animado: os blocos, os títulos e a primeira tela já aparecem prontos (lib/util.ts deixa reduceMotion ligado);
+   - nada fica girando, piscando ou respirando (o brilho que dava a volta na borda dos botões, a chama, o pulso do dia);
+   - os botões não encolhem ao clicar, não são puxados pelo cursor e não têm o brilho que passava por cima;
+   - os cartões não sobem ao passar o mouse; a rolagem até as seções é direta.
+   Mudanças de cor ao passar o mouse continuam (são instantâneas o bastante para não piscar).
+   O RONDIN (components/RondinBola.tsx) é desenhado quadro a quadro, não por CSS, e continua vivo. */
+html { scroll-behavior: auto; }
+*, *::before, *::after { animation: none !important; }
+.reveal, .ja-entrou .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+
+.btn::before, .btn::after { display: none !important; }
+.btn, .btn-mini, .btn .arrow { transform: none !important; translate: none !important; scale: none !important; }
+.btn:active, .btn-mini:active, .when label:active span, .num-btns button:active, .conversa-responder:active { transform: none !important; scale: none !important; }
+
+.tool:hover, .pro:hover, .plan:hover { transform: none !important; }
+.plans > .plan, .pro-grid > .pro, .tools > .tool { transition-delay: 0s !important; }
+
+.nav, .mnav, .mnav-list a, .burger i, .heat-tip, .pastas-aba, .pastas-linha { transition: none !important; }
+.nav-item.na-lente .nav-trigger { scale: 1 !important; }
+.rondin-orbe, .rondin-fala { transition: none !important; }
+.streak-board .heat .c.today::after { opacity: .7; transform: scale(1.08); }

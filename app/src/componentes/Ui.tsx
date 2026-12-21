@@ -146,7 +146,7 @@ function BotaoChapado({ titulo, aoPressionar, tipo = 'primario', desabilitado, c
   const altura = pequeno ? 34 : 40;
   const escala = useRef(new Animated.Value(1)).current;
   const nativo = Platform.OS !== 'web';
-  const mola = (para: number) => Animated.spring(escala, { toValue: para, useNativeDriver: nativo, speed: 40, bounciness: 4 }).start();
+  const mola = (_para: number) => undefined;   // sem o encolher e a mola ao tocar (desde 2026-12-21, pedido do dono: sem glitch nos botões)
   return (
     <Animated.View style={[{ alignSelf: 'flex-start', transform: [{ scale: escala }] }, style]}>
       {/* vidro (componentes/Vidro.tsx): no iOS 26+ o botão é de Liquid Glass, tingido de violeta no principal; nos outros, o de antes */}
@@ -191,7 +191,7 @@ function BotaoEscuro({ titulo, aoPressionar, tipo = 'primario', desabilitado, ca
   /* ao tocar, o botão afunda um pouco e volta com mola */
   const escala = useRef(new Animated.Value(1)).current;
   const nativo = Platform.OS !== 'web';
-  const mola = (para: number) => Animated.spring(escala, { toValue: para, useNativeDriver: nativo, speed: 42, bounciness: 5 }).start();
+  const mola = (_para: number) => undefined;   // sem o encolher e a mola ao tocar (desde 2026-12-21, pedido do dono: sem glitch nos botões)
 
   /* aceso ou apagado (só o principal): o foco do teclado, o toque ou o carregando acendem. O cursor em cima não acende mais:
      o botão só fica cinza (CINZA_SOBRE), na hora, sem zoom (pedido do dono, 2026-11-16) */
@@ -350,7 +350,7 @@ function BotaoRondin({ titulo, aoPressionar, desabilitado, carregando, orbita, i
 
   /* ao tocar, afunda um pouco e volta com mola */
   const escala = useRef(new Animated.Value(1)).current;
-  const mola = (para: number) => Animated.spring(escala, { toValue: para, useNativeDriver: nativo, speed: 42, bounciness: 5 }).start();
+  const mola = (_para: number) => undefined;   // sem o encolher e a mola ao tocar (desde 2026-12-21, pedido do dono: sem glitch nos botões)
 
   /* o brilho de baixo passeia devagar enquanto carrega */
   const passeio = useRef(new Animated.Value(0.5)).current;
