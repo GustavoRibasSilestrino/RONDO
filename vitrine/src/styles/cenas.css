@@ -41,7 +41,8 @@
 .hero-nuvens-tras { background: url("../assets/cenas/nuvens-tras.webp") 30% 100% / auto 100% repeat-x; }
 /* a da frente é a muralha (desde 2026-12-18, pedido do dono: "nuvens densas, sem ver o fundo, maiores e mais juntas"):
    seis fileiras de nuvens empilhadas e sobrepostas, as de baixo na frente e mais escuras, e o pé no preto puro.
-   Montada por código a partir das nuvens do dono (nuvens-muralha.webp). */
+   Desde 2026-12-21 com as nuvens novas do dono (brancas, de verdade, no lugar das de pixel art): a muralha, a faixa de trás e
+   as soltas (nuvem-1 a nuvem-5) saem de scripts/gerar-nuvens.py. */
 .hero-nuvens-frente { background: url("../assets/cenas/nuvens-muralha.webp") 0 100% / auto 100% repeat-x; }
 .hero-nuvens-tras { height: 62%; }
 /* o preto continua embaixo das duas faixas: elas sobem com a rolagem sem descobrir nada */
