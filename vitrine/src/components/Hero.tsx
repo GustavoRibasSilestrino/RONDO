@@ -91,6 +91,9 @@ export function Hero() {
       {NUVENS.slice(3).map(([src, cls, vel]) => <img key={cls} className={`nuvem ${cls}`} src={src} alt="" data-vel={vel} decoding="async" />)}
       <span className="hero-nuvens-frente" data-faixa="" data-vel="0" />
       {NUVENS.slice(0, 3).map(([src, cls, vel]) => <img key={cls} className={`nuvem ${cls}`} src={src} alt="" data-vel={vel} data-frente="" decoding="async" />)}
+      {/* a sombra: anda com a faixa da frente e escurece só o pé da passagem, onde as nuvens encostam na segunda tela
+          (as soltas ficam brancas no alto; pedido do dono, 2026-12-21) */}
+      <span className="hero-nuvens-sombra" data-faixa="" data-vel="0" />
     </div>
     </>
   );

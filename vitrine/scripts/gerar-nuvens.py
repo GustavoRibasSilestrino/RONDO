@@ -105,5 +105,6 @@ for i, (f, l, espelho) in enumerate(soltas, start=1):
     im = fontes[f]
     if espelho:
         im = ImageOps.mirror(im)
-    degrade(tamanho(im, l)).save(f"{SAIDA}/nuvem-{i}.webp", "WEBP", quality=82, method=6)
+    # brancas, sem degradê (pedido do dono, 2026-12-21): quem escurece perto da segunda tela é a sombra da passagem (cenas.css)
+    tamanho(im, l).save(f"{SAIDA}/nuvem-{i}.webp", "WEBP", quality=82, method=6)
 print("ok")

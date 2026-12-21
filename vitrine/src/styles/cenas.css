@@ -45,8 +45,15 @@
    as soltas (nuvem-1 a nuvem-5) saem de scripts/gerar-nuvens.py. */
 .hero-nuvens-frente { background: url("../assets/cenas/nuvens-muralha.webp") 0 100% / auto 100% repeat-x; }
 .hero-nuvens-tras { height: 62%; }
+/* a sombra por cima de tudo, presa à faixa da frente (desde 2026-12-21, pedido do dono: "deixe com degradê preto somente as
+   nuvens que chegam até a segunda tela"): transparente no alto, onde as nuvens soltas passam brancas, e indo ao preto no pé,
+   junto do começo da segunda tela */
+.hero-nuvens-sombra {
+  left: 0; right: 0; top: 0; height: 100%;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, .45) 64%, rgba(0, 0, 0, .85) 78%, #000 90%);
+}
 /* o preto continua embaixo das duas faixas: elas sobem com a rolagem sem descobrir nada */
-.hero-nuvens-tras::after, .hero-nuvens-frente::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 2px); height: 24px; background: #000; }
+.hero-nuvens-tras::after, .hero-nuvens-frente::after, .hero-nuvens-sombra::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 2px); height: 24px; background: #000; }
 /* as nuvens soltas: largas (de 30% a 95% da tela), espalhadas de um lado ao outro; as de trás um pouco mais escuras */
 .nuvem { display: block; height: auto; max-width: none; user-select: none; }
 .n-a { width: max(88vw, 34rem); right: -24vw; top: -2%; }
