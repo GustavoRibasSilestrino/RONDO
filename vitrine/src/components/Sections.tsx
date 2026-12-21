@@ -1,7 +1,7 @@
 import { CadastroProfissional } from "./Cadastro";
 import { abrirPreferenciasCookies } from "../lib/consentimento";
 import { APP_CRIAR, APP_ENTRAR } from "../lib/rotas";
-import { Btn, Reveal, Section, Spot, Title, Mark } from "./ui";
+import { Btn, Reveal, Section, Spot, TituloLimpo, Mark } from "./ui";
 import { identificacao } from "../lib/vendedor";
 
 /* ---------- clube ---------- */
@@ -22,7 +22,7 @@ export function Clube() {
     <Section id="clube" tone="tint-2">
       <div className="wrap">
         <Reveal className="section-head">
-          <Title parts="Constância vira conquista." />
+          <TituloLimpo linha1="Constância vira" linha2="uma conquista." mao="conquista" />
           <p className="lead">Cada treino registrado soma pontos de constância. O ranking mede constância, nunca peso perdido ou aparência. Hoje o app mostra a sua pontuação; o ranking entre assinantes e os prêmios do mês chegam em breve.</p>
         </Reveal>
         <div className="rank-grid">
@@ -77,7 +77,7 @@ export function Profissionais() {
     <Section id="profissionais">
       <div className="wrap">
         <Reveal className="section-head">
-          <Title parts="Quem vai acompanhar você terá registro conferido." />
+          <TituloLimpo linha1="Quem vai acompanhar você" linha2="terá registro conferido." mao="conferido" />
           <p className="lead">O cadastro de nutricionistas e profissionais de Educação Física está aberto. Cada registro é conferido à mão na consulta pública do conselho antes de aparecer no app; sem a conferência, ninguém aparece na busca. O acompanhamento pelo app chega em breve.</p>
         </Reveal>
         <div className="pro-grid">
@@ -110,7 +110,7 @@ export function Planos() {
   return (
     <Section id="planos" tone="tint">
       <div className="wrap">
-        <Reveal className="section-head"><Title parts={[{ t: "Grátis para começar. ", cls: "titulo-pixel" }, "PRO para ir além."]} /></Reveal>
+        <Reveal className="section-head"><TituloLimpo linha1="Grátis para começar." linha2="PRO para ir além." mao="além" /></Reveal>
         <div className="plans">
           {PLANS.map((p) => (
             <Reveal as="article" className={`plan${p.hot ? " hot" : ""}`} key={p.nome}>
@@ -150,7 +150,7 @@ export function Faq() {
   return (
     <Section id="faq">
       <div className="wrap faq">
-        <Reveal className="section-head"><Title parts="O que você precisa saber." /></Reveal>
+        <Reveal className="section-head"><TituloLimpo linha1="O que você" linha2="precisa saber." mao="saber" /></Reveal>
         {FAQ.map(([q, a]) => <Reveal as="details" key={q}><summary>{q}</summary><p>{a}</p></Reveal>)}
       </div>
     </Section>
@@ -168,7 +168,7 @@ export function Entrar() {
   return (
     <section className="wrap" id="entrar">
       <Reveal className="cta-final">
-        <Title parts={[{ t: "Amanhã ", cls: "titulo-pixel titulo-pixel-palavra" }, "você vai querer ter começado hoje."]} />
+        <TituloLimpo linha1="Amanhã você vai querer" linha2="ter começado hoje." mao="hoje" />
         <p className="lead">Use o RONDO agora, no navegador do celular ou do computador. Android e iPhone chegam às lojas em breve.</p>
         <ol className="passos-app">
           {PASSOS_APP.map(([n, t, d]) => (

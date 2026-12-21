@@ -7,7 +7,7 @@ import { ErroApi, enviarSuporte, type AssuntoSuporte } from "../lib/api";
 import { rotuloDa, useConta } from "../lib/conta";
 import { APP_ENTRAR } from "../lib/rotas";
 import { CONTATO } from "./Legal";
-import { Btn, Reveal } from "./ui";
+import { Btn, Reveal, TituloLimpo } from "./ui";
 
 const ROTULOS: Record<AssuntoSuporte, string> = {
   problema: "Algo não funciona", conta: "Conta e acesso", loja: "Loja de mascotinhos", dados: "Seus dados",
@@ -175,7 +175,7 @@ export function Suporte() {
     <section className="section suporte" id="suporte" aria-labelledby="suporte-titulo">
       <div className="wrap">
         <Reveal className="section-head suporte-cabeca">
-          <h2 id="suporte-titulo" className="display">Precisa de ajuda?</h2>
+          <TituloLimpo id="suporte-titulo" linha1="Precisa de" linha2="uma ajuda?" mao="ajuda" />
           <p className="lead">Escolha o assunto e escreva para a gente: a mensagem vai direto para a equipe RONDO. Se preferir, o e-mail é <a href={`mailto:${CONTATO}`}>{CONTATO}</a>.</p>
           <button type="button" className="btn btn-primary suporte-escrever" onClick={() => setAssunto("outro")}>Escrever para a equipe</button>
         </Reveal>

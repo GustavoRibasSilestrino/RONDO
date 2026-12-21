@@ -7,10 +7,6 @@ import Loja from "./components/Loja";
 import { adiantar, interceptarLinks, primeiraTela, rolagemGuardada, useRota } from "./lib/navegar";
 /* fontes servidas pelo próprio site (só o alfabeto latino): nenhuma chamada ao Google, nenhum IP de visitante enviado a terceiros */
 import "@fontsource-variable/bricolage-grotesque/opsz.css";
-/* letras de pixel da loja de browniezinhos (só baixam onde são usadas) */
-import "@fontsource-variable/pixelify-sans/index.css";
-import "@fontsource/press-start-2p/latin-400.css";
-import "@fontsource/press-start-2p/latin-ext-400.css";
 import "@fontsource-variable/archivo/wght.css";   // o título da primeira tela, no estilo do Fitfolio (2026-12-18)
 import "@fontsource/caveat/latin-500.css";          // a palavra escrita à mão no mesmo título
 import "./styles/base.css";
@@ -38,6 +34,7 @@ import "./styles/recompensas.css";
 import "./styles/suporte.css";
 import "./styles/verde.css";   // verde só nos botões e no menu (2026-11-26); por último, para valer sobre os outros
 import "./styles/nav-vidro.css";   // a barra de cima em vidro líquido (2026-12-04), sobre o verde
+import "./styles/limpo.css";   // o site limpo (2026-12-21): por último, por cima de tudo
 import { acordarServidor } from "./lib/api";
 
 /* sem zoom de pinça: o Safari do iPhone ignora o user-scalable=no do index.html, mas respeita cancelar o gesto

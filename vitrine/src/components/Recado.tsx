@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { APP_CRIAR } from "../lib/rotas";
 import { RondinVideo } from "./RondinVideo";
-import { Btn } from "./ui";
+import { Btn, TituloLimpo } from "./ui";
 
 /* O recado de voz, em destaque (desde 2026-11-16): no app ele deixou de ser uma tela de gravação e virou uma conversa com o
    RONDIN (app/src/telas/Recado.tsx). Aqui a pessoa conduz uma conversa de exemplo, do mesmo jeito: o RONDIN faz a pergunta
@@ -123,7 +123,7 @@ export function Recado() {
     <section className="section recado-rondin" id="recado" aria-labelledby="recado-titulo">
       <div className="wrap recado-grade">
         <div className="recado-texto">
-          <h2 id="recado-titulo" className="display"><span className="titulo-pixel">Um minuto por dia</span> <span>com o RONDIN.</span></h2>
+          <TituloLimpo id="recado-titulo" linha1="Um minuto por dia" linha2="com o RONDIN." mao="RONDIN" />
           <p className="lead">A superação também é de cabeça. Todo dia o RONDIN faz uma pergunta para você parar e pensar. Você responde falando, ele conversa de volta, e a sua voz vira um diário de quem você está se tornando.</p>
           <ul className="recado-pontos">
             <li><b>Uma pergunta por dia.</b> Perguntas para pensar de verdade, não "como foi o treino". A mesma para todo mundo, no mesmo dia.</li>

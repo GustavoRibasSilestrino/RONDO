@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { reduceMotion, vars } from "../lib/util";
-import { Reveal, Section, Title } from "./ui";
+import { Reveal, Section, TituloLimpo } from "./ui";
 
 const ONTEM: [string, string, string?][] = [
   ["Supino · 1RM estimado", "98", "kg"], ["Volume semanal", "11,5", "t"], ["Refeições registradas", "18", "/ 21"], ["Água por dia", "5,1", "copos"],
@@ -38,7 +38,7 @@ export function Compare() {
     <Section id="compare">
       <div className="wrap">
         <Reveal className="section-head">
-          <Title parts="Seu ontem, lado a lado com o seu hoje." />
+          <TituloLimpo linha1="Seu ontem, lado a lado" linha2="com o seu hoje." mao="hoje" />
           <p className="lead">O card Você vs. ontem compara a sua semana com a anterior: treinos, volume, refeições, água e sono. É o que você compartilha com quem quiser. Arraste para ver (números ilustrativos).</p>
         </Reveal>
         <Reveal className="cmp" style={vars({ "--pos": `${pos}%` })} aria-label="Comparação entre ontem e hoje">

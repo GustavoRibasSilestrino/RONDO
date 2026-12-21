@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { reduceMotion, vars } from "../lib/util";
-import { Reveal, Section, Title } from "./ui";
+import { Reveal, Section, TituloLimpo } from "./ui";
 
 /* Streak: 12 semanas de registros, só para olhar (os quadrados não respondem a clique).
    A sequência é calculada dos registros: a primeira falha é folga; uma segunda em até 7 dias quebra. */
@@ -74,7 +74,7 @@ export function Constancia() {
     <Section id="constancia">
       <div className="wrap streak-wrap">
         <Reveal>
-          <Title parts={[{ t: "Falhar um dia ", cls: "titulo-pixel" }, "não zera tudo."]} echo={false} style={{ margin: "0 0 1.2rem" }} />
+          <TituloLimpo linha1="Falhar um dia" linha2="não zera tudo." mao="tudo" style={{ margin: "0 0 1.2rem" }} />
           <p className="lead">O streak tem um dia de folga por semana: uma falha isolada não quebra a sequência, duas na mesma semana quebram.</p>
           <ul className="points">
             <li>Treino registrado <b>+30</b></li>

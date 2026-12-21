@@ -49,13 +49,9 @@ function carregar(src: string) {
   return pronta;
 }
 
-/* adianta o que a outra tela vai precisar (imagens e, para a loja, as letras de pixel), sem atrapalhar a que está aberta */
+/* adianta o que a outra tela vai precisar (as imagens), sem atrapalhar a que está aberta */
 export function adiantar(rota: string) {
   IMAGENS[rota]?.().forEach(carregar);
-  if (rota === "/loja" && document.fonts) {
-    void document.fonts.load('16px "Press Start 2P"').catch(() => {});
-    void document.fonts.load('16px "Pixelify Sans Variable"').catch(() => {});
-  }
 }
 
 type Marca = { de?: string; y?: number };

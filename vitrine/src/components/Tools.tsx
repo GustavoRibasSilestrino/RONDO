@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { clamp } from "../lib/util";
-import { Reveal, Section, Spot, Title } from "./ui";
+import { Reveal, Section, Spot, TituloLimpo } from "./ui";
 
 /* campo numérico com duas setas próprias (segurar repete), no lugar do seletor do navegador */
 type NumProps = { label: string; value: string; onChange: (v: string) => void; min: number; max?: number; step?: number };
@@ -103,7 +103,7 @@ export function Tools() {
     <Section id="ferramentas" tone="tint">
       <div className="wrap">
         <Reveal className="section-head">
-          <Title parts="A matemática do app, aberta para você testar." />
+          <TituloLimpo linha1="A matemática do app," linha2="aberta para você testar." mao="testar" />
           <p className="lead">Nada de mágica: a avaliação é cálculo sobre o que você registra. Teste as mesmas fórmulas que o app usa.</p>
         </Reveal>
         <div className="tools"><Forca /><Calorias /></div>

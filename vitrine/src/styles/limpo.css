@@ -1,0 +1,47 @@
+/* O site limpo (desde 2026-12-21, pedido do dono, com a tela dos treinos como modelo: "quero que todas as outras telas sejam
+   cleans assim, e tire as fontes pixel art"). Carregado por último, por cima de tudo:
+   - fundo preto puro, sem a luz do fundo, sem os degradês das seções e sem as fotos em pixel art atrás do Recado, da
+     Constância, dos Planos e da chamada final;
+   - os títulos em Archivo, duas linhas (a segunda em cinza quente) e uma palavra à mão (TituloLimpo, em ui.tsx);
+   - o texto de apoio em Bricolage fina, um pouco apagado;
+   - os cartões sóbrios: quase transparentes, borda fina, sem vidro, sem sombra e sem a luz que segue o mouse.
+   A primeira tela (a foto da serra) continua como está. */
+:root { --bg: #000; }
+html { background: #000; }
+body { background: #000; }
+.section.tint, .section.tint-2 { background: none; }
+#recado::after, #constancia::after, #planos::after, .cta-final::before { content: none; display: none; }
+
+/* os títulos */
+.titulo-limpo {
+  margin: 0 0 1.2rem; font-family: "Archivo Variable", "Archivo", system-ui, sans-serif; font-weight: 650; font-style: normal;
+  font-size: clamp(2.2rem, 4.8vw, 4.1rem); line-height: 1.08; letter-spacing: -.04em; color: #f6f5ef; text-wrap: balance;
+}
+.titulo-limpo .ln { display: block; }
+.titulo-limpo .trail { color: #c9c8bd; text-shadow: none; }
+.titulo-mao { font-family: "Caveat", "Segoe Print", cursive; font-weight: 500; font-style: normal; font-size: 1.14em; letter-spacing: 0; color: #f6f5ef; padding-inline: .04em .02em; }
+.titulo-pixel { font-family: "Archivo Variable", "Archivo", system-ui, sans-serif; font-weight: 650; letter-spacing: -.04em; }
+
+/* as cabeças das seções no centro, como a dos treinos */
+.section-head { text-align: center; margin-inline: auto; }
+.section-head .lead { margin-inline: auto; }
+.cta-final { text-align: center; }
+.cta-final .lead { margin-inline: auto; }
+
+/* o texto de apoio */
+.section .lead, .day .lead, #entrar .lead, #suporte .lead, #recado .lead {
+  font-family: var(--font-body); font-weight: 300; line-height: 1.65; color: rgba(255, 255, 255, .78);
+}
+
+/* os cartões */
+.s-card, .cadastro-pro, .suporte-cartao, .conversa,
+#recado .recorder, #recado .mini, #constancia .streak-board, #constancia .points li, #planos .plan {
+  background: rgba(255, 255, 255, .025); background-image: none;
+  border: 1px solid rgba(255, 255, 255, .08); border-radius: 18px;
+  box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+#planos .plan.hot { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .22); }
+.spot { display: none; }
+
+/* a chamada final: o mesmo cartão sóbrio, sem o degradê cinza */
+.cta-final { background: rgba(255, 255, 255, .025); border: 1px solid rgba(255, 255, 255, .08); box-shadow: none; }

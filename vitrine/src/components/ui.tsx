@@ -83,6 +83,21 @@ export function Title({ as: Tag = "h2", parts, echo = true, split = true, classN
   );
 }
 
+/* ---------- o título limpo (desde 2026-12-21, pedido do dono: "todas as outras telas cleans assim", como a dos treinos) ----------
+   Duas linhas em Archivo: a primeira em creme, a segunda num cinza quente, com uma palavra dela escrita à mão em Caveat.
+   Sem eco, sem letra de pixel e sem as palavras subindo: o título já está lá. */
+export function TituloLimpo({ id, linha1, linha2, mao, as: Tag = "h2", className = "", style }:
+  { id?: string; linha1: string; linha2: string; mao: string; as?: ElementType; className?: string; style?: CSSProperties }) {
+  const i = linha2.lastIndexOf(mao);
+  const antes = i >= 0 ? linha2.slice(0, i) : linha2, depois = i >= 0 ? linha2.slice(i + mao.length) : "";
+  return (
+    <Tag id={id} className={`titulo-limpo ${className}`.trim()} style={style} aria-label={`${linha1} ${linha2}`}>
+      <span className="ln" aria-hidden="true">{linha1}</span>
+      <span className="ln trail" aria-hidden="true">{antes}{i >= 0 ? <em className="titulo-mao">{mao}</em> : null}{depois}</span>
+    </Tag>
+  );
+}
+
 /* ---------- luz que segue o cursor, dentro dos cards ---------- */
 export function Spot() {
   return finePointer ? <i className="spot" aria-hidden="true" /> : null;

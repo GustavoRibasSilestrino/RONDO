@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { setGoMoment } from "../lib/bus";
 import { reduceMotion, vars } from "../lib/util";
-import { Spot, Title } from "./ui";
+import { Spot, TituloLimpo } from "./ui";
 
 /* ---------- os momentos do dia ---------- */
 function Treino() {
@@ -243,7 +243,7 @@ export function Day() {
     <section className="day" id="recursos" aria-label="Um dia inteiro no RONDO">
       <div className="wrap">
         <div className="day-head">
-          <Title parts="Um dia inteiro contra o seu ontem." />
+          <TituloLimpo linha1="Um dia inteiro" linha2="contra o seu ontem." mao="ontem" />
           {/* o horário novo entra deslizando de leve (a chave troca o elemento, e a animação roda uma vez) */}
           <time key={m.time} className="day-clock" dateTime={m.time} aria-live="polite">{m.time}</time>
         </div>

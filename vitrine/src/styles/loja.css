@@ -21,8 +21,8 @@
   --lj-ouro-claro: #ffd75a;
   --lj-creme: #f6dfb8;
   --lj-gramado: #2c5a1c;
-  --lj-letra: "Pixelify Sans Variable", "Bricolage Grotesque Variable", system-ui, sans-serif;
-  --lj-8bit: "Press Start 2P", "Pixelify Sans Variable", monospace;
+  --lj-letra: "Bricolage Grotesque Variable", system-ui, sans-serif;   /* sem letra de pixel desde 2026-12-21 (pedido do dono) */
+  --lj-8bit: "Archivo Variable", "Archivo", system-ui, sans-serif;
   --lj-salto: cubic-bezier(.2, 1.5, .4, 1);
 }
 /* a raridade tem cor, nome e estrelas */
