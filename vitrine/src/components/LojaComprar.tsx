@@ -39,6 +39,9 @@ export function mascoteLembrado(): string | null {
 }
 
 const CLARAO_MS = 700;
+/* desde 2026-12-21 (pedido do dono) os mascotinhos NÃO são vendidos: só se ganha cumprindo missões no app. A janela mostra o
+   mascote e diz como conquistar; o caminho de compra pela Stripe fica no código, desligado, caso um dia volte. */
+const SO_MISSOES = true;
 
 /* `podeComprar`: a compra de mascotes está liberada (false = fechada até a venda abrir, para todas as contas; null = ainda
    não se sabe, e o servidor confere na compra). `tem`: quantos deste a conta já tem. */
@@ -230,6 +233,14 @@ export function LojaComprar({ mascote, tem = 0, aoFechar, aoGuardar, podeComprar
                 <p className="cm-texto">{rotulo ? <>Guardado na conta <b>{rotulo}</b>. </> : null}No app, ele aparece em Perfil, Coleção.</p>
                 <div className="cm-acoes">
                   <button type="button" className="cm-btn" ref={marcarPrincipal} onClick={fechar}>Voltar à loja</button>
+                </div>
+              </>
+            ) : SO_MISSOES ? (
+              <>
+                <p className="cm-texto"><b>Conquistado nas missões.</b> Este mascotinho não está à venda: você ganha cumprindo as missões de treino no app do RONDO.</p>
+                <div className="cm-acoes">
+                  <a className="cm-btn" ref={marcarPrincipal} href="/app">Ver as missões no app</a>
+                  <button type="button" className="cm-btn cm-btn-vidro" onClick={fechar}>Voltar</button>
                 </div>
               </>
             ) : (

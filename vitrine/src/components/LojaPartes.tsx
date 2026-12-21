@@ -30,12 +30,12 @@ export function Estrelas({ n }: { n: number }) {
 /* O botão da loja no cabeçalho: a mini tenda, com faíscas amarelas subindo o tempo todo (paradas para quem pede menos movimento) */
 export function TendaBotao({ comNome = false, className = "" }: { comNome?: boolean; className?: string }) {
   return (
-    <a className={`tenda-btn ${className}`.trim()} href={LOJA} aria-label="Loja de mascotinhos de treino">
+    <a className={`tenda-btn ${className}`.trim()} href={LOJA} aria-label="Coleção de mascotinhos de treino">
       <span className="tenda-btn-icone" aria-hidden="true">
         <img src={tendaIcone} alt="" width={384} height={350} decoding="async" />
         {Array.from({ length: 7 }, (_, i) => <i key={i} style={vars({ "--i": i })} />)}
       </span>
-      {comNome ? <span className="tenda-btn-nome" aria-hidden="true">Loja</span> : null}
+      {comNome ? <span className="tenda-btn-nome" aria-hidden="true">Mascotes</span> : null}
     </a>
   );
 }

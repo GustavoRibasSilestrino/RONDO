@@ -4,7 +4,9 @@
    a feirinha ao pôr do sol, arte do dono (assets/loja/cenario-largo.webp no computador e cenario-alto.webp no celular, desde
    2026-11-28; antes uma floresta só em pé), parada atrás de tudo: no celular, ao rolar, a vista desce do céu
    até o gramado. Cada mascote fica num quadro escuro com moldura e uma luz da cor da raridade atrás dele, para se destacar
-   do fundo. Tocar num mascote abre a tela de compra (LojaComprar.tsx).
+   do fundo. Tocar num mascote abre a tela dele (LojaComprar.tsx).
+   Desde 2026-12-21 (pedido do dono) NADA é vendido: os mascotes só se ganham nas missões do app. A página virou a vitrine da
+   coleção: sem preços, sem lápis à venda, com um quadro "Como conquistar" no lugar das raridades e preços.
    Em cima, o nome da loja; depois, uma prateleira por raridade, do comum ao lendário; depois o quadro das raridades e preços
    (cada preço leva à prateleira dela); no fim, o lápis de nome (LojaExtras.tsx). Desde 2026-12-18 (pedido do dono) as letras
    são as do site (Archivo nos títulos e números, Bricolage no texto), no lugar das de pixel; o cenário continua. A troca de repetidos fica só no app.
@@ -13,15 +15,12 @@
    compra está fechada para todas as contas e nada é cobrado. */
 import { useCallback, useEffect, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { alternarSom, assinarSom, clique, pararMusica, somLigado, tocarMusica } from "../lib/somLoja";
-import { COLUNAS, RARIDADES, TOTAL_MASCOTES, chaveDe, mascoteDe, nomeDe, preco, type Mascote as MascoteDaLoja } from "../data/loja";
+import { COLUNAS, RARIDADES, TOTAL_MASCOTES, chaveDe, mascoteDe, nomeDe, type Mascote as MascoteDaLoja } from "../data/loja";
 import { esperarPedido, minhaColecao, verPedido, type MascoteDaConta } from "../lib/api";
 import { contaRecusada, useConta } from "../lib/conta";
 import { ENTRAR_LOJA } from "../lib/rotas";
 import { ContaMenu } from "./Conta";
-import { useLojaAberta } from "../lib/lojaAberta";
-import { identificacao } from "../lib/vendedor";
 import { LojaComprar, mascoteLembrado, type VoltaDoPagamento } from "./LojaComprar";
-import { LojaLapis } from "./LojaExtras";
 import { Estrelas, Mascote } from "./LojaPartes";
 import { Nome } from "./ui";
 
@@ -103,7 +102,6 @@ export default function Loja() {
   const { conta, token } = useConta();
   const { colecao, nomes, somar, podeComprar, podeComprarMascote, lapis, setLapis, teste } = useColecao();
   const [volta, setVolta] = useState<VoltaDoPagamento | null>(null);
-  const aberta = useLojaAberta();
 
   /* de volta da página de pagamento da Stripe (/loja?pedido=<id>): a tela de compra abre de novo nesse mascotinho, para
      confirmar o pagamento (ou dizer que a pessoa desistiu). O endereço volta a ser só /loja. */
@@ -163,7 +161,7 @@ export default function Loja() {
         <section className="loja-topo" aria-labelledby="loja-titulo">
           <div className="loja-in">
             <h1 id="loja-titulo" className="loja-titulo">Mascotinhos de treino</h1>
-            <p className="loja-sub">{TOTAL_MASCOTES} mascotes, do comum ao lendário. Toque em um para ver.</p>
+            <p className="loja-sub">{TOTAL_MASCOTES} mascotes, do comum ao lendário. Nenhum está à venda: cada um é conquistado nas missões de treino do app.</p>
           </div>
         </section>
 
@@ -173,7 +171,7 @@ export default function Loja() {
             <div className="loja-in">
               <header className="prateleira-placa">
                 <h2 id={`r-${r.id}-titulo`}><Estrelas n={r.estrelas} /><span>{r.nome}</span></h2>
-                <p><b>{preco(r.centavos)}</b> cada · {r.quantos} mascotes</p>
+                <p>{r.quantos} mascotes</p>
               </header>
               <ul className="vitrine">
                 {COLUNAS[linha].map((coluna) => {
@@ -187,11 +185,10 @@ export default function Loja() {
                       <button
                         type="button" className="vitrine-item" data-tem={tem ? true : undefined}
                         onClick={() => setEscolhido(mascoteDe(linha, coluna))}
-                        aria-label={`${proprio ? `${proprio}, um ${nome}` : nome}, ${r.nome.toLowerCase()}, ${preco(r.centavos)}${estado}`}
+                        aria-label={`${proprio ? `${proprio}, um ${nome}` : nome}, ${r.nome.toLowerCase()}${estado}`}
                       >
                         <span className="vitrine-palco"><Mascote linha={linha} coluna={coluna} /></span>
                         <span className="vitrine-nome" data-longo={(proprio ?? nome).length >= 12 ? true : undefined}>{proprio ?? nome}</span>
-                        <span className="vitrine-preco">{preco(r.centavos)}</span>
                         {tem ? <span className="vitrine-tem" aria-hidden="true">{tem > 1 ? `x${tem}` : "Seu"}</span> : null}
                       </button>
                     </li>
@@ -202,22 +199,22 @@ export default function Loja() {
           </section>
         ))}
 
-        {/* as raridades e os preços, depois dos mascotes: cada preço leva de volta à prateleira da raridade */}
+        {/* como conquistar (desde 2026-12-21 os mascotes não são vendidos: antes aqui ficavam os preços, o lápis e os repetidos) */}
         <section className="loja-prateleira loja-raridades" aria-labelledby="loja-raridades-titulo">
           <div className="loja-in">
             <div className="loja-quadro">
-              <h2 id="loja-raridades-titulo">Raridades e preços</h2>
+              <h2 id="loja-raridades-titulo">Como conquistar</h2>
               <p className="loja-lead">
-                Escolha o seu, veja o preço e leve. <b>Sem sorteio:</b> vai para a sua conta exatamente o mascotinho que você
-                escolheu. São {TOTAL_MASCOTES}, do comum ao lendário.
+                Os mascotinhos <b>não estão à venda</b>. Cada um chega à sua conta quando você cumpre uma missão de treino no app:
+                ir à academia, manter a sequência, bater uma meta. Quanto mais rara a missão, mais raro o mascote.
               </p>
-              <nav aria-label="Preço de cada raridade">
+              <nav aria-label="Raridades">
                 <ul className="loja-precos">
                   {RARIDADES.map((r) => (
                     <li key={r.id} data-r={r.id}>
                       <a href={`#r-${r.id}`}>
                         <span className="loja-precos-nome"><Estrelas n={r.estrelas} />{r.nome}</span>
-                        <b>{preco(r.centavos)}</b>
+                        <b>{r.quantos}</b>
                       </a>
                     </li>
                   ))}
@@ -225,31 +222,16 @@ export default function Loja() {
               </nav>
               <p className="loja-nota" aria-live="polite">
                 {conta ? <>Na sua conta: <b>{colecao.size} de {TOTAL_MASCOTES}</b>. Os seus ficam marcados na vitrine. </> : null}
-                {aberta
-                  ? "Pagamento seguro pela Stripe: cartão, Pix, Apple Pay ou Google Pay. Compra só para maiores de 18 anos."
-                  : "Loja em prévia: nada é cobrado. Quando a venda abrir, a compra será só para maiores de 18 anos."}
+                Repetidos podem ser trocados com outras pessoas no app, em Perfil, Coleção.
               </p>
             </div>
-          </div>
-        </section>
-
-        <LojaLapis lapis={lapis} aoComprar={setLapis} podeComprar={podeComprar} teste={teste} />
-
-        <section className="loja-prateleira loja-fim" aria-label="Repetidos e trocas">
-          <div className="loja-in">
-            <p className="loja-quadro loja-repetido">
-              <b>Comprou um que já tinha?</b> Ele vira repetido. Com um repetido, dá para propor uma troca com outra pessoa no
-              app, em Perfil, Coleção: toque no mascote repetido e escolha "Propor troca".
-            </p>
           </div>
         </section>
       </main>
 
       <footer className="loja-rodape">
-        <p>{aberta ? <>Preços finais, já com as tarifas de pagamento. Arrependimento em até 7 dias: <a href="/reembolso">Cancelamento e reembolso</a>.</> : "Os preços são uma estimativa e podem mudar até a abertura da loja."}</p>
-        <p><a href="/">Voltar ao site</a><a href="/termos">Termos de Uso</a><a href="/privacidade">Privacidade</a><a href="/reembolso">Reembolso</a></p>
+        <p><a href="/">Voltar ao site</a><a href="/termos">Termos de Uso</a><a href="/privacidade">Privacidade</a></p>
         <p className="versiculo" title="Esquecendo o que ficou para trás e avançando para o que está à frente, sigo em direção ao alvo.">Fp 3.13-14</p>
-        <p>Vendido por Equipe RONDO{identificacao() ? ` · ${identificacao()}` : ""} · <a href="mailto:pagamento@userondo.com.br">pagamento@userondo.com.br</a></p>
       </footer>
 
       <LojaComprar

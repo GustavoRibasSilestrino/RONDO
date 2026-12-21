@@ -10,8 +10,7 @@
    roda saíram: agora são cinco cartões lado a lado numa fileira reta, um de cada raridade, do comum ao lendário, cada um com
    o mascote, o nome, a raridade e o preço. Sem movimento além de um leve realce ao passar o mouse. Fundo preto. */
 
-import { MAIS_BARATO, RARIDADES, TOTAL_MASCOTES, nomeDe, preco } from "../data/loja";
-import { useLojaAberta } from "../lib/lojaAberta";
+import { RARIDADES, TOTAL_MASCOTES, nomeDe } from "../data/loja";
 import { LOJA, Mascote } from "./LojaPartes";
 import { Btn } from "./ui";
 
@@ -19,22 +18,17 @@ import { Btn } from "./ui";
 const FILEIRA: [number, number][] = [[0, 11], [1, 8], [2, 2], [3, 9], [4, 4]];
 
 export function LojaPromo() {
-  const aberta = useLojaAberta();
   return (
     <section className="lojinha" id="loja" aria-labelledby="lojinha-titulo">
       <div className="lojinha-topo">
         {/* desde 2026-12-18 (pedido do dono) nas mesmas letras da primeira tela: o título em Archivo, com a palavra "portas"
             escrita à mão em Caveat, a frase e o botão na Bricolage */}
-        <h2 id="lojinha-titulo" aria-label="A lojinha do RONDO abriu as portas.">
-          <span className="ln">A lojinha do RONDO</span>
-          <span className="ln trail">abriu as <em className="lojinha-mao">portas</em>.</span>
+        <h2 id="lojinha-titulo" aria-label="Mascotinhos se conquistam treinando.">
+          <span className="ln">Mascotinhos se</span>
+          <span className="ln trail">conquistam <em className="lojinha-mao">treinando</em>.</span>
         </h2>
-        <p>{TOTAL_MASCOTES} mascotinhos de treino para colecionar, do comum ao lendário. Você escolhe o seu, vê o preço e leva para a sua conta, sem sorteio.</p>
-        <Btn href={LOJA}>Entrar na loja <span className="arrow">→</span></Btn>
-        <p className="lojinha-nota">
-          A partir de <b>{preco(MAIS_BARATO)}</b>
-          {aberta ? ". Cartão, Pix, Apple Pay e Google Pay." : ". Loja em prévia: por enquanto nada é cobrado."}
-        </p>
+        <p>{TOTAL_MASCOTES} mascotinhos de treino para colecionar, do comum ao lendário. Nenhum está à venda: cada um chega quando você cumpre uma missão no app.</p>
+        <Btn href={LOJA}>Ver a coleção <span className="arrow">→</span></Btn>
       </div>
 
       <ul className="lojinha-fileira" aria-label="Alguns mascotes da loja">
@@ -42,10 +36,10 @@ export function LojaPromo() {
           const r = RARIDADES[linha], nome = nomeDe(linha, coluna);
           return (
             <li key={`${linha}-${coluna}`} data-r={r.id}>
-              <a className="lojinha-cartao" href={LOJA} aria-label={`${nome}, ${r.nome.toLowerCase()}, ${preco(r.centavos)}: ver na loja`}>
+              <a className="lojinha-cartao" href={LOJA} aria-label={`${nome}, ${r.nome.toLowerCase()}: ver na coleção`}>
                 <span className="lojinha-foto"><Mascote linha={linha} coluna={coluna} /></span>
                 <b>{nome}</b>
-                <span className="lojinha-info"><i aria-hidden="true" />{r.nome} · {preco(r.centavos)}</span>
+                <span className="lojinha-info"><i aria-hidden="true" />{r.nome}</span>
               </a>
             </li>
           );

@@ -177,10 +177,10 @@ function CartaoFoto({ opcao, foto, aoPressionar, largo }: { opcao: Opcao; foto: 
       accessibilityRole="button" accessibilityLabel={opcao.rotulo} onPress={aoPressionar}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.cartaoFoto, largo && st.cartaoFotoLargo, hovered && st.pilulaSobre, pressed && { opacity: 0.85, transform: [{ scale: 0.985 }] }]}
     >
-      <View style={st.fotoCorpo}><Image source={foto} style={{ width: '100%', height: '100%' }} resizeMode="cover" accessibilityIgnoresInvertColors /></View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 11 }}>
-        <T tam={14} peso="400" style={{ flex: 1 }} linhas={1}>{opcao.rotulo}</T>
-        <View style={st.marca} />
+      {/* as fotos vêm com o fundo transparente (recortadas pelo dono): o corpo fica direto sobre o cartão escuro */}
+      <View style={st.fotoCorpo}><Image source={foto} style={{ width: '100%', height: '100%' }} resizeMode="contain" accessibilityIgnoresInvertColors /></View>
+      <View style={st.rotuloFoto}>
+        <T tam={13.5} peso="300" style={{ textAlign: 'center' }} linhas={2}>{opcao.rotulo}</T>
       </View>
     </Pressable>
   );
@@ -266,6 +266,18 @@ export function Rondin({ modo, aoEntrar, aoVoltar, aoSocial, aoTrocarModo }: Pro
 
   const passo = passos.find((p) => p.id === idAtual) ?? passos[0];
   const indice = passos.findIndex((p) => p.id === passo.id);
+
+  /* troca de pergunta: a tela nova surge esmaecendo, em vez de um corte seco (pedido do dono, 2026-12-21). A antiga sai na
+     hora e a nova aparece do preto, subindo um tiquinho; com "reduzir movimento" ligado, entra sem animação */
+  const movimentoReduzido = useMovimentoReduzido();
+  const surgir = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (movimentoReduzido) { surgir.setValue(1); return undefined; }
+    surgir.setValue(0);
+    const anim = Animated.timing(surgir, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' });
+    anim.start();
+    return () => anim.stop();
+  }, [passo.id, movimentoReduzido, surgir]);
 
   /* ---------- falar: legenda e voz andam juntas; `depois` roda quando as duas terminam. As respostas não esperam por isso:
      ficam na tela desde o começo da fala (só somem enquanto o servidor trabalha) ---------- */
@@ -563,7 +575,7 @@ export function Rondin({ modo, aoEntrar, aoVoltar, aoSocial, aoTrocarModo }: Pro
             </View>
 
             {/* o miolo: no computador fica no meio da altura, como no onboarding de referência; no celular, logo abaixo do alto */}
-            <View style={largo ? st.miolo : null}>
+            <Animated.View style={[largo ? st.miolo : null, { opacity: surgir, transform: [{ translateY: surgir.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }]}>
             {/* o RONDIN bem pequeno, no meio, em cima da pergunta (pedido do dono); enquanto ele fala, o "Pular" fica à direita */}
             <View style={st.linhaOrbe}>
               <View ref={orbeRef} collapsable={false} onLayout={medirOrbe}>
@@ -606,7 +618,7 @@ export function Rondin({ modo, aoEntrar, aoVoltar, aoSocial, aoTrocarModo }: Pro
                 ) : null}
 
                 {passo.tipo === 'opcoes' && passo.id === 'corpo' ? (
-                  <View style={[st.gradeFotos, largo && { maxWidth: 520 }]}>
+                  <View style={st.gradeFotos}>
                     {passo.opcoes.map((o) => <CartaoFoto key={o.id} opcao={o} foto={FOTOS_CORPO[o.id]} largo={largo} aoPressionar={() => escolher(passo, o)} />)}
                   </View>
                 ) : null}
@@ -761,7 +773,7 @@ export function Rondin({ modo, aoEntrar, aoVoltar, aoSocial, aoTrocarModo }: Pro
                 ) : null}
               </View>
             ) : null}
-            </View>
+            </Animated.View>
 
             {/* no pé, o aviso de que as respostas ficam protegidas (no cadastro) */}
             {modo === 'cadastro' ? (
@@ -816,10 +828,11 @@ const st = estilos(() => StyleSheet.create({
   marcaQuadrada: { borderRadius: 6 },
   marcaFeita: { backgroundColor: '#ffffff', borderColor: '#ffffff' },
   /* o tipo de corpo: as fotos em grade, duas por linha no celular e quatro lado a lado no computador */
-  gradeFotos: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, width: '100%', maxWidth: 330 },
+  gradeFotos: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, width: '100%' },
   cartaoFoto: { flexBasis: '47%', flexGrow: 1, borderRadius: 18, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.055)' },
   cartaoFotoLargo: { flexBasis: '22%' },
-  fotoCorpo: { width: '100%', aspectRatio: 2 / 3, backgroundColor: '#f4f4f2' },
+  fotoCorpo: { width: '100%', aspectRatio: 2 / 3, paddingTop: 10, paddingHorizontal: 6 },
+  rotuloFoto: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingTop: 4, paddingBottom: 12, minHeight: 40 },
   grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, width: '100%' },
   cartaoIdioma: {
     flexGrow: 1, flexBasis: '100%', minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, paddingHorizontal: 14,
@@ -830,7 +843,8 @@ const st = estilos(() => StyleSheet.create({
   cartaoIdiomaLargo: { flexBasis: 0, flexGrow: 1, minWidth: 0 },
   olho: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   /* os campos de digitar: mais estreitos que o texto da fala, no meio (pedido do dono, 2026-11-16) */
-  formulario: { gap: 10, width: '100%', maxWidth: 380 },
+  /* da largura da coluna, como os cartões de resposta: as bordas batem com a pergunta e com a barra do alto (2026-12-21) */
+  formulario: { gap: 10, width: '100%' },
   esqueci: { alignSelf: 'flex-end', marginTop: -4, paddingVertical: 2 },
   ou: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 2 },
   ouLinha: { flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.1)' },

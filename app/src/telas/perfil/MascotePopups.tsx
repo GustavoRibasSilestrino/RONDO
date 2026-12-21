@@ -13,7 +13,6 @@ import { buscarPessoas, lerSeguindo, type Pessoa } from '../../api/social';
 import { Mascote } from '../../componentes/Mascote';
 import { BotaoPixel, CampoPixel, ErroPixel, EstrelasPixel, LapisPixel, Moldura, PopupPixel, PX, TP } from '../../componentes/Pixel';
 import { mascoteDe, TODOS_MASCOTES, type MascoteInfo } from '../../lib/mascotes';
-import { abrirLoja, podeAbrirLoja } from '../../lib/lojaSite';
 
 export type Tenho = Record<string, MascoteDaColecao>;
 const erroDe = (e: unknown, padrao: string) => (e instanceof Error ? e.message : padrao);
@@ -104,9 +103,9 @@ export function PopupLapis({ aberto, inicial, tenho, lapis, aoFechar, aoRenomead
           <View style={{ alignItems: 'center', gap: 10 }}>
             <LapisPixel tamanho={96} />
             <TP tam={16} centro>Você não tem lápis.</TP>
-            <TP tam={15} cor={PX.tinta2} centro style={{ lineHeight: 20 }}>O lápis dá um nome só seu a um mascote. Ele é vendido na loja do site e fica guardado na sua conta.</TP>
+            <TP tam={15} cor={PX.tinta2} centro style={{ lineHeight: 20 }}>O lápis dá um nome só seu a um mascote. Ele fica guardado na sua conta.</TP>
           </View>
-          {podeAbrirLoja ? <BotaoPixel titulo="Abrir a loja" aoPressionar={abrirLoja} /> : <BotaoPixel titulo="Fechar" aoPressionar={aoFechar} />}
+          <BotaoPixel titulo="Fechar" aoPressionar={aoFechar} />
         </>
       ) : !escolhido ? (
         <>
