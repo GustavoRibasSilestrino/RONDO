@@ -1,11 +1,10 @@
 /* Os mascotes da conta, no servidor (rotas /loja do backend): a coleção, o brownie de recompensa de cada missão e nível, a
-   troca do mascote que a conta mostra e, desde 2026-11-19, o nome próprio dado com o lápis e a troca de repetidos. */
+   troca do mascote que a conta mostra e, desde 2026-11-19, o nome próprio (dado com o lápis até 2026-12-21, quando o lápis saiu) e a troca de repetidos. */
 import { chamar } from './cliente';
 
 /* `xp` (desde 2026-11-23): o XP do mascote, de onde sai o nível dele (lib/nivelMascote.ts). Só o mascote escolhido ganha XP */
 export type MascoteDaColecao = { linha: number; coluna: number; raridade: string; quantidade: number; nome?: string | null; xp?: number };
-/* `lapis`: lápis guardados na conta (comprados na loja do site); cada um dá um nome próprio a um mascote */
-export type Colecao = { total: number; mascotes: MascoteDaColecao[]; escolhido: string | null; lapis?: number };
+export type Colecao = { total: number; mascotes: MascoteDaColecao[]; escolhido: string | null };
 export type Recompensa = { chave: string; nova: boolean; mascote: MascoteDaColecao };
 
 export const lerColecao = () => chamar<Colecao>('GET', '/loja/colecao');
@@ -35,9 +34,6 @@ export const escolherMascote = (chave: string | null) => {
   return chamar<void>('PUT', '/loja/mascote', { linha, coluna });
 };
 
-/* dá um nome próprio ao mascote da coleção; gasta um lápis. Devolve o nome como ficou guardado e os lápis que sobraram */
-export const darNome = (chave: string, nome: string) =>
-  chamar<{ linha: number; coluna: number; nome: string; lapis: number }>('PUT', '/loja/nome', { ...casa(chave), nome });
 
 /* ---------- troca de repetidos ----------
    Só repetidos entram, dos dois lados: quem propõe oferece um repetido seu e pede um repetido da outra pessoa. */

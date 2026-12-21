@@ -167,5 +167,4 @@ h2.display { font-size: clamp(2.1rem, 4.6vw, 3.8rem); }
 /* animações sem fim fora da tela ficam pausadas (a classe vem de usePauseOffscreen, em components/ui.tsx) */
 .is-off, .is-off::before, .is-off::after { animation-play-state: paused !important; }
 
-/* o RONDIN em 3D (components/RondinVideo.tsx): o fundo preto do vídeo some sobre o fundo escuro */
-.rondin-video { display: block; flex: none; object-fit: cover; mix-blend-mode: screen; pointer-events: none; filter: hue-rotate(235deg) saturate(1.1); }   /* o vídeo é roxo: o RONDIN é verde desde 2026-11-26 (gira o matiz do roxo até o verde) */
+.rondin-bola { display: block; flex: none; pointer-events: none; overflow: visible; }   /* o RONDIN, a bolinha verde com olhinhos (components/RondinBola.tsx, desde 2026-12-21) */

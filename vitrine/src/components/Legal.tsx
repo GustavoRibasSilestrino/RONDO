@@ -10,7 +10,7 @@ import { Nome } from "./ui";
 
 export const CONTATO = "contato@userondo.com.br";   // o contato público do RONDO (chega no Gmail da equipe), desde 2026-12-01
 export const RESPONSAVEL = "Gustavo Ribas Silestrino";
-const ATUALIZADO = "21 de dezembro de 2026";   // mascotinhos só por missões: sai a venda, a Stripe e o reembolso deles. Antes: 18/12, idade mínima de 14 anos. Antes: 01/12   // lápis pago, pagamento dentro do site (script e cookies da Stripe), e-mail de pagamento. Antes: 30/11   // compras na loja de mascotinhos pela Stripe (Termos, Privacidade, Reembolso e Suboperadores). Antes: 27/11, Brevo e segurança da conta
+const ATUALIZADO = "21 de dezembro de 2026";   // sai o lápis de nome; mascotinhos só por missões: sai a venda, a Stripe e o reembolso deles. Antes: 18/12, idade mínima de 14 anos. Antes: 01/12   // lápis pago, pagamento dentro do site (script e cookies da Stripe), e-mail de pagamento. Antes: 30/11   // compras na loja de mascotinhos pela Stripe (Termos, Privacidade, Reembolso e Suboperadores). Antes: 27/11, Brevo e segurança da conta
 
 const Email = () => <a href={`mailto:${CONTATO}`}>{CONTATO}</a>;
 
@@ -96,7 +96,7 @@ function Privacidade() {
       <h3>Mascotinhos de treino</h3>
       <p>
         Os mascotinhos <b>não são vendidos</b>: eles chegam à sua conta quando você cumpre missões no app. O servidor guarda
-        quais mascotes a conta tem, quantos e quando chegaram, e quantos lápis de nome ela tem.
+        quais mascotes a conta tem, quantos e quando chegaram, e o nome que a conta deu a algum deles, se deu.
       </p>
       <h3>No suporte do site</h3>
       <p>
@@ -160,7 +160,7 @@ function Privacidade() {
           <tr><td>Avisos, suspensões e banimento</td><td>Enquanto a conta existir. Ao apagar a conta, o histórico sai junto.</td></tr>
           <tr><td>Bloqueios e denúncias que você fez</td><td>Enquanto a conta existir. Denúncias contra uma conta apagada ficam, sem ligação com ela, como histórico da moderação.</td></tr>
           <tr><td>Registro dos aceites</td><td>Enquanto a conta existir.</td></tr>
-          <tr><td>Mascotes e lápis da coleção</td><td>Enquanto a conta existir. Ao apagar a conta, saem junto.</td></tr>
+          <tr><td>Mascotes da coleção</td><td>Enquanto a conta existir. Ao apagar a conta, saem junto.</td></tr>
           <tr><td>Mensagens do suporte</td><td>1 ano; depois saem do banco. Ao apagar a conta, as mensagens ligadas a ela saem junto.</td></tr>
           <tr><td>Cadastro de profissional</td><td>Até você pedir a exclusão.</td></tr>
           <tr><td>Recados de voz</td><td>Só no seu aparelho, até você apagar.</td></tr>
@@ -296,12 +296,11 @@ function Termos() {
 
       <h2>7. Mascotinhos de treino e planos pagos</h2>
       <p>O app é gratuito.</p>
-      <h3>Mascotinhos de treino e lápis de nome</h3>
+      <h3>Mascotinhos de treino</h3>
       <ul>
         <li>
           <b>Não estão à venda:</b> os mascotinhos são colecionáveis digitais que chegam à sua conta quando você cumpre
-          missões no app. O lápis de nome serve para dar, no app, um nome próprio a um mascotinho da coleção. Nada disso é
-          comprado com dinheiro.
+          missões no app. Nada disso é comprado com dinheiro.
         </li>
         <li>
           <b>Uso:</b> os itens são para uso dentro do RONDO. Eles não têm valor em dinheiro, não podem ser trocados por dinheiro
@@ -349,7 +348,7 @@ function Termos() {
 function Reembolso() {
   return (
     <Pagina titulo="Cancelamento e reembolso">
-      <h2>Mascotinhos de treino e lápis de nome</h2>
+      <h2>Mascotinhos de treino</h2>
       <p>Não são vendidos: chegam à sua conta pelas missões do app. Por isso não há compra, cobrança nem reembolso deles.</p>
 
       <h2>Planos PRO e Profissional</h2>

@@ -3,6 +3,9 @@
    No navegador não existe tela inicial: a pessoa já escolheu no site. O botão "Criar conta" ou "Entrar" traz `?conta=criar`
    ou `?conta=entrar` no endereço e a conversa abre direto nesse modo (sem o pedido, abre em "entrar"). A seta da primeira
    pergunta volta para o site.
+   Ao tocar em "Criar conta" ou "Entrar" (no site ou na tela inicial do celular), o R do RONDO se forma antes da tela de
+   entrar (componentes/FormacaoR.tsx, desde 2026-12-21, pedido do dono). No navegador, uma vez por visita, logo que a pessoa
+   chega do site; no celular, a cada toque nos botões da tela inicial.
    Antes de tudo, o RONDIN se apresenta (telas/Apresentacao.tsx): no celular, logo depois da abertura; no navegador, logo
    que a pessoa chega do site. Uma vez por visita (quem sai da conta e volta não vê de novo). */
 import React, { useEffect, useState } from 'react';
@@ -13,6 +16,7 @@ import { atrasoDaAbertura } from '../lib/abertura';
 import { contaPedida, voltaPedida } from '../lib/entrada';
 import { CadastroSocial } from './CadastroSocial';
 import { Apresentacao } from './Apresentacao';
+import { FormacaoR } from '../componentes/FormacaoR';
 import { Inicio } from './Inicio';
 import { Rondin } from './Rondin';
 import { aquecerApi } from '../api/cliente';
@@ -27,6 +31,7 @@ const NA_WEB = Platform.OS === 'web';
    vez em lib/entrada.ts) na primeira vez, e em "entrar" depois (ex.: quem saiu da conta na mesma visita). */
 let pedidoUsado = false;
 let apresentou = false;   // a apresentação do RONDIN já apareceu nesta visita
+let formou = false;       // o R já se formou nesta visita (navegador)
 const telaDoEndereco = (): TelaLogin => (!NA_WEB ? 'inicio' : contaPedida === 'criar' && !pedidoUsado ? 'cadastro' : 'entrar');
 
 /* entrar e criar conta são telas do RONDIN: escuras (o `T` sem cor usa o texto claro) */
@@ -39,6 +44,9 @@ function LoginTelas({ aoEntrar }: { aoEntrar: (usuario: Usuario, extra?: Partial
   useEffect(() => { aquecerApi(); }, []);
   const [tela, setTela] = useState<TelaLogin>(telaDoEndereco);
   const [apresentando, setApresentando] = useState(!apresentou);
+  /* o R se formando: no navegador, logo ao chegar do site; no celular, depois do toque em "Criar conta" ou "Já tenho conta" */
+  const [formando, setFormando] = useState<TelaLogin | null>(() => (NA_WEB && !formou ? telaDoEndereco() : null));
+  const formar = (destino: TelaLogin) => setFormando(destino);
   /* entrou com Google ou Apple pela primeira vez: falta a data de nascimento e o aceite dos documentos */
   const [pendente, setPendente] = useState<Extract<ResultadoSocial, { precisaCadastro: true }> | null>(null);
   const aoSocial = (r: ResultadoSocial) => { if (r.precisaCadastro) setPendente(r); else aoEntrar(r.usuario); };
@@ -57,12 +65,19 @@ function LoginTelas({ aoEntrar }: { aoEntrar: (usuario: Usuario, extra?: Partial
     } catch { /* sem history: segue com o endereço como está */ }
   }, []);
 
+  if (formando) {
+    return (
+      <FormacaoR
+        aoTerminar={() => { formou = true; if (!NA_WEB) setTela(formando); setFormando(null); }}
+      />
+    );
+  }
   if (apresentando) {
     /* espera a abertura (a tela preta com o nome RONDO) sumir antes de a bolha nascer, no celular e no navegador */
     return <Apresentacao atraso={atrasoDaAbertura()} aoContinuar={() => { apresentou = true; setApresentando(false); }} />;
   }
   if (pendente) return <CadastroSocial tokenSocial={pendente.tokenSocial} nome={pendente.nome} email={pendente.email} aoVoltar={() => setPendente(null)} aoConcluir={aoEntrar} />;
-  if (tela === 'inicio') return <Inicio aoCriar={() => setTela('cadastro')} aoEntrar={() => setTela('entrar')} aoSocial={aoSocial} />;
+  if (tela === 'inicio') return <Inicio aoCriar={() => formar('cadastro')} aoEntrar={() => formar('entrar')} aoSocial={aoSocial} />;
   /* a seta da primeira pergunta: no celular volta ao menu com as duas opções; no navegador, ao site */
   const aoVoltar = NA_WEB ? () => { window.location.assign(SITE + (voltaPedida ?? '')); } : () => setTela('inicio');
   return (

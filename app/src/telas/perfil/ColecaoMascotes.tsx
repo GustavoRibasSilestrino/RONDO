@@ -2,7 +2,7 @@
    faltam só em silhueta, por raridade. Tocar num mascote da coleção mostra ele grande e deixa escolher qual a conta mostra
    (ao lado da foto, nas publicações e passeando pelo app). As missões, que dão os brownies, ficam em "Ver missões".
    Desde 2026-11-19 (pedido do dono): o mascote abre numa janela em pixel art no meio da tela (antes subia de baixo); o
-   LÁPIS dá um nome próprio a um mascote; e os repetidos entram em TROCA com outra pessoa, achada
+   LÁPIS dava um nome próprio a um mascote (saiu em 2026-12-21, pedido do dono; os nomes já dados continuam); e os repetidos entram em TROCA com outra pessoa, achada
    pela @ ou entre quem a conta segue. As janelas estão em MascotePopups.tsx e as peças de pixel em componentes/Pixel.tsx.
    Desde 2026-11-23 (pedido do dono): cada mascote liberado tem uma BARRA DE NÍVEL em cima dele. Só o mascote escolhido
    ganha XP, a cada treino e a cada missão cumprida; os outros guardam o nível que têm (lib/nivelMascote.ts).
@@ -14,7 +14,7 @@ import { aoGanharXp, escolherMascote, lerColecao, type MascoteDaColecao } from '
 import { useAviso } from '../../componentes/Estrutura';
 import { Icone } from '../../componentes/Icone';
 import { Mascote } from '../../componentes/Mascote';
-import { LapisPixel, Moldura, PX, TP } from '../../componentes/Pixel';
+import { Moldura, PX, TP } from '../../componentes/Pixel';
 import { Barra, Botao, T } from '../../componentes/Ui';
 import { useLoja } from '../../estado/loja';
 import { fmt } from '../../lib/datas';
@@ -23,7 +23,7 @@ import { missoesDe } from '../../lib/missoes';
 import { progressoNivel, xpTotal } from '../../lib/nivel';
 import { progressoMascote, XP_MASCOTE } from '../../lib/nivelMascote';
 import { cores, estilos } from '../../tema';
-import { PopupLapis, PopupPropostas, PopupTroca } from './MascotePopups';
+import { PopupPropostas, PopupTroca } from './MascotePopups';
 import { PreCarregar3D, TelaMascote } from './TelaMascote';
 import { lerTrocas } from '../../api/mascotes';
 
@@ -35,9 +35,6 @@ export function ColecaoMascotes({ aoVerMissoes }: { aoVerMissoes: () => void }) 
   const [demorando, setDemorando] = useState(false);
   const [aberto, setAberto] = useState<MascoteInfo | null>(null);
   const [salvando, setSalvando] = useState(false);
-  const [lapis, setLapis] = useState(0);                                  // lápis guardados na conta
-  const [lapisAberto, setLapisAberto] = useState(false);                  // a janela do lápis
-  const [paraNomear, setParaNomear] = useState<MascoteInfo | null>(null); // o mascote já escolhido ao abrir o lápis
   const [paraTrocar, setParaTrocar] = useState<MascoteInfo | null>(null); // o repetido oferecido na troca
   const [propostas, setPropostas] = useState(false);                      // a janela das propostas
   const [esperando, setEsperando] = useState(0);                          // propostas que esperam a resposta desta conta
@@ -52,7 +49,6 @@ export function ColecaoMascotes({ aoVerMissoes }: { aoVerMissoes: () => void }) 
     try {
       const c = await lerColecao();
       setTenho(Object.fromEntries(c.mascotes.map((m) => [`${m.linha}-${m.coluna}`, m])));
-      setLapis(c.lapis ?? 0);
       lerTrocas().then((r) => setEsperando(r.pendentes_recebidas)).catch(() => undefined);
       if ((c.escolhido ?? null) !== (estado.usuario?.mascote ?? null)) commit((e) => { if (e.usuario) e.usuario.mascote = c.escolhido; });
     } catch (e) {
@@ -125,21 +121,8 @@ export function ColecaoMascotes({ aoVerMissoes }: { aoVerMissoes: () => void }) 
         </View>
       </View>
 
-      {/* o lápis e as trocas, em pixel art como a loja: o lápis abre a lista dos mascotes para dar um nome; as trocas, as propostas */}
+      {/* as trocas, em pixel art: abre as propostas (o lápis de nome saiu em 2026-12-21, pedido do dono) */}
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Lápis de nome: você tem ${lapis}. Dar um nome a um mascote`} onPress={() => { setParaNomear(null); setLapisAberto(true); }} style={({ pressed }) => [{ flex: 1 }, pressed && { transform: [{ translateY: 2 }] }]}>
-          <Moldura cor={PX.contorno}>
-            <Moldura cor={PX.madeiraClara} b={3}>
-              <View style={st.pixelCartao}>
-                <LapisPixel tamanho={42} />
-                <View style={{ flex: 1 }}>
-                  <TP tam={15.5} peso="500" cor={PX.ouroClaro}>Lápis</TP>
-                  <TP tam={13.5} cor={PX.tinta2}>{lapis ? `Você tem ${lapis}` : 'Dê um nome'}</TP>
-                </View>
-              </View>
-            </Moldura>
-          </Moldura>
-        </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={`Trocas de mascotes repetidos${esperando ? `: ${esperando} esperando a sua resposta` : ''}`} onPress={() => setPropostas(true)} style={({ pressed }) => [{ flex: 1 }, pressed && { transform: [{ translateY: 2 }] }]}>
           <Moldura cor={PX.contorno}>
             <Moldura cor={esperando ? PX.ouro : PX.madeiraClara} b={3}>
@@ -223,19 +206,10 @@ export function ColecaoMascotes({ aoVerMissoes }: { aoVerMissoes: () => void }) 
       {tenho ? <PreCarregar3D chaves={Object.keys(tenho).filter((k) => mascoteDe(k))} /> : null}
       {/* o mascote em 3D, em tela cheia, com as ações */}
       <TelaMascote
-        mascote={aberto} item={aberto ? tenho?.[aberto.chave] : undefined} ehMeu={!!aberto && aberto.chave === meu} salvando={salvando} lapis={lapis}
+        mascote={aberto} item={aberto ? tenho?.[aberto.chave] : undefined} ehMeu={!!aberto && aberto.chave === meu} salvando={salvando}
         xp={aberto ? tenho?.[aberto.chave]?.xp ?? 0 : 0}
         aoFechar={() => setAberto(null)} aoUsar={escolher}
-        aoDarNome={(m) => { setAberto(null); setParaNomear(m); setLapisAberto(true); }}
         aoTrocar={(m) => { setAberto(null); setParaTrocar(m); }}
-      />
-      <PopupLapis
-        aberto={lapisAberto} inicial={paraNomear} tenho={tenho ?? {}} lapis={lapis} aoFechar={() => setLapisAberto(false)}
-        aoRenomeado={(chave, nome, sobram) => {
-          setLapis(sobram);
-          setTenho((t) => (t && t[chave] ? { ...t, [chave]: { ...t[chave], nome } } : t));
-          if (chave === meu) commit((e) => { if (e.usuario) e.usuario.mascoteNome = nome; });   // o balão e o perfil já mostram o nome novo
-        }}
       />
       <PopupTroca ofereco={paraTrocar} meuId={estado.social.id} aoFechar={() => setParaTrocar(null)} aoEnviada={() => undefined} />
       <PopupPropostas aberto={propostas} aoFechar={() => setPropostas(false)} aoMudou={() => { void carregar(); }} />

@@ -71,12 +71,12 @@ export function PreCarregar3D({ chaves }: { chaves: string[] }) {
 }
 
 type Props = {
-  mascote: MascoteInfo | null; item?: MascoteDaColecao; ehMeu: boolean; salvando: boolean; lapis: number;
+  mascote: MascoteInfo | null; item?: MascoteDaColecao; ehMeu: boolean; salvando: boolean;
   xp?: number;   // o XP deste mascote (só o mascote escolhido ganha XP, a cada treino e a cada missão cumprida)
-  aoFechar: () => void; aoUsar: (chave: string | null) => void; aoDarNome: (m: MascoteInfo) => void; aoTrocar: (m: MascoteInfo) => void;
+  aoFechar: () => void; aoUsar: (chave: string | null) => void; aoTrocar: (m: MascoteInfo) => void;
 };
 
-export function TelaMascote({ mascote, item, ehMeu, salvando, lapis, xp = 0, aoFechar, aoUsar, aoDarNome, aoTrocar }: Props) {
+export function TelaMascote({ mascote, item, ehMeu, salvando, xp = 0, aoFechar, aoUsar, aoTrocar }: Props) {
   const [visto, setVisto] = useState<MascoteInfo | null>(mascote);   // o último aberto fica na tela enquanto ela some
   const [pronto, setPronto] = useState(false);
   const ins = useSafeAreaInsets();
@@ -203,10 +203,8 @@ export function TelaMascote({ mascote, item, ehMeu, salvando, lapis, xp = 0, aoF
               {ehMeu
                 ? <BotaoTela tipo="claro" claro={claro} titulo="Não mostrar mascote" icone="olho" aoPressionar={() => aoUsar(null)} carregando={salvando} />
                 : <BotaoTela tipo="cor" claro={claro} fundo={p.borda} texto={p.texto} titulo="Usar como meu mascote" aoPressionar={() => aoUsar(m.chave)} carregando={salvando} />}
-              <View style={{ flexDirection: 'row', gap: 10 }}>
-                <BotaoTela tipo="claro" claro={claro} titulo={proprio ? `Renomear (${lapis})` : `Dar nome (${lapis})`} icone="lapis" aoPressionar={() => aoDarNome(m)} style={{ flex: 1 }} />
-                {repetidos > 0 ? <BotaoTela tipo="claro" claro={claro} titulo="Propor troca" icone="troca" aoPressionar={() => aoTrocar(m)} style={{ flex: 1 }} /> : null}
-              </View>
+              {/* o "Dar nome" (com o lápis) saiu em 2026-12-21, pedido do dono: os nomes já dados continuam aparecendo */}
+              {repetidos > 0 ? <BotaoTela tipo="claro" claro={claro} titulo="Propor troca" icone="troca" aoPressionar={() => aoTrocar(m)} /> : null}
             </View>
           </View>
         </View>

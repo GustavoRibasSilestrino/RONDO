@@ -1,17 +1,16 @@
 /* As janelas da aba Coleção, todas em pixel art e no meio da tela (componentes/Pixel.tsx), desde 2026-11-19 (pedido do dono):
    - o mascote grande, com o nível e as ações, não é mais janela: desde 2026-11-25 é a tela em 3D (TelaMascote.tsx);
-   - PopupLapis: o lápis de nome. Mostra todos os mascotes da conta; a pessoa escolhe um, digita o nome e confirma. Cada nome
-     gasta um lápis. O nome é só dela e passa pelo filtro de palavras do servidor;
+   - (o PopupLapis, de dar um nome com o lápis, saiu em 2026-12-21, pedido do dono);
    - PopupTroca: propor a troca de um repetido. A outra pessoa é achada pela @ ou pelo nome (Buscar) ou na lista de quem a
      conta segue (Seguindo); depois escolhe-se um repetido dela;
    - PopupPropostas: as propostas recebidas (aceitar ou recusar) e enviadas (cancelar).
    Só repetidos entram em troca, dos dois lados: ninguém fica sem um mascote que tinha (o servidor confere de novo no aceite). */
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { darNome, lerRepetidosDe, lerTrocas, proporTroca, responderTroca, type Casa, type MascoteDaColecao, type Troca } from '../../api/mascotes';
+import { lerRepetidosDe, lerTrocas, proporTroca, responderTroca, type Casa, type MascoteDaColecao, type Troca } from '../../api/mascotes';
 import { buscarPessoas, lerSeguindo, type Pessoa } from '../../api/social';
 import { Mascote } from '../../componentes/Mascote';
-import { BotaoPixel, CampoPixel, ErroPixel, EstrelasPixel, LapisPixel, Moldura, PopupPixel, PX, TP } from '../../componentes/Pixel';
+import { BotaoPixel, CampoPixel, ErroPixel, EstrelasPixel, Moldura, PopupPixel, PX, TP } from '../../componentes/Pixel';
 import { mascoteDe, TODOS_MASCOTES, type MascoteInfo } from '../../lib/mascotes';
 
 export type Tenho = Record<string, MascoteDaColecao>;
@@ -58,80 +57,6 @@ function Grade({ itens, aoEscolher }: { itens: { m: MascoteInfo; nome?: string |
         </Pressable>
       ))}
     </View>
-  );
-}
-
-/* ============================== o lápis: dar um nome ============================== */
-type PopupLapisProps = { aberto: boolean; inicial: MascoteInfo | null; tenho: Tenho; lapis: number; aoFechar: () => void; aoRenomeado: (chave: string, nome: string, lapis: number) => void };
-export function PopupLapis({ aberto, inicial, tenho, lapis, aoFechar, aoRenomeado }: PopupLapisProps) {
-  const [escolhido, setEscolhido] = useState<MascoteInfo | null>(null);
-  const [nome, setNome] = useState('');
-  const [erro, setErro] = useState('');
-  const [enviando, setEnviando] = useState(false);
-  const [feito, setFeito] = useState('');
-  useEffect(() => { if (aberto) { setEscolhido(inicial); setNome(''); setErro(''); setFeito(''); } }, [aberto, inicial]);
-
-  const meus = TODOS_MASCOTES.filter((m) => tenho[m.chave]);
-  const limpo = nome.replace(/\s+/g, ' ').trim();
-  const confirmar = async () => {
-    if (!escolhido || enviando || limpo.length < 2) return;
-    setErro(''); setEnviando(true);
-    try {
-      const r = await darNome(escolhido.chave, limpo);
-      aoRenomeado(escolhido.chave, r.nome, r.lapis);
-      setFeito(r.nome);
-    } catch (e) {
-      setErro(erroDe(e, 'Não foi possível dar o nome agora.'));
-    } finally {
-      setEnviando(false);
-    }
-  };
-
-  return (
-    <PopupPixel aberto={aberto} aoFechar={aoFechar} titulo={feito ? 'Nome dado' : 'Lápis de nome'} largura={420}>
-      {feito && escolhido ? (
-        <>
-          <View style={{ alignItems: 'center', gap: 8 }}>
-            <Mascote chave={escolhido.chave} tamanho={130} />
-            <TP tam={22} peso="500" cor={PX.ouroClaro} centro>{feito}</TP>
-            <TP tam={15} cor={PX.tinta2} centro>É assim que o seu {escolhido.nome} se chama agora. Sobram {lapis} lápis.</TP>
-          </View>
-          <BotaoPixel titulo="Fechar" aoPressionar={aoFechar} />
-        </>
-      ) : lapis <= 0 ? (
-        <>
-          <View style={{ alignItems: 'center', gap: 10 }}>
-            <LapisPixel tamanho={96} />
-            <TP tam={16} centro>Você não tem lápis.</TP>
-            <TP tam={15} cor={PX.tinta2} centro style={{ lineHeight: 20 }}>O lápis dá um nome só seu a um mascote. Ele fica guardado na sua conta.</TP>
-          </View>
-          <BotaoPixel titulo="Fechar" aoPressionar={aoFechar} />
-        </>
-      ) : !escolhido ? (
-        <>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <LapisPixel tamanho={52} />
-            <TP tam={15.5} style={{ flex: 1, lineHeight: 20 }}>Você tem {lapis} lápis. Escolha o mascote que vai ganhar um nome só seu.</TP>
-          </View>
-          {meus.length ? <Grade itens={meus.map((m) => ({ m, nome: tenho[m.chave].nome }))} aoEscolher={(m) => { setEscolhido(m); setNome(''); setErro(''); }} /> : <TP tam={15} cor={PX.tinta2}>Você ainda não tem mascotes.</TP>}
-        </>
-      ) : (
-        <>
-          <LinhaMascote chave={escolhido.chave} legenda={tenho[escolhido.chave]?.nome ? 'Hoje se chama' : 'Vai ganhar um nome'} nome={tenho[escolhido.chave]?.nome} />
-          <View style={{ gap: 6 }}>
-            <TP tam={15}>Nome novo</TP>
-            <CampoPixel
-              value={nome} onChangeText={(v) => { setNome(v); setErro(''); }} maxLength={20} autoFocus autoCapitalize="words" autoCorrect={false}
-              placeholder="De 2 a 20 letras" returnKeyType="done" onSubmitEditing={confirmar} accessibilityLabel="Nome novo do mascote"
-            />
-            <TP tam={13.5} cor={PX.tinta2}>Este nome gasta 1 lápis. Você tem {lapis}.</TP>
-          </View>
-          <ErroPixel texto={erro} />
-          <BotaoPixel titulo={enviando ? 'Guardando...' : 'Confirmar'} aoPressionar={confirmar} desabilitado={limpo.length < 2} carregando={enviando} />
-          <BotaoPixel tipo="escuro" titulo="Escolher outro" aoPressionar={() => { setEscolhido(null); setErro(''); }} />
-        </>
-      )}
-    </PopupPixel>
   );
 }
 

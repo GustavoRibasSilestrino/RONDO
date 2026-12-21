@@ -4,7 +4,6 @@
    - PopupPixel: uma janela no MEIO da tela (não sobe de baixo), com título, X e conteúdo que rola se for alto;
    - BotaoPixel: o botão da loja (amarelo, ou escuro para a ação secundária);
    - CampoPixel: campo de texto com a moldura;
-   - LapisPixel: o lápis de dar nome aos mascotes (o mesmo desenho do site, components/LojaExtras.tsx);
    - TP: texto na fonte de pixel, já com a cor clara da noite. */
 import React from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
@@ -44,12 +43,6 @@ export function Pixels({ mapa, cores, tamanho }: { mapa: string[]; cores: Record
   );
 }
 
-const LAPIS_MAPA = [
-  '............KK..', '...........KPPK.', '..........KPPPK.', '.........KMPPK..', '........KYMMK...', '.......KYYyK....', '......KYYyK.....', '.....KYYyK......',
-  '....KYYyK.......', '...KYYyK........', '..KWYyK.........', '..KWWK..........', '.KGWK...........', '.KGK............', '.KK.............', '................',
-];
-const LAPIS_CORES = { K: '#1b0d06', Y: '#ffc83d', y: '#d2921a', P: '#ff8fa3', M: '#c9c4da', W: '#f6dfb8', G: '#4d3489' };
-export const LapisPixel = ({ tamanho = 48 }: { tamanho?: number }) => <Pixels mapa={LAPIS_MAPA} cores={LAPIS_CORES} tamanho={tamanho} />;
 
 export const X_MAPA = ['X.....X', '.X...X.', '..X.X..', '...X...', '..X.X..', '.X...X.', 'X.....X'];
 const ESTRELA_MAPA = ['....X....', '...XXX...', '...XXX...', 'XXXXXXXXX', '.XXXXXXX.', '..XXXXX..', '.XXXXXXX.', '.XXX.XXX.', 'XX.....XX'];

@@ -1,100 +1,92 @@
-/* O orbe do RONDIN no celular: SVG com menos pontos e quadros espaçados, para não pesar. No navegador usa Orbe.web.tsx.
-   Só a esfera de pontos (a moldura de instrumento saiu em 2026-11-12); com `hud`, a auréola de luz roxa atrás.
-   Tocar nele chama `aoPressionar`. Enquanto ele fala, os pontos formam anéis que nascem no meio da esfera e se abrem até a
-   borda, no ritmo da fala (lib/orbe.ts, `fala`; no celular, o ritmo é simulado). */
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable } from 'react-native';
-import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
-import { CAMPOS, EstadoOrbe, amplitude, corDoPonto, esfera, quadro } from '../lib/orbe';
+/* O RONDIN na tela (o mesmo nome de antes, "Orbe", para todas as telas que o usam). Desde 2026-12-21 (pedido do dono) ele é
+   uma bolinha verde-escura com dois olhinhos (componentes/BolaRondin.tsx), viva: flutua, olha em volta, pisca, solta faíscas,
+   estica com a voz e achata quando é tocada (lib/rondinVida.ts). Antes era uma esfera de pontos (até 2026-12-21 havia um
+   arquivo só para o navegador, Orbe.web.tsx, em canvas; agora é um desenho só, em SVG, no celular e no navegador).
+   Com `hud`, ganha a luz verde em volta e, no navegador, os olhos seguem o cursor quando ele se mexe.
+   Quem pede menos movimento vê a bolinha parada, olhando para a frente. */
+import React, { useEffect, useRef, useState } from 'react';
+import { Platform, Pressable } from 'react-native';
+import { BolaRondin } from './BolaRondin';
+import { amplitude, type EstadoOrbe } from '../lib/orbe';
 import { useMovimentoReduzido } from '../lib/movimento';
-
-const N = 360;
-const INTERVALO = 55;   // ms entre quadros (cerca de 18 por segundo)
+import { criarVida, POSE_PARADA, type Pose } from '../lib/rondinVida';
+import { nivelDaVoz } from '../lib/rondinVoz';
 
 type Props = {
   tamanho: number; estado: EstadoOrbe;
-  hud?: boolean;                 // a moldura de instrumento em volta da esfera
-  pulso?: number;                // só no navegador (a onda a cada tecla)
-  aoPressionar?: () => void;     // tocar no orbe
+  hud?: boolean;                 // a luz em volta (e, no navegador, os olhos seguem o cursor)
+  pulso?: number;                // cada vez que este número muda, ele solta uma onda (ex.: a cada tecla digitada)
+  aoPressionar?: () => void;     // tocar no RONDIN
   rotulo?: string;               // o que o toque faz, para leitores de tela
 };
 
-export function Orbe({ tamanho, estado, hud, aoPressionar, rotulo }: Props) {
+const NA_WEB = Platform.OS === 'web';
+const PASSO_MINIMO = NA_WEB ? 0 : 1 / 30;   // no celular, até 30 quadros por segundo, para não pesar
+
+export function Orbe({ tamanho, estado, hud, pulso, aoPressionar, rotulo }: Props) {
   const reduzido = useMovimentoReduzido();
-  const pts = useMemo(() => esfera(N), []);
-  const saida = useMemo(() => new Float32Array(N * CAMPOS), []);
+  const vida = useRef(criarVida(Math.floor(Math.random() * 1e6) + 1)).current;
+  const [pose, setPose] = useState<Pose>(POSE_PARADA);
   const estadoRef = useRef(estado);
   estadoRef.current = estado;
-  const [, redesenhar] = useState(0);
-  const amp = useRef(0);
-  const t = useRef(2);
-  /* o ritmo da fala dos últimos quadros (cerca de 0,8 s): o mais novo sai do meio da esfera */
-  const hist = useRef(new Float32Array(36));   // ~2 s: os anéis se abrem devagar
-  const nivelSuave = useRef(0);
-  const posHist = useRef(0);
+  const mira = useRef<{ x: number; y: number; ate: number } | null>(null);
+  const no = useRef<{ getBoundingClientRect?: () => DOMRect } | null>(null);   // o elemento na página (navegador), para saber onde ele está
 
-  /* falando, o movimento anda na velocidade da voz; calado, bem devagar, só ondas suaves (2026-11-16, pedido do dono) */
-  const vel = useRef(0);
+  /* uma onda pequena quando `pulso` muda (a primeira leitura não conta) */
+  const primeiro = useRef(true);
   useEffect(() => {
-    if (reduzido) { redesenhar((v) => v + 1); return undefined; }
+    if (primeiro.current) { primeiro.current = false; return; }
+    vida.tocar(false);
+  }, [pulso, vida]);
+
+  /* no navegador, com `hud`, os olhos seguem o cursor enquanto ele se mexe (parou por 2 s, ele volta a olhar em volta) */
+  useEffect(() => {
+    if (!NA_WEB || !hud || reduzido || typeof window === 'undefined') return undefined;
+    const aoMover = (e: PointerEvent) => {
+      const r = no.current?.getBoundingClientRect?.();
+      if (!r) return;
+      const px = e.clientX - (r.left + r.width / 2), py = e.clientY - (r.top + r.height / 2);
+      mira.current = {
+        x: Math.max(-1, Math.min(1, px / Math.max(220, window.innerWidth / 2.4))),
+        y: Math.max(-1, Math.min(1, py / Math.max(220, window.innerHeight / 2.4))),
+        ate: performance.now() + 2000,
+      };
+    };
+    window.addEventListener('pointermove', aoMover, { passive: true });
+    return () => window.removeEventListener('pointermove', aoMover);
+  }, [hud, reduzido]);
+
+  useEffect(() => {
+    if (reduzido) { setPose(POSE_PARADA); return undefined; }
+    let id = 0, anterior = 0, acumulado = 0;
     const t0 = Date.now();
-    let anterior = Date.now();
-    const id = setInterval(() => {
-      const agora = Date.now(), dt = Math.min(0.2, (agora - anterior) / 1000);
+    const laco = (agora: number) => {
+      const dt = anterior ? Math.min(0.1, (agora - anterior) / 1000) : 0;
       anterior = agora;
-      const falando = estadoRef.current === 'falando';
-      const tReal = (agora - t0) / 1000;
-      nivelSuave.current += ((falando ? Math.max(0, amplitude('falando', tReal) - 0.4) * 1.6 : 0) - nivelSuave.current) * 0.15;
-      hist.current[posHist.current] = nivelSuave.current;
-      posHist.current = (posHist.current + 1) % hist.current.length;
-      const alvoVel = falando ? 0.35 + 1.3 * nivelSuave.current : 0.22;
-      vel.current += (alvoVel - vel.current) * (alvoVel > vel.current ? 0.2 : 0.1);
-      t.current += dt * vel.current;
-      amp.current += ((falando ? amplitude('falando', tReal) : 0.08) - amp.current) * 0.12;
-      redesenhar((v) => v + 1);
-    }, INTERVALO);
-    return () => clearInterval(id);
-  }, [reduzido]);
-
-  const c = tamanho / 2;
-  const a = reduzido ? 0 : amp.current;
-  const H = hist.current.length;
-  const fala = reduzido ? undefined : (d: number) => (d >= 0.5 ? 0 : hist.current[(posHist.current - 1 - Math.min(H - 1, Math.floor((d / 0.5) * H)) + H * 2) % H] * (1 - d * 1.5));
-  quadro(pts, t.current, a, tamanho * 0.36, c, c, saida, 0.42, 0, fala);   // sem a moldura (tirada em 2026-11-12): só a esfera
-  /* o visual do RONDIN 3D (brand/rondin-3d): os pontos de trás, o miolo escuro, e os da frente com brilho nos acesos */
-  const bolinhas: React.ReactElement[] = [];
-  for (const passe of [0, 1]) {
-    if (passe === 1) bolinhas.push(<Circle key="miolo" cx={c} cy={c} r={tamanho * 0.36 * 0.97} fill="#040404" opacity={0.86} />);
-    for (let i = 0; i < N; i += 1) {
-      const o = i * CAMPOS;
-      if (saida[o + 5] !== passe) continue;
-      if (passe === 1 && saida[o + 3] > 0.5) {
-        bolinhas.push(<Circle key={`b${i}`} cx={saida[o]} cy={saida[o + 1]} r={saida[o + 2] * 1.25 * 2.6} fill="#15803d" opacity={Math.min(0.3, (saida[o + 3] - 0.5) * 0.6)} />);
+      acumulado += dt;
+      if (acumulado >= PASSO_MINIMO) {
+        const e = estadoRef.current;
+        const real = nivelDaVoz();
+        const simulado = e === 'falando' ? Math.max(0, amplitude('falando', (Date.now() - t0) / 1000) - 0.4) * 1.6 : 0;
+        const m = mira.current && mira.current.ate > agora ? mira.current : null;
+        setPose(vida.passo(acumulado, { estado: e, nivel: real >= 0 ? real : simulado, mira: m }));
+        acumulado = 0;
       }
-      bolinhas.push(
-        <Circle key={i} cx={saida[o]} cy={saida[o + 1]} r={Math.max(0.4, saida[o + 2] * 1.25)} fill={corDoPonto(saida[o + 4], saida[o + 3])} opacity={saida[o + 3]} />,
-      );
-    }
-  }
+      id = requestAnimationFrame(laco);
+    };
+    id = requestAnimationFrame(laco);
+    return () => cancelAnimationFrame(id);
+  }, [reduzido, vida]);
 
-  /* o destaque: uma auréola de luz roxa atrás da esfera, que cresce quando ele fala */
-  const halo = hud ? (
-    <>
-      <Defs>
-        <RadialGradient id="halo-rondin" cx="50%" cy="50%" r="50%">
-          <Stop offset="0" stopColor="#15803d" stopOpacity={Math.min(0.5, (0.34 + 0.22 * a) * 0.85)} />
-          <Stop offset="0.45" stopColor="#14532d" stopOpacity={(0.34 + 0.22 * a) * 0.32} />
-          <Stop offset="1" stopColor="#052e16" stopOpacity="0" />
-        </RadialGradient>
-      </Defs>
-      <Circle cx={c} cy={c} r={c} fill="url(#halo-rondin)" />
-    </>
-  ) : null;
-
-  const desenho = <Svg width={tamanho} height={tamanho} viewBox={`0 0 ${tamanho} ${tamanho}`}>{halo}{bolinhas}</Svg>;
-  if (!aoPressionar) return desenho;
+  const desenho = <BolaRondin tamanho={tamanho} pose={pose} hud={hud} />;
+  const medir = (el: unknown) => { no.current = el as typeof no.current; };
+  const tocar = () => { if (!reduzido) vida.tocar(true); aoPressionar?.(); };
+  if (!aoPressionar) return <Pressable ref={medir as never} disabled accessible={false} style={{ width: tamanho, height: tamanho }}>{desenho}</Pressable>;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={rotulo} onPress={aoPressionar} style={({ pressed }) => ({ width: tamanho, height: tamanho, borderRadius: tamanho / 2, opacity: pressed ? 0.85 : 1 })}>
+    <Pressable
+      ref={medir as never} accessibilityRole="button" accessibilityLabel={rotulo} onPress={tocar}
+      style={({ pressed }) => ({ width: tamanho, height: tamanho, borderRadius: tamanho / 2, opacity: pressed ? 0.92 : 1 })}
+    >
       {desenho}
     </Pressable>
   );
