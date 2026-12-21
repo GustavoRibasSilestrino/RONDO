@@ -65,7 +65,7 @@ const Palavra = React.memo(function Palavra({ texto, visivel, destaque, reduzido
   return <Animated.View style={{ opacity: op }}><T tam={23} peso="200" cor={cor} style={{ lineHeight: 31, letterSpacing: -0.4 }}>{texto}</T></Animated.View>;
 });
 
-/* ---------- a legenda: as palavras surgem no ritmo da fala; a última fica em destaque (também usada em telas/Apresentacao.tsx) ---------- */
+/* ---------- a legenda: as palavras surgem no ritmo da fala; a última fica em destaque ---------- */
 export function Legenda({ largo, texto, chave, taxa, duracaoMs, indiceVoz, completa, aoCompletar, esquerda }: { largo: boolean; texto: string; chave: number; taxa: number; duracaoMs: number; indiceVoz: number; completa: boolean; aoCompletar: () => void; esquerda?: boolean }) {
   const palavras = useMemo(() => texto.split(/\s+/).filter(Boolean), [texto]);
   const inicios = useMemo(() => { let i = 0; return palavras.map((p) => { const o = texto.indexOf(p, i); i = o + p.length; return o; }); }, [palavras, texto]);
@@ -271,8 +271,9 @@ export function Rondin({ modo, aoEntrar, aoVoltar, aoSocial, aoTrocarModo }: Pro
      hora e a nova aparece do preto, subindo um tiquinho; com "reduzir movimento" ligado, entra sem animação */
   const movimentoReduzido = useMovimentoReduzido();
   const surgir = useRef(new Animated.Value(1)).current;
+  const primeira = useRef(true);   // a primeira pergunta aparece na hora, sem esmaecer (nada de entrada, desde 2026-12-21)
   useEffect(() => {
-    if (movimentoReduzido) { surgir.setValue(1); return undefined; }
+    if (primeira.current || movimentoReduzido) { primeira.current = false; surgir.setValue(1); return undefined; }
     surgir.setValue(0);
     const anim = Animated.timing(surgir, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' });
     anim.start();

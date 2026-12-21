@@ -6,7 +6,6 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useRef, useState } from 'react';
 import { BackHandler, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Abertura } from './src/componentes/Abertura';
 import { AnaliseExecucao } from './src/componentes/AnaliseExecucao';
 import { AvisoBrownie } from './src/componentes/AvisoBrownie';
 import { AvisoNivel } from './src/componentes/AvisoNivel';
@@ -27,7 +26,6 @@ import { acordarServidor } from './src/api/conta';
 import { lerToken } from './src/api/sessao';
 import type { Estado, Usuario } from './src/tipos';
 import { guardarColuna } from './src/lib/coluna';
-import { atrasoDaAbertura } from './src/lib/abertura';
 import { useMenuRecolhido } from './src/lib/largura';
 import { PainelLateral } from './src/componentes/PainelLateral';
 import { useLayoutLargo } from './src/lib/largura';
@@ -87,15 +85,15 @@ function Raiz() {
   const [buscando, setBuscando] = useState(false);
   const [opcoes, setOpcoes] = useState<'treino' | 'dieta' | 'comunidade' | null>(null);   // a tela de opções da aba, aberta pelo botão do cabeçalho   // a busca de pessoas, aberta pela lupa (no alto do app, ou no canto do feed no computador)
   /* a chegada (componentes/Chegada.tsx): o RONDIN chega com a pergunta do dia assim que a pessoa entra (desde 2026-11-26, pedido
-     do dono; de 2026-11-13 até então ele chegava 5 s depois). No celular, só espera a abertura preta com o nome RONDO acabar.
-     Uma vez por abertura do app. */
+     do dono; de 2026-11-13 até então ele chegava 5 s depois). Desde 2026-12-21 não há
+     mais a abertura preta com o nome RONDO no celular (pedido do dono). Uma vez por abertura do app. */
   const [chegando, setChegando] = useState(false);
   const chegadaMarcada = useRef(false);
   const logado = pronto && !!estado.usuario;
   useEffect(() => {
     if (!logado || chegadaMarcada.current) return;
     chegadaMarcada.current = true;
-    const id = setTimeout(() => setChegando(true), atrasoDaAbertura() + ESPERA_RONDIN);
+    const id = setTimeout(() => setChegando(true), ESPERA_RONDIN);
     return () => clearTimeout(id);
   }, [logado]);
   const { largo, comPainel } = useLayoutLargo();   // computador: menu lateral no lugar da barra e do cabeçalho
@@ -152,7 +150,7 @@ function Raiz() {
   }, [tela, antes, voltarPara]);
 
   if (!pronto || buscandoSessao) {
-    /* enquanto carrega: a tela preta com o nome RONDO, igual à abertura (no navegador, igual à tela de carregamento) */
+    /* enquanto carrega: a tela preta com o nome RONDO, como era a abertura (no navegador, igual à tela de carregamento) */
     return (
       <View style={st.centro}>
         <StatusBar style="light" />
@@ -319,9 +317,6 @@ function Casca() {
           <Raiz />
         </AvisoProvider>
       </LojaProvider>
-      {/* a abertura: a tela preta com o nome RONDO em branco, toda vez que o app abre, só no app do celular (no navegador, quem
-          vem do site vai direto para o RONDIN, desde 2026-11-16); depois dela vem o RONDIN */}
-      {Platform.OS !== 'web' ? <Abertura /> : null}
     </View>
   );
 }

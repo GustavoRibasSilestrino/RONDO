@@ -1,6 +1,5 @@
-/* A tela de carregamento do navegador (public/index.html, gerada por scripts/gerar-carregando.mjs): o RONDIN (a esfera de
-   pontos) no meio, sobre o fundo do app, aparece antes de o app carregar. Quando o app está pronto, ela some esmaecendo e o
-   RONDIN do app assume no mesmo lugar. No navegador não há a abertura com o nome RONDO (só no celular, Abertura.tsx). */
+/* A tela de carregamento do navegador (public/index.html, gerada por scripts/gerar-carregando.mjs): só o preto,
+   antes de o app carregar (desde 2026-12-21 sem o RONDIN nem animação). Quando o app está pronto, ela sai na hora. */
 import { Platform } from 'react-native';
 
 let tirada = false;
@@ -9,6 +8,5 @@ export function tirarCarregando(): void {
   tirada = true;
   const el = document.getElementById('carregando');
   if (!el) return;
-  el.classList.add('saindo');
-  setTimeout(() => el.remove(), 320);
+  el.remove();
 }

@@ -9,7 +9,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLoja } from '../estado/loja';
-import { atrasoDaAbertura } from '../lib/abertura';
 import { iso } from '../lib/datas';
 import { CONVERSA, saudacao } from '../lib/rondinConversa';
 import { achaSotaque, sotaquePadrao } from '../lib/rondinVoz';
@@ -41,7 +40,7 @@ function Cumprimento({ aoEntrar, aoDiario }: Props) {
       const frase = saudacao(idioma, nome, new Date().getHours());
       /* o nome aparece na legenda, mas a voz não o fala (só as frases gravadas, com a voz do RONDIN) */
       fala.dizer([frase], () => setTimeout(entrar, 1100), undefined, [nome]);   // cumprimentou: segue sozinho
-    }, atrasoDaAbertura());
+    }, 0);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -91,7 +90,7 @@ export function Chegada({ aoEntrar, aoDiario, depoisDoApp }: PropsChegada) {
 
   return (
     <View style={st.camada}>
-      {modo === 'pergunta' ? <Recado chegada atraso={atrasoDaAbertura()} aoSair={passar(aoEntrar)} aoDiario={passar(aoDiario)} /> : null}
+      {modo === 'pergunta' ? <Recado chegada aoSair={passar(aoEntrar)} aoDiario={passar(aoDiario)} /> : null}
       {modo === 'cumprimento' ? <Cumprimento aoEntrar={aoEntrar} aoDiario={aoDiario} /> : null}
     </View>
   );
