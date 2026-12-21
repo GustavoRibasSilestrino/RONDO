@@ -1,32 +1,34 @@
-/* Aba Desafios da Comunidade (desde 2026-11-26; referência de funcionalidade do dono, visual do RONDO). Nenhum desafio vem pronto:
-   quem cria são as pessoas (pedido do dono). No topo, "Criar desafio"; depois os que estão ROLANDO AGORA (com o dia em que estão)
-   e os que vêm EM BREVE (com a contagem regressiva para começar). Tocar num desafio abre os detalhes (DesafioDetalhe).
-   No fim fica o ranking semanal de constância, que antes era uma aba própria. */
+/* Aba Desafios da Comunidade. Nenhum desafio vem pronto: quem cria são as pessoas (pedido do dono). Desde 2026-12-21 no desenho
+   de coleções (pedido do dono, com referência): cada desafio é uma pasta de fotos (Pastas.tsx), primeiro os que estão ROLANDO
+   AGORA e depois os que vêm EM BREVE, com a frase do momento ("Faltam 5 dias", "Começa amanhã") no selo da capa. A lupa busca
+   pelo nome e o filtro mostra só os seus. Tocar num desafio abre os detalhes (DesafioDetalhe). O ranking virou a terceira
+   seção da pílula do pé da tela. */
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { entrarNoDesafio, listarDesafios } from '../../api/social';
+import { StyleSheet, TextInput, View } from 'react-native';
+import { entrarNoDesafio, lerParticipantes, listarDesafios } from '../../api/social';
 import type { Desafio } from '../../api/social';
 import { useAviso } from '../../componentes/Estrutura';
 import { Icone } from '../../componentes/Icone';
-import { Barra, Botao, Cartao, T } from '../../componentes/Ui';
+import { Botao, Cartao, T } from '../../componentes/Ui';
 import { useLoja } from '../../estado/loja';
-import { diaAtual, duracao, frase, periodo, pessoas } from '../../lib/desafios';
-import { cores, estilos } from '../../tema';
-import { LinhaCriar, TituloSecao, Vazio } from './Blocos';
-import { Capa } from './Capa';
-import { Contagem } from './Contagem';
+import { frase } from '../../lib/desafios';
+import { cores, estilos, FONTE } from '../../tema';
+import type { FiltroPastas } from './Grupos';
+import { CartaoPasta, usePessoas, VazioPasta } from './Pastas';
+import { normalizar } from './util';
 import { CriarDesafio } from './CriarDesafio';
 import { DesafioDetalhe } from './DesafioDetalhe';
-import { Ranking } from './Ranking';
 
 /* `criando`/`aoCriando`: a folha de criar fica com a tela de fora, para o + do pé da tela também abrir ela */
-export function Desafios({ criando, aoCriando }: { criando: boolean; aoCriando: (v: boolean) => void }) {
+export function Desafios({ criando, aoCriando, buscando, filtro }: { criando: boolean; aoCriando: (v: boolean) => void; buscando: boolean; filtro: FiltroPastas }) {
   const { versaoSocial } = useLoja();
   const avisar = useAviso();
   const [itens, setItens] = useState<Desafio[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
   const [aberto, setAberto] = useState<Desafio | null>(null);
+  const [busca, setBusca] = useState('');
+  useEffect(() => { if (!buscando) setBusca(''); }, [buscando]);
 
   const carregar = useCallback(async () => {
     setCarregando(true);
@@ -56,52 +58,40 @@ export function Desafios({ criando, aoCriando }: { criando: boolean; aoCriando: 
     }
   };
 
-  const rolando = itens.filter((d) => d.situacao === 'em_andamento');
-  const emBreve = itens.filter((d) => d.situacao === 'em_breve');
+  /* rolando antes dos que vêm em breve; a busca é pelo nome, no aparelho (a lista dos ativos já veio inteira) */
+  const q = normalizar(busca);
+  const visiveis = itens
+    .filter((d) => (filtro === 'meus' ? d.meu : true) && (!q || normalizar(d.titulo).includes(q)))
+    .sort((a, b) => Number(a.situacao !== 'em_andamento') - Number(b.situacao !== 'em_andamento'));
 
   return (
-    <View style={{ marginTop: 18 }}>
-      <LinhaCriar titulo="Criar desafio" frase="Escolha a meta, o dia de começar e chame a galera." aoPressionar={() => aoCriando(true)} />
-
-      {rolando.length ? (
-        <>
-          <TituloSecao direita={<T tam={12.5} cor={cores.texto3}>{rolando.length}</T>}>Rolando agora</TituloSecao>
-          <View style={{ gap: 14 }}>
-            {rolando.map((d) => <CartaoDesafio key={d.id} d={d} aoAbrir={() => setAberto(d)} aoEntrar={() => entrar(d)} />)}
-          </View>
-        </>
-      ) : null}
-
-      {emBreve.length ? (
-        <>
-          <TituloSecao direita={<T tam={12.5} cor={cores.texto3}>{emBreve.length}</T>}>Em breve</TituloSecao>
-          <View style={{ gap: 14 }}>
-            {emBreve.map((d) => <CartaoDesafio key={d.id} d={d} aoAbrir={() => setAberto(d)} aoEntrar={() => entrar(d)} aoComecar={carregar} />)}
-          </View>
-        </>
-      ) : null}
-
-      {!itens.length ? (
-        <View style={{ marginTop: 18 }}>
-          {erro ? (
-            <Cartao>
-              <T tam={15}>{erro}</T>
-              <Botao pequeno tipo="fantasma" titulo="Tentar de novo" aoPressionar={carregar} style={{ marginTop: 12 }} />
-            </Cartao>
-          ) : carregando ? (
-            <T tam={14} cor={cores.texto2}>Carregando os desafios...</T>
-          ) : (
-            <Vazio
-              icone="trofeu" titulo="Nenhum desafio por aqui ainda"
-              frase="Os desafios são criados pela comunidade. Crie o primeiro, marque o dia de começar e chame quem treina com você."
-              acao="Criar desafio" aoAcao={() => aoCriando(true)}
-            />
-          )}
+    <View>
+      {buscando ? (
+        <View style={st.caixa}>
+          <Icone nome="busca" tamanho={19} cor={cores.texto3} />
+          <TextInput
+            value={busca} onChangeText={setBusca} placeholder="Buscar desafios" placeholderTextColor={cores.placeholder} selectionColor={cores.destaque}
+            accessibilityLabel="Buscar desafios" autoCapitalize="none" autoCorrect={false} autoFocus style={st.campo}
+          />
         </View>
       ) : null}
 
-      <TituloSecao>Sua semana</TituloSecao>
-      <Ranking />
+      {visiveis.length ? (
+        visiveis.map((d) => <PastaDesafio key={d.id} d={d} aoAbrir={() => setAberto(d)} aoEntrar={() => entrar(d)} />)
+      ) : erro ? (
+        <Cartao style={{ marginTop: 22 }}>
+          <T tam={15}>{erro}</T>
+          <Botao pequeno tipo="fantasma" titulo="Tentar de novo" aoPressionar={carregar} style={{ marginTop: 12 }} />
+        </Cartao>
+      ) : carregando ? (
+        <T tam={14} cor={cores.texto2} style={{ marginTop: 40, textAlign: 'center' }}>Carregando os desafios...</T>
+      ) : q ? (
+        <VazioPasta titulo={`Nenhum desafio com “${busca.trim()}”`} frase="Tente outra palavra, ou crie o desafio que está faltando." acao="Criar desafio" aoAcao={() => aoCriando(true)} />
+      ) : filtro === 'meus' && itens.length ? (
+        <VazioPasta titulo="Você ainda não está em um desafio" frase="Entre em um desafio da comunidade, ou crie o seu." acao="Criar o seu desafio" aoAcao={() => aoCriando(true)} />
+      ) : (
+        <VazioPasta titulo="Tudo começa com um desafio" frase="Escolha a meta, o dia de começar e chame a galera." acao="Criar o seu primeiro desafio" aoAcao={() => aoCriando(true)} />
+      )}
 
       <CriarDesafio aberto={criando} aoFechar={() => aoCriando(false)} aoCriar={(d) => { aoCriando(false); setItens((l) => [d, ...l.filter((x) => x.id !== d.id)]); setAberto(d); }} />
       <DesafioDetalhe
@@ -112,69 +102,23 @@ export function Desafios({ criando, aoCriando }: { criando: boolean; aoCriando: 
   );
 }
 
-/* o cartão de um desafio: a capa com a frase do momento ("Começa em 2 dias", "Faltam 5 dias"), o título, o período e quantos
-   participam; embaixo, a contagem (em breve) ou o dia em que está (rolando), e o botão de entrar */
-export function CartaoDesafio({ d, aoAbrir, aoEntrar, aoComecar }: { d: Desafio; aoAbrir: () => void; aoEntrar: () => void; aoComecar?: () => void }) {
-  const total = duracao(d.inicio, d.fim);
+/* "15 dez": curto, para caber na linha da pasta junto com as pessoas (o ano e o dia do desafio ficam nos detalhes) */
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const diaMes = (s: string): string => { const [, m, dd] = s.split('-').map(Number); return `${dd} ${MESES[m - 1]}`; };
+
+/* um desafio como pasta: a capa e as fotos de quem participa, o título, o período e os rostinhos; no selo, a frase do momento */
+function PastaDesafio({ d, aoAbrir, aoEntrar }: { d: Desafio; aoAbrir: () => void; aoEntrar: () => void }) {
+  const gente = usePessoas(() => lerParticipantes(d.id), `${d.id}-${d.participantes}`);
+  const fotos = [{ uri: d.foto, cor: d.cor }, ...gente.filter((x) => x.foto).slice(0, 2).map((x) => ({ uri: x.foto ?? null, cor: d.cor + 1 }))];
   return (
-    <Cartao style={{ padding: 0 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Abrir o desafio ${d.titulo}`} onPress={aoAbrir}>
-        <Capa cor={d.cor} icone="trofeu" foto={d.foto} altura={108} raio={0}>
-          {/* os selos da capa: a frase do momento à esquerda e, se a pessoa participa, o "Você está" à direita.
-              Os números ficam na Poppins: na fonte de pixel o 5 parece um S */}
-          {/* os dois numa linha só (um empurra o outro; o texto encolhe com reticências): nunca um em cima do outro */}
-          <View style={st.selos}>
-            <View style={st.selo}>
-              <Icone nome={d.situacao === 'em_breve' ? 'relogio' : 'chama'} tamanho={13} cor="#ffffff" />
-              <T tam={12} peso="500" cor="#ffffff" linhas={1} style={st.seloTexto}>{frase(d)}</T>
-            </View>
-            {d.meu ? (
-              <View style={st.selo}>
-                <Icone nome="ok" tamanho={13} cor="#ffffff" />
-                <T tam={12} peso="500" cor="#ffffff" linhas={1} style={st.seloTexto}>{d.proprio ? 'Seu desafio' : 'Você está'}</T>
-              </View>
-            ) : null}
-          </View>
-        </Capa>
-        <View style={st.corpo}>
-          <T tam={20} peso="400" linhas={2} style={{ letterSpacing: -0.4 }}>{d.titulo}</T>
-          <T tam={13} cor={cores.texto2} style={{ marginTop: 4 }}>{periodo(d.inicio, d.fim)} · {pessoas(d.participantes)}</T>
-          {d.meta ? (
-            <View style={st.meta}>
-              <Icone nome="medalha" tamanho={15} cor={cores.destaque2} />
-              <T tam={13} cor={cores.texto} linhas={2} style={{ flex: 1 }}>{d.meta}</T>
-            </View>
-          ) : null}
-        </View>
-      </Pressable>
-      <View style={st.baixo}>
-        {d.situacao === 'em_breve' ? (
-          <>
-            <T tam={11} peso="400" cor={cores.texto3} style={st.rotulo}>COMEÇA EM</T>
-            <Contagem inicio={d.inicio} pequena aoZerar={aoComecar} />
-          </>
-        ) : (
-          <>
-            <View style={st.diaLinha}>
-              <T tam={13} peso="400">Dia {diaAtual(d)} de {total}</T>
-              <T tam={12} cor={cores.texto3}>{Math.round((diaAtual(d) / total) * 100)}%</T>
-            </View>
-            <Barra valor={diaAtual(d)} max={total} />
-          </>
-        )}
-        {d.meu ? null : <Botao titulo="Entrar no desafio" icone="mais" aoPressionar={aoEntrar} style={{ marginTop: 14, alignSelf: 'stretch' }} />}
-      </View>
-    </Cartao>
+    <CartaoPasta
+      p={{ chave: `d${d.id}`, titulo: d.titulo, quantos: d.participantes, fotos, pessoas: gente, dentro: d.meu, linha: `${diaMes(d.inicio)} – ${diaMes(d.fim)}`, selo: frase(d) }}
+      aoAbrir={aoAbrir} aoEntrar={aoEntrar}
+    />
   );
 }
 
 const st = estilos(() => StyleSheet.create({
-  selos: { position: 'absolute', top: 12, left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  selo: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1, minWidth: 0, paddingVertical: 5, paddingHorizontal: 10, borderRadius: 999, backgroundColor: 'rgba(5,5,7,0.45)' },
-  seloTexto: { flexShrink: 1 },
-  corpo: { paddingHorizontal: 18, paddingTop: 14 },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 12, backgroundColor: `rgba(${cores.tom},0.1)` },
-  baixo: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 18 },
-  rotulo: { letterSpacing: 1.4, marginBottom: 8 },
-  diaLinha: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 },
+  caixa: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 50, marginTop: 10, paddingHorizontal: 16, borderRadius: 25, borderWidth: 1, borderColor: cores.linha2, backgroundColor: `rgba(${cores.tinta},0.045)` },
+  campo: { flex: 1, minWidth: 0, height: 50, color: cores.texto, fontSize: 15, fontFamily: FONTE['300'], outlineWidth: 0, ...({ outlineStyle: 'none' } as object), outlineColor: 'transparent' },
 }));

@@ -52,6 +52,9 @@ class Config(BaseSettings):
     google_client_ids: str = ""
     apple_client_ids: str = ""
     # voz do RONDIN para nomes e números (Azure Speech); sem as duas, o app usa a voz do aparelho nesses trechos
+    # a busca de imagem do prato na Dieta (desde 2026-12-21): a chave gratuita da Pexels (pexels.com/api). Vazia = busca desligada
+    # (o app oferece só a foto do prato)
+    pexels_chave: str = ""
     azure_speech_key: str = ""
     azure_speech_region: str = ""
 

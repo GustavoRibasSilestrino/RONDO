@@ -1,10 +1,12 @@
 /* Dieta: meta de calorias e macros, refeições do dia e a água.
    Desde 2026-11-18 (pedidos do dono): o dia se escolhe também num calendário (o ícone ao lado das setas, que abre no meio da tela);
    cada refeição com alimentos ganha uma foto do prato (câmera ou galeria), e a mais recente vira o ícone do dia no calendário;
-   a quantidade do alimento se digita (antes era só de 10 em 10 g). */
+   a quantidade do alimento se digita (antes era só de 10 em 10 g).
+   Desde 2026-12-21 (pedidos do dono): sem a capa ilustrada (o dia fica numa linha simples no alto) e com a IMAGEM DO PRATO pela
+   busca: depois de adicionar um alimento abre o prato da refeição (PratoRefeicao.tsx), com a foto achada pelos alimentos, os
+   números e o botão de registrar; não gostou da imagem, troca por outra ou tira a foto do prato. */
 import React, { useEffect, useMemo, useState } from 'react';
 import { Image, Platform, Pressable, TextInput, View } from 'react-native';
-import { CapaIlustrada, FraseCapa, NumerosCapa } from '../componentes/CapaIlustrada';
 import { SeletorData } from '../componentes/SeletorData';
 import { escolherMidia, removerMidia, useUriMidia } from '../lib/midia';
 import { BotaoMais } from '../componentes/BotaoMais';
@@ -14,6 +16,7 @@ import { refeicoesDe } from '../lib/refeicoes';
 import { MenuMais } from '../componentes/MenuMais';
 import { BuscaProfissionais } from './BuscaProfissionais';
 import { GaleriaRefeicoes } from './GaleriaRefeicoes';
+import { PratoRefeicao } from './PratoRefeicao';
 import { Folha, Tela, useAviso } from '../componentes/Estrutura';
 import { Janela } from '../componentes/Janela';
 import { Icone } from '../componentes/Icone';
@@ -24,9 +27,7 @@ import { useLoja } from '../estado/loja';
 import { macrosDe, macrosMeta, metaKcal, totaisDia } from '../lib/calc';
 import { dataCurta, doIso, fmt, iso, num, somarDias } from '../lib/datas';
 import { cores, FONTE } from '../tema';
-import type { TipoRefeicao } from '../tipos';
-
-const IMAGEM_CAPA = require('../../assets/dieta-capa.webp');
+import type { FotoRefeicao as Foto, TipoRefeicao } from '../tipos';
 
 const semAcento = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -39,6 +40,7 @@ export function Dieta() {
   const [busca, setBusca] = useState(false);   // procurar nutricionista
   const [calendario, setCalendario] = useState(false);
   const [galeria, setGaleria] = useState(false);   // "Ver refeições": o calendário das refeições com as fotos
+  const [prato, setPrato] = useState<TipoRefeicao | null>(null);   // o prato aberto (a foto, os números e os alimentos de uma refeição)
   const avisar = useAviso();
 
   const meta = metaKcal(estado.perfil);
@@ -78,36 +80,28 @@ export function Dieta() {
   return (
     <>
     <Tela>
-      {/* a capa ilustrada (a salada em pixel art, pedido do dono em 2026-11-26), no mesmo desenho da capa da Comunidade:
-          o + verde abre o "adicionar na dieta"; embaixo, o dia (setas e calendário) e os números do dia escolhido */}
-      <CapaIlustrada
-        imagem={IMAGEM_CAPA} proporcao={1536 / 1024} descricaoImagem="Uma tigela de salada com frango grelhado, ovo e tomate"
-        titulo="Dieta" subtitulo="o que você come no dia"
-        botao={{ icone: 'mais', rotulo: 'Adicionar na dieta', aoPressionar: () => setMenu(true) }}
-      >
+      {/* o dia: as setas e o calendário, numa linha simples (a capa ilustrada saiu em 2026-12-21, pedido do dono) */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 6 }}>
+        <View>
+          <T tam={26} peso="500" style={{ letterSpacing: -0.5 }}>{rotuloDia}</T>
+          <T tam={13} cor={cores.texto2}>{fmt(tot.kcal)} kcal · {Math.floor(agua / COPO_ML)} {Math.floor(agua / COPO_ML) === 1 ? 'copo' : 'copos'} de água</T>
+        </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 99 }}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Dia anterior" onPress={() => mudarDia(-1)} style={{ padding: 11 }}>
-              <Icone nome="seta" tamanho={16} cor="#ffffff" />
+          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: `rgba(${cores.tinta},0.06)`, borderRadius: 99, borderWidth: 1, borderColor: cores.linha2 }}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Dia anterior" onPress={() => mudarDia(-1)} style={{ padding: 12 }}>
+              <Icone nome="voltar" tamanho={16} cor={cores.texto} />
             </Pressable>
-            <T pixel tam={14.5} peso="400" cor="#ffffff" style={{ minWidth: 54, textAlign: 'center' }}>{rotuloDia}</T>
-            <Pressable accessibilityRole="button" accessibilityLabel="Próximo dia" disabled={dia === hoje} onPress={() => mudarDia(1)} style={{ padding: 11, opacity: dia === hoje ? 0.3 : 1 }}>
-              <View style={{ transform: [{ rotate: '180deg' }] }}><Icone nome="seta" tamanho={16} cor="#ffffff" /></View>
+            <Pressable accessibilityRole="button" accessibilityLabel="Próximo dia" disabled={dia === hoje} onPress={() => mudarDia(1)} style={{ padding: 12, opacity: dia === hoje ? 0.3 : 1 }}>
+              <View style={{ transform: [{ rotate: '180deg' }] }}><Icone nome="voltar" tamanho={16} cor={cores.texto} /></View>
             </Pressable>
           </View>
           {/* o calendário: escolher o dia direto, sem passar seta por seta */}
           <Pressable accessibilityRole="button" accessibilityLabel="Escolher o dia no calendário" onPress={() => setCalendario(true)} hitSlop={4}
-            style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [{ width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.1)' }, (pressed || hovered) && { backgroundColor: 'rgba(255,255,255,0.2)' }]}>
-            <Icone nome="calendario" tamanho={18} cor="#ffffff" />
+            style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: `rgba(${cores.tinta},0.06)`, borderWidth: 1, borderColor: cores.linha2 }, (pressed || hovered) && { backgroundColor: cores.cartao2 }]}>
+            <Icone nome="calendario" tamanho={18} cor={cores.texto} />
           </Pressable>
         </View>
-        <NumerosCapa itens={[
-          { icone: 'refeicao', valor: fmt(tot.kcal), nome: 'kcal no dia' },
-          { icone: 'evolucao', valor: fmt(Math.abs(restante)), nome: restante < 0 ? 'kcal acima' : 'kcal restantes' },
-          { icone: 'gota', valor: Math.floor(agua / COPO_ML), nome: 'água (copos)' },
-        ]} />
-        <FraseCapa>A meta se ajusta ao seu perfil. Registre as refeições e a água; o + adiciona e a foto do prato vira o ícone do dia.</FraseCapa>
-      </CapaIlustrada>
+      </View>
       <SeletorData aberto={calendario} valor={dia} aoEscolher={setDia} aoFechar={() => setCalendario(false)} fotoDoDia={(d) => fotoDoDia(estado.fotosRefeicao[d])} />
 
       <Cartao style={{ marginTop: 22 }}>
@@ -149,7 +143,7 @@ export function Dieta() {
               <T tam={13} cor={cores.texto2}>{kcal > 0 ? `${fmt(kcal)} kcal` : ''}</T>
               {/* depois de registrar os alimentos: a foto do prato (tocar troca; o x tira) */}
               {lista.length ? (
-                <FotoRefeicao id={estado.fotosRefeicao[dia]?.[r.id]?.id} nome={r.nome} aoFotografar={() => { void fotografar(r.id); }} aoTirar={() => tirarFoto(r.id)} />
+                <FotoRefeicao id={estado.fotosRefeicao[dia]?.[r.id]?.id} nome={r.nome} aoAbrir={() => setPrato(r.id)} aoTirar={() => tirarFoto(r.id)} />
               ) : null}
             </View>
             {lista.map((x) => (
@@ -221,8 +215,27 @@ export function Dieta() {
             (e.refeicoes[dia] ??= []).push({ id: `${Date.now()}-${alimento.id}`, refeicao, alimento: alimento.nome, gramas, ...m });
           });
           setAdicionando(null);
+          setPrato(refeicao);   // e já mostra o prato, com a imagem achada pelos alimentos
         }}
       />
+      {(() => {
+        const r = refeicoes.find((x) => x.id === prato);
+        return (
+          <PratoRefeicao
+            aberta={!!prato && adicionando === null} nome={r?.nome ?? ''} itens={itens.filter((x) => x.refeicao === prato)}
+            foto={prato ? estado.fotosRefeicao[dia]?.[prato] : undefined}
+            aoFechar={() => setPrato(null)}
+            aoEscolher={(f) => {
+              if (!prato) return;
+              const antiga = estado.fotosRefeicao[dia]?.[prato]?.id;
+              commit((e) => { (e.fotosRefeicao[dia] ??= {})[prato] = { id: f.url, quando: Date.now(), autor: f.autor, link: f.link }; });
+              if (antiga && antiga !== f.url) removerMidia([antiga]);
+            }}
+            aoFotografar={() => { if (prato) void fotografar(prato); }}
+            aoAdicionar={() => { if (prato) setAdicionando(prato); }}
+          />
+        );
+      })()}
       <BuscaProfissionais aberto={busca} aoFechar={() => setBusca(false)} tipo="nutricionista" />
       <GaleriaRefeicoes aberto={galeria} aoFechar={() => setGaleria(false)} />
     </Tela>
@@ -432,29 +445,30 @@ function Passo10({ valor, aoMudar }: { valor: number; aoMudar: (v: number) => vo
 }
 
 /* o ícone do dia: a foto de refeição tirada por último */
-function fotoDoDia(fotos: Partial<Record<TipoRefeicao, { id: string; quando: number }>> | undefined): string | undefined {
-  const lista = Object.values(fotos ?? {}).filter(Boolean) as { id: string; quando: number }[];
+function fotoDoDia(fotos: Partial<Record<TipoRefeicao, Foto>> | undefined): string | undefined {
+  const lista = Object.values(fotos ?? {}).filter(Boolean) as Foto[];
   return lista.sort((x, y) => y.quando - x.quando)[0]?.id;
 }
 
-/* a foto do prato no cartão da refeição: sem foto, o botão da câmera; com foto, a miniatura (tocar troca) e um x para tirar */
-function FotoRefeicao({ id, nome, aoFotografar, aoTirar }: { id?: string; nome: string; aoFotografar: () => void; aoTirar: () => void }) {
+/* a foto do prato no cartão da refeição, redonda: tocar abre o prato (trocar a imagem, tirar foto, ver os números); o x tira.
+   Sem foto, o botão do prato abre o mesmo, que já busca a imagem pelos alimentos. */
+function FotoRefeicao({ id, nome, aoAbrir, aoTirar }: { id?: string; nome: string; aoAbrir: () => void; aoTirar: () => void }) {
   const uri = useUriMidia(id ?? '');
   if (!id) {
     return (
-      <Pressable accessibilityRole="button" accessibilityLabel={`Tirar uma foto do ${nome.toLowerCase()}`} onPress={aoFotografar} hitSlop={4}
-        style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.cartao2 }, (pressed || hovered) && { backgroundColor: cores.linha2 }]}>
-        <Icone nome="camera" tamanho={18} cor={cores.texto} />
+      <Pressable accessibilityRole="button" accessibilityLabel={`Ver o prato do ${nome.toLowerCase()}`} onPress={aoAbrir} hitSlop={4}
+        style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.cartao2 }, (pressed || hovered) && { backgroundColor: cores.linha2 }]}>
+        <Icone nome="imagem" tamanho={18} cor={cores.texto} />
       </Pressable>
     );
   }
   return (
     <View>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Trocar a foto do ${nome.toLowerCase()}`} onPress={aoFotografar} style={{ width: 44, height: 44, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: cores.linha2, backgroundColor: cores.cartao2 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Ver o prato do ${nome.toLowerCase()}`} onPress={aoAbrir} style={{ width: 48, height: 48, borderRadius: 24, overflow: 'hidden', borderWidth: 2, borderColor: cores.linha2, backgroundColor: cores.cartao2 }}>
         {uri ? <Image source={{ uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel={`Tirar a foto do ${nome.toLowerCase()}`} onPress={aoTirar} hitSlop={8}
-        style={{ position: 'absolute', top: -6, right: -6, width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.painel, borderWidth: 1, borderColor: cores.linha2 }}>
+        style={{ position: 'absolute', top: -4, right: -4, width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.painel, borderWidth: 1, borderColor: cores.linha2 }}>
         <Icone nome="fechar" tamanho={10} cor={cores.texto} />
       </Pressable>
     </View>

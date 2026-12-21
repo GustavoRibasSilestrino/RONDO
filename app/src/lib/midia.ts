@@ -222,5 +222,7 @@ export function useUriMidia(id: string, url?: string): string | null {
       .catch(() => {});
     return () => { vivo = false; };
   }, [id]);
-  return uri ?? url ?? null;   // o arquivo local, se existir; senão o do servidor (posts de outras pessoas)
+  /* o arquivo local, se existir; senão o do servidor (posts de outras pessoas). Uma foto de prato achada na busca da Dieta
+     (desde 2026-12-21) não é arquivo do aparelho: o "id" dela já é o endereço da foto */
+  return uri ?? url ?? (/^https?:\/\//.test(id) ? id : null);
 }

@@ -16,6 +16,7 @@ import { cores, FONTE, estilos } from '../../tema';
 import type { Midia } from '../../tipos';
 import { Mascote } from '../../componentes/Mascote';
 import { Avatar } from './Avatar';
+import { FotoRecortada } from './FotoRecortada';
 import { MidiaGrade } from './Midia';
 import { BotaoSeguir } from './Seguir';
 import { arrobaDe, quando } from './util';
@@ -30,6 +31,7 @@ type Props = {
   insta?: boolean;                           // estilo Instagram web: sem cartão, cabeçalho, foto grande, ações e legenda
   timeline?: boolean;                        // sem cartão: foto do autor à esquerda, conteúdo à direita e uma linha entre as publicações
   sangrar?: boolean;                         // dentro de uma lista de ponta a ponta da tela: dá a margem lateral ao conteúdo
+  aurora?: boolean;                          // o feed desde 2026-12-21: rostinho e nome em cima, a foto com o recorte dos botões, os cheers e a legenda
 };
 
 /* a palavra Cheers, discreta: sobe um pouco, com um único quique leve, e some */
@@ -68,7 +70,7 @@ function PuloCheers({ disparo }: { disparo: number }) {
   );
 }
 
-export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, aoApagar, aoBloquear, timeline, insta, sangrar }: Props) {
+export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, aoApagar, aoBloquear, timeline, insta, sangrar, aurora }: Props) {
   const { estado, commit, atualizarSocial } = useLoja();
   const { limites } = useConta();
   const avisar = useAviso();
@@ -210,6 +212,89 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
         </Folha>
     </>
   );
+
+  /* o feed (pedido do dono, 2026-12-21, com referência): o rostinho e o nome por cima da foto, com o rostinho encostando nela;
+     a foto de cantos redondos com o recorte embaixo à direita, onde ficam o cheers e o compartilhar; embaixo, os cheers, a
+     legenda com o nome na frente e os comentários. Sem foto, o mesmo formato pintado, com o texto dentro. */
+  if (aurora) {
+    const nomeMostrado = meu ? estado.usuario?.nome ?? post.autor.nome : post.autor.nome;
+    const botoesRecorte = (
+      <>
+        <View style={{ zIndex: 2 }}>
+          <PuloCheers disparo={disparo} />
+          <Pressable accessibilityRole="button" accessibilityState={{ selected: curtiu }} accessibilityLabel={curtiu ? 'Tirar o seu cheers' : 'Dar cheers'} onPress={alternarCheers} hitSlop={4} style={st.botaoRecorte}>
+            <Animated.View style={{ transform: [{ scale: pop }] }}>
+              <Icone nome="cheers" tamanho={24} cor={curtiu ? cores.destaque : cores.texto} espessura={curtiu ? 2 : 1.7} />
+            </Animated.View>
+          </Pressable>
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Compartilhar" onPress={compartilhar} hitSlop={4} style={st.botaoRecorte}>
+          <Icone nome="enviar" tamanho={22} cor={cores.texto2} />
+        </Pressable>
+      </>
+    );
+    return (
+      <View style={st.aurora}>
+        <View style={st.auroraTopo}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Abrir o perfil de ${meu ? 'você' : post.autor.nome}`} disabled={!aoAbrirPerfil} onPress={() => aoAbrirPerfil?.(post.autor)} style={st.auroraAutor}>
+            <View style={st.auroraRosto}><Avatar nome={post.autor.nome} voce={meu} tamanho={42} foto={post.autor.foto ?? undefined} /></View>
+            <View style={{ flexShrink: 1, paddingBottom: 16 }}>
+              <View style={st.linhaTweet}>
+                <T tam={15} peso="500" linhas={1} style={{ flexShrink: 1 }}>{nomeMostrado}</T>
+                {post.autor.verificado ? <Icone nome="verificado" tamanho={15} cor={cores.destaque2} /> : null}
+                <T tam={12.5} cor={cores.texto3} style={{ flexShrink: 0 }}>· {quando(post.quando)}</T>
+              </View>
+              {nomeGrupo ? (
+                <Pressable accessibilityRole="button" accessibilityLabel={`Abrir o clube ${nomeGrupo}`} onPress={aoAbrirGrupo} hitSlop={6} style={{ alignSelf: 'flex-start' }}>
+                  <T tam={12} peso="500" cor={cores.destaque2}>{nomeGrupo}</T>
+                </Pressable>
+              ) : null}
+            </View>
+          </Pressable>
+          <View style={{ paddingBottom: 16, flexDirection: 'row', alignItems: 'center' }}>
+            {meu ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Mais opções da publicação" onPress={() => setApagando(true)} hitSlop={8} style={st.botaoIcone}>
+                <Icone nome="pontos" tamanho={20} cor={cores.texto2} />
+              </Pressable>
+            ) : (
+              /* quem você já segue não precisa do botão: sobra lugar para o nome */
+              <>
+                {post.autor.seguindo ? null : <BotaoSeguir pessoa={post.autor} />}
+                <Pressable accessibilityRole="button" accessibilityLabel="Denunciar ou bloquear" onPress={() => setDenunciando(true)} hitSlop={8} style={st.botaoIcone}>
+                  <Icone nome="pontos" tamanho={18} cor={cores.texto2} />
+                </Pressable>
+              </>
+            )}
+          </View>
+        </View>
+
+        {midia.length ? (
+          <FotoRecortada midia={midia[0]} total={midia.length} aoAbrir={() => aoAbrirMidia(midia, 0)} acoes={botoesRecorte} />
+        ) : (
+          <FotoRecortada proporcao={post.texto.length > 120 ? 1.15 : 1.6} acoes={botoesRecorte}>
+            <T tam={post.texto.length > 120 ? 17 : 21} peso="400" style={{ lineHeight: post.texto.length > 120 ? 24 : 29, letterSpacing: -0.3 }} linhas={8}>{post.texto}</T>
+            {post.destaque ? <T tam={16} peso="500" cor={cores.destaque2} style={{ marginTop: 8 }}>{post.destaque}</T> : null}
+          </FotoRecortada>
+        )}
+
+        <View style={st.auroraBaixo}>
+          {cheers > 0 ? (
+            <T tam={14} cor={cores.texto2}>
+              <T tam={14} peso="500">{cheers === 1 ? '1 cheers' : `${cheers} cheers`}</T>{curtiu ? (cheers === 1 ? ', o seu' : ', com o seu') : ''}
+            </T>
+          ) : null}
+          {midia.length && post.texto ? (
+            <T tam={15} style={{ lineHeight: 21, marginTop: cheers > 0 ? 3 : 0 }}>{post.texto}</T>
+          ) : null}
+          {midia.length && post.destaque ? <T tam={16} peso="500" cor={cores.destaque2} style={{ marginTop: 4 }}>{post.destaque}</T> : null}
+          <Pressable accessibilityRole="button" accessibilityLabel={nComentarios ? `Ver os comentários: ${nComentarios}` : 'Comentar'} onPress={() => setComentando(true)} hitSlop={6} style={{ alignSelf: 'flex-start', marginTop: 6 }}>
+            <T tam={13.5} cor={cores.texto3}>{nComentarios ? (nComentarios === 1 ? 'Ver o comentário' : `Ver os ${nComentarios} comentários`) : 'Comentar'}</T>
+          </Pressable>
+        </View>
+        {folhas}
+      </View>
+    );
+  }
 
   /* no estilo do Instagram web: cabeçalho com foto redonda, a mídia em largura total, as ações e a legenda */
   if (insta) {
@@ -479,6 +564,12 @@ const st = estilos(() => StyleSheet.create({
   acoes: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, marginHorizontal: -6 },
   acao: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 8 },
   pulo: { position: 'absolute', left: 8, bottom: 34, paddingVertical: 3, paddingHorizontal: 10, borderRadius: 999, backgroundColor: cores.destaqueForte },
+  aurora: { marginBottom: 30 },
+  auroraTopo: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10, marginBottom: -14, paddingLeft: 16, zIndex: 2 },
+  auroraAutor: { flexDirection: 'row', alignItems: 'flex-end', gap: 9, flexShrink: 1 },
+  auroraRosto: { borderRadius: 25, borderWidth: 3, borderColor: cores.fundo, backgroundColor: cores.fundo },
+  auroraBaixo: { paddingHorizontal: 4, paddingTop: 10 },
+  botaoRecorte: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   insta: { paddingBottom: 18, marginBottom: 6, borderBottomWidth: 1, borderBottomColor: cores.linha, gap: 6 },
   instaTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   instaAutor: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },

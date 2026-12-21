@@ -226,7 +226,7 @@ function Raiz() {
           deslizando para a direita (componentes/Deslizar.tsx, pedido do dono, 2026-11-18) */}
       {ehAba ? (
         <DeslizarEntreAbas key={tela} aoAnterior={vizinha(-1)} aoProxima={vizinha(1)}>
-          {tela === 'home' && <Social modo="home" ir={irPara} buscaAberta={buscando} aoFecharBusca={() => setBuscando(false)} />}
+          {tela === 'home' && <Social modo="home" ir={irPara} buscaAberta={buscando} aoFecharBusca={() => setBuscando(false)} aoAbrirBusca={() => setBuscando(true)} />}
           {tela === 'comunidade' && <Social modo="comunidade" ir={irPara} buscaAberta={false} aoFecharBusca={() => setBuscando(false)} />}
           {tela === 'treino' && <><Treino />{estado.treinoAtual ? null : <CriarPlano />}</>}
           {tela === 'dieta' && <Dieta />}

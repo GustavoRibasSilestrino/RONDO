@@ -3,9 +3,18 @@
    Imagens do dono, em assets/cenas: hero-foto (a serra com o nome RONDO, na primeira tela), serra-dia e serra-noite, e dois
    recortes delas (vale-nuvens e picos-noite), para cada parte do site ter uma imagem diferente. Regra de leitura: a foto nunca fica atrás de texto em força total. */
 
-/* primeira tela: desde 2026-12-21 (pedido do dono) no preto, sem foto de fundo e sem a passagem de nuvens (antes: a foto
-   hero-rocha, que continua na pasta, e as nuvens subindo com a rolagem). O título, a frase e os botões ficam no meio. */
-.hero { height: 100svh; min-height: 34rem; padding: var(--nav-h) 0; background: #000; }
+/* primeira tela: desde 2026-12-21 (pedido do dono) a foto do rapaz no escuro com os óculos verdes (hero-oculos, imagem do
+   dono), sem a passagem de nuvens (antes: a foto hero-rocha, que continua na pasta, e as nuvens subindo com a rolagem).
+   O rosto fica no alto e no meio da foto; o título, a frase e os botões ficam embaixo, sobre o peito escuro, sem cobrir
+   os óculos. A foto termina no preto da segunda tela. */
+.hero {
+  height: 100svh; min-height: 34rem; padding: var(--nav-h) 0;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, .55) 80%, #000 100%),
+    url("../assets/cenas/hero-oculos.webp") 50% 12% / cover no-repeat,
+    #000;
+}
+.hero .hero-grade { align-items: flex-end !important; padding-bottom: clamp(2rem, 7svh, 4.5rem) !important; }
 .hero-marca { display: none; }
 .hero .hero-grade { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 0; padding-bottom: 0; }
 .hero .hero-texto { width: 100%; max-width: 46rem; margin-inline: auto; padding: 0; text-align: center; display: flex; flex-direction: column; align-items: center; }
@@ -21,7 +30,14 @@
 .hero-title, .hero-title .trail { text-shadow: 0 2px 3px rgba(8, 8, 8, .7), 0 4px 18px rgba(8, 8, 8, .55), 0 0 40px rgba(8, 8, 8, .35); }
 /* celular e tablet: o texto no meio da tela e os botões na largura toda */
 @media (max-width: 960px), (max-aspect-ratio: 4/5) {
-  .hero { min-height: 100svh; }
+  /* no celular a foto fica em pé: o rosto no alto, e o texto no pé da tela */
+  .hero {
+    min-height: 100svh;
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0) 30svh, #000 64svh),
+      url("../assets/cenas/hero-oculos.webp") 50% var(--nav-h) / auto 58svh no-repeat,
+      #000;
+  }
   .hero .hero-cta { width: 100%; }
 }
 /* seções: cada uma com uma foto diferente, que nasce do preto da página. Em cima e embaixo a foto se funde no preto (degradê

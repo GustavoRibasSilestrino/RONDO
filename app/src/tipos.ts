@@ -115,7 +115,9 @@ export type Estado = {
   /* a foto de cada refeição, por dia (o id da mídia guardada no aparelho; lib/midia.ts) e quando foi tirada: a mais recente vira o
      ícone do dia no calendário da Dieta. Fica só no aparelho, como as outras fotos. */
   alimentosProprios: { id: string; nome: string; kcal: number; p: number; c: number; g: number }[];   // alimentos que a pessoa criou (valores por 100 g)
-  fotosRefeicao: Record<string, Partial<Record<TipoRefeicao, { id: string; quando: number }>>>;
+  /* a foto do prato de cada refeição: `id` é a foto tirada (arquivo do aparelho) ou, quando veio da busca de imagens (desde
+     2026-12-21), o endereço da foto na Pexels, com o fotógrafo e o link para o crédito */
+  fotosRefeicao: Record<string, Partial<Record<TipoRefeicao, FotoRefeicao>>>;
   agua: Record<string, number>;
   checkins: Record<string, boolean>;
   pesos: { data: string; kg: number }[];
@@ -134,3 +136,5 @@ export type Estado = {
   recompensasPedidas: string[] | null;
   semeado: boolean;
 };
+
+export type FotoRefeicao = { id: string; quando: number; autor?: string; link?: string };

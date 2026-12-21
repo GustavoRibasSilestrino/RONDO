@@ -12,12 +12,14 @@ import { MenuMais } from '../componentes/MenuMais';
 import { BotaoMais } from '../componentes/BotaoMais';
 import { Botao, Cartao, T } from '../componentes/Ui';
 import { useLista } from '../estado/lista';
+import type { Retangulo } from '../lib/botaoMais';
 import { useLoja } from '../estado/loja';
 import { comparar, statsSemana } from '../lib/calc';
 import { cores, estilos } from '../tema';
 import type { Midia } from '../tipos';
 import { RecadoDoDia } from '../componentes/RecadoDoDia';
 import { CartaoPost } from './comunidade/CartaoPost';
+import { BolhasSeguindo } from './comunidade/BolhasSeguindo';
 import { BuscaUsuarios } from './comunidade/BuscaUsuarios';
 import { PerfilPessoa } from './comunidade/PerfilPessoa';
 import { Compositor } from './comunidade/Compositor';
@@ -26,9 +28,10 @@ import { GrupoTela } from './comunidade/GrupoTela';
 import { Grupos } from './comunidade/Grupos';
 import { VisorMidia } from './comunidade/Midia';
 import { Desafios } from './comunidade/Desafios';
-import { CapaComunidade } from './comunidade/CapaComunidade';
+import { PilulaSecoes, TopoPastas, type Secao } from './comunidade/Pastas';
+import { Ranking } from './comunidade/Ranking';
+import type { FiltroPastas } from './comunidade/Grupos';
 
-type Aba = 'grupos' | 'desafios';
 
 /* as separações do Feed, logo abaixo do cabeçalho (pedido do dono, 2026-11-18): quem você segue, os seus clubes e o explorar
    (tudo o que você pode ver). O servidor já filtra (filtro do GET /social/feed). */
@@ -94,10 +97,13 @@ function CarrosselFeed({ indice, children }: { indice: number; children: React.R
   return <Animated.View style={{ opacity: op, transform: [{ translateX: x }] }}>{children}</Animated.View>;
 }
 
-export function Social({ modo, ir, buscaAberta, aoFecharBusca }: { modo: 'home' | 'comunidade'; ir: (tela: string) => void; buscaAberta: boolean; aoFecharBusca: () => void }) {
+export function Social({ modo, ir, buscaAberta, aoFecharBusca, aoAbrirBusca }: { modo: 'home' | 'comunidade'; ir: (tela: string) => void; buscaAberta: boolean; aoFecharBusca: () => void; aoAbrirBusca?: () => void }) {
   const { estado } = useLoja();
   const avisar = useAviso();
-  const [aba, setAba] = useState<Aba>('grupos');
+  const [aba, setAba] = useState<Secao>('grupos');
+  const [buscandoPasta, setBuscandoPasta] = useState(false);   // a lupa do alto da Comunidade
+  const [filtro, setFiltro] = useState<FiltroPastas>('todos');
+  const [filtrando, setFiltrando] = useState<Retangulo | null>(null);   // o menu do filtro, aberto colado no botão
   const [separacao, setSeparacao] = useState<Separacao>('todos');
   const [grupoAberto, setGrupoAberto] = useState<number | null>(null);
   const [compor, setCompor] = useState<{ aberto: boolean; grupo: number | null }>({ aberto: false, grupo: null });
@@ -146,17 +152,19 @@ export function Social({ modo, ir, buscaAberta, aoFecharBusca }: { modo: 'home' 
           <GrupoTela id={grupoAberto} aoVoltar={voltarDoGrupo} aoCompor={abrirCompositor} aoAbrirMidia={abrirMidia} aoAbrirPerfil={abrirPerfil} />
         ) : modo === 'home' ? (
           <>
-            {/* a lupa mora no alto do app (ao lado do tema no celular; no canto do feed no computador) */}
+            {/* a lupa mora no alto do app (ao lado do tema no celular; no canto do feed no computador). Desde 2026-12-21, no
+                topo do feed, as bolhas de quem você segue, com você no meio (o + publica) */}
+            <BolhasSeguindo aoPublicar={() => abrirCompositor(null)} aoAbrirPerfil={abrirPerfil} aoProcurar={() => aoAbrirBusca?.()} />
             <SeparacoesFeed valor={separacao} aoMudar={setSeparacao} />
             <View style={{ marginTop: 14 }}><RecadoDoDia aoAbrir={() => ir('recado')} /></View>
             <CarrosselFeed indice={SEPARACOES.findIndex((x) => x.id === separacao)}>
             <View style={{ marginTop: 16 }}>
               {posts.length ? (
                 <>
-                  {/* contínuo, sem caixas: as publicações vão de ponta a ponta da tela, separadas só por uma linha fina */}
-                  <View style={st.lista}>
+                  {/* desde 2026-12-21: cada publicação com o rostinho em cima e a foto recortada (CartaoPost, modo aurora) */}
+                  <View>
                     {posts.map((p) => (
-                      <CartaoPost key={p.id} timeline sangrar post={p} aoAbrirGrupo={p.clube ? () => setGrupoAberto(p.clube!.id) : undefined} aoAbrirMidia={abrirMidia} aoAbrirPerfil={abrirPerfil} aoApagar={(id) => feed.mudar((l) => l.filter((x) => x.id !== id))} aoBloquear={(aid) => feed.mudar((l) => l.filter((x) => x.autor.id !== aid))} />
+                      <CartaoPost key={p.id} aurora post={p} aoAbrirGrupo={p.clube ? () => setGrupoAberto(p.clube!.id) : undefined} aoAbrirMidia={abrirMidia} aoAbrirPerfil={abrirPerfil} aoApagar={(id) => feed.mudar((l) => l.filter((x) => x.id !== id))} aoBloquear={(aid) => feed.mudar((l) => l.filter((x) => x.autor.id !== aid))} />
                     ))}
                   </View>
                   {feed.temMais ? <Botao pequeno tipo="discreto" titulo="Ver mais" aoPressionar={feed.maisItens} carregando={feed.carregando} style={{ marginTop: 14 }} /> : null}
@@ -183,11 +191,26 @@ export function Social({ modo, ir, buscaAberta, aoFecharBusca }: { modo: 'home' 
           </>
         ) : (
           <>
-            {/* a capa ilustrada (os dragõezinhos), com as abas Clubes e Desafios em pílulas e o botão de criar (2026-11-26) */}
-            <CapaComunidade aba={aba} aoMudarAba={setAba} aoCriar={() => setMenuMais(true)} />
-            {aba === 'grupos'
-              ? <Grupos aoAbrir={setGrupoAberto} aoCriar={() => setCriando(true)} />
-              : <Desafios criando={criandoDesafio} aoCriando={setCriandoDesafio} />}
+            {/* desde 2026-12-21 (pedido do dono, com referência): sem a capa ilustrada. No alto, a sua foto, a lupa e o filtro;
+                as seções (Clubes, Desafios e Ranking) ficam na pílula do pé da tela, com o + ao lado */}
+            <TopoPastas
+              aoPerfil={() => ir('perfil')} buscando={buscandoPasta} filtrando={filtro !== 'todos'}
+              aoBuscar={() => setBuscandoPasta((b) => !b)} aoFiltrar={setFiltrando}
+            />
+            {aba === 'grupos' ? <Grupos aoAbrir={setGrupoAberto} aoCriar={() => setCriando(true)} buscando={buscandoPasta} filtro={filtro} /> : null}
+            {/* os desafios ficam montados (escondidos) no ranking: a folha de criar desafio do + continua funcionando */}
+            <View style={aba === 'desafios' ? null : { display: 'none' }}>
+              <Desafios criando={criandoDesafio} aoCriando={setCriandoDesafio} buscando={buscandoPasta && aba === 'desafios'} filtro={filtro} />
+            </View>
+            {aba === 'ranking' ? (
+              <View style={{ marginTop: 18 }}>
+                <T tam={22} peso="500" style={{ letterSpacing: -0.4 }}>Sua semana</T>
+                <T tam={14} cor={cores.texto2} style={{ marginTop: 4 }}>Pontos de constância, de segunda a domingo.</T>
+                <Ranking />
+              </View>
+            ) : null}
+            {/* o espaço da pílula das seções, para ela não cobrir o fim da lista */}
+            <View style={{ height: 84 }} />
           </>
         )}
 
@@ -199,7 +222,18 @@ export function Social({ modo, ir, buscaAberta, aoFecharBusca }: { modo: 'home' 
       </Tela>
 
       {/* o + roxo, sobre a barra: criar uma publicação (dentro de um clube, o botão do próprio clube publica nele) */}
-      {grupoAberto ? null : <BotaoMais rotulo="Criar" aoPressionar={() => setMenuMais(true)} />}
+      {grupoAberto ? null : modo === 'comunidade'
+        ? <PilulaSecoes valor={aba} aoMudar={(s) => { setAba(s); setBuscandoPasta(false); }} aoCriar={() => setMenuMais(true)} />
+        : <BotaoMais rotulo="Criar" aoPressionar={() => setMenuMais(true)} />}
+
+      {/* o filtro da Comunidade: todos ou só os seus */}
+      <MenuMais
+        aberto={!!filtrando} aoFechar={() => setFiltrando(null)} rotulo="Filtrar" ancora={filtrando}
+        itens={[
+          { rotulo: 'Mostrar todos', aoPressionar: () => setFiltro('todos'), desligado: filtro === 'todos' },
+          { rotulo: 'Mostrar só os meus', aoPressionar: () => setFiltro('meus'), desligado: filtro === 'meus' },
+        ]}
+      />
 
       {/* o que o + faz, num menu de vidro só com texto: publicar, criar um clube (na Comunidade) ou compartilhar a sua semana */}
       <MenuMais
@@ -221,5 +255,4 @@ const st = estilos(() => StyleSheet.create({
   separacoes: { flexDirection: 'row', alignSelf: 'stretch', marginHorizontal: -20, marginTop: -6, marginBottom: 14, paddingBottom: 8 },
   separacao: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44 },
   marcador: { position: 'absolute', left: 0, bottom: 4, height: 3, width: 28, borderRadius: 2, backgroundColor: cores.acao },
-  lista: { marginHorizontal: -20, borderTopWidth: 1, borderTopColor: cores.linha },
 }));
