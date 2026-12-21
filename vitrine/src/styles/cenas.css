@@ -3,19 +3,9 @@
    Imagens do dono, em assets/cenas: hero-foto (a serra com o nome RONDO, na primeira tela), serra-dia e serra-noite, e dois
    recortes delas (vale-nuvens e picos-noite), para cada parte do site ter uma imagem diferente. Regra de leitura: a foto nunca fica atrás de texto em força total. */
 
-/* primeira tela: desde 2026-12-18 (segunda troca do dia, pedido do dono) a foto é o mascote mago no alto de uma rocha, entre
-   serras verdes com a luz do fim da tarde (hero-rocha, imagem do dono; antes foram hero-pista e hero-floresta, que continuam
-   na pasta). O mascote fica a ~67% da largura e ~58% da altura da foto. A foto cobre a tela inteira em qualquer tamanho, e o
-   título, a frase e os botões ficam no meio dela, centralizados, sobre um véu escuro bem suave que ajuda a leitura.
-   Logo abaixo da primeira tela vem a passagem de nuvens (.hero-nuvens). */
-.hero {
-  height: 100svh; min-height: 34rem; padding: var(--nav-h) 0;
-  background:
-    radial-gradient(ellipse 48% 42% at 50% 50%, rgba(6, 10, 4, .5) 0%, rgba(6, 10, 4, .22) 62%, rgba(6, 10, 4, 0) 100%),
-    linear-gradient(180deg, rgba(2, 2, 2, .38) 0, rgba(2, 2, 2, 0) 18%),
-    url("../assets/cenas/hero-rocha.webp") 30% 50% / cover no-repeat,
-    #1b2012;
-}
+/* primeira tela: desde 2026-12-21 (pedido do dono) no preto, sem foto de fundo e sem a passagem de nuvens (antes: a foto
+   hero-rocha, que continua na pasta, e as nuvens subindo com a rolagem). O título, a frase e os botões ficam no meio. */
+.hero { height: 100svh; min-height: 34rem; padding: var(--nav-h) 0; background: #000; }
 .hero-marca { display: none; }
 .hero .hero-grade { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 0; padding-bottom: 0; }
 .hero .hero-texto { width: 100%; max-width: 46rem; margin-inline: auto; padding: 0; text-align: center; display: flex; flex-direction: column; align-items: center; }
@@ -25,60 +15,13 @@
 @media (min-width: 961px) {
   .hero .hero-title { font-size: min(6vw, 8.4svh, 5.6rem); line-height: 1.02; }
 }
-/* a passagem de nuvens (desde 2026-12-18), por cima do pé da primeira tela. Parada, nada aparece (Hero.tsx a empurra para
-   baixo, sobre o começo preto da segunda tela e fora da tela).
-   Ao rolar (Hero.tsx), cada peça sobe mais rápido que a página, na velocidade do seu data-vel: as nuvens soltas, grandes e
-   espalhadas na largura, passam por cima da foto; atrás delas vem a faixa da frente, que escurece até o preto e emenda no
-   fundo preto da seção seguinte. As faixas andam devagar (quase junto da página), para o preto delas chegar colado no
-   começo da segunda tela (a dos treinos): as nuvens puxam a segunda tela, sem um vão preto no meio. */
-.hero-nuvens {
-  --faixa-h: clamp(30rem, 70vw, 64rem);   /* a altura da muralha (a imagem tem 1,6 de largura por 1 de altura) */
-  position: relative; z-index: 2; height: var(--faixa-h); margin: calc(var(--faixa-h) * -1) 0 -1px; pointer-events: none;
-  clip-path: inset(-300vh 0 -300vh 0);   /* corta só as laterais: as nuvens largas não criam rolagem para o lado */
-}
-.hero-nuvens > * { position: absolute; will-change: transform; }
-.hero-nuvens-tras, .hero-nuvens-frente { left: 0; right: 0; top: 0; height: 100%; background-repeat: repeat-x; }
-.hero-nuvens-tras { background: url("../assets/cenas/nuvens-tras.webp") 30% 100% / auto 100% repeat-x; }
-/* a da frente é a muralha (desde 2026-12-18, pedido do dono: "nuvens densas, sem ver o fundo, maiores e mais juntas"):
-   seis fileiras de nuvens empilhadas e sobrepostas, as de baixo na frente e mais escuras, e o pé no preto puro.
-   Desde 2026-12-21 com as nuvens novas do dono (brancas, de verdade, no lugar das de pixel art): a muralha, a faixa de trás e
-   as soltas (nuvem-1 a nuvem-5) saem de scripts/gerar-nuvens.py. */
-.hero-nuvens-frente { background: url("../assets/cenas/nuvens-muralha.webp") 0 100% / auto 100% repeat-x; }
-.hero-nuvens-tras { height: 62%; }
-/* a sombra por cima de tudo, presa à faixa da frente (desde 2026-12-21, pedido do dono: "deixe com degradê preto somente as
-   nuvens que chegam até a segunda tela"): transparente no alto, onde as nuvens soltas passam brancas, e indo ao preto no pé,
-   junto do começo da segunda tela */
-.hero-nuvens-sombra {
-  left: 0; right: 0; top: 0; height: 100%;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, .45) 64%, rgba(0, 0, 0, .85) 78%, #000 90%);
-}
-/* o preto continua embaixo das duas faixas: elas sobem com a rolagem sem descobrir nada */
-.hero-nuvens-tras::after, .hero-nuvens-frente::after, .hero-nuvens-sombra::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 2px); height: 24px; background: #000; }
-/* as nuvens soltas: largas (de 30% a 95% da tela), espalhadas de um lado ao outro; as de trás um pouco mais escuras */
-.nuvem { display: block; height: auto; max-width: none; user-select: none; }
-.n-a { width: max(88vw, 34rem); right: -24vw; top: -2%; }
-.n-b { width: max(120vw, 46rem); left: -34vw; top: 6%; }
-.n-c { width: max(54vw, 22rem); left: 30vw; top: 12%; }
-.n-d { width: max(70vw, 28rem); left: 8vw; top: -4%; filter: brightness(.86) saturate(.9); }
-.n-e { width: max(64vw, 26rem); right: -6vw; top: 4%; filter: brightness(.78) saturate(.85); }
-.n-f { width: max(60vw, 24rem); left: -18vw; top: 10%; filter: brightness(.8); transform: scaleX(-1); }
-.n-g { width: max(48vw, 20rem); right: 22vw; top: 14%; filter: brightness(.7); }
 .hero-texto .lead { text-shadow: 0 1px 16px rgba(12, 12, 12, .8); }
 /* sombra no título da primeira tela, nas duas linhas (pedido do dono em 2026-11-19): uma sombra justa, que destaca as letras
    (a de pixel art e a fina) sobre a foto clara, e um halo largo */
 .hero-title, .hero-title .trail { text-shadow: 0 2px 3px rgba(8, 8, 8, .7), 0 4px 18px rgba(8, 8, 8, .55), 0 0 40px rgba(8, 8, 8, .35); }
-/* celular e tablet: a mesma foto cobrindo a tela, puxada para o mascote ficar à direita do meio e mais para baixo (a foto
-   cresce um pouco e encosta no alto); o texto fica no meio da tela, um pouco acima, com o mascote visível embaixo dele. */
+/* celular e tablet: o texto no meio da tela e os botões na largura toda */
 @media (max-width: 960px), (max-aspect-ratio: 4/5) {
-  .hero {
-    min-height: 100svh;
-    background:
-      radial-gradient(ellipse 80% 40% at 50% 44%, rgba(6, 10, 4, .55) 0%, rgba(6, 10, 4, .24) 62%, rgba(6, 10, 4, 0) 100%),
-      linear-gradient(180deg, rgba(2, 2, 2, .4) 0, rgba(2, 2, 2, 0) 16%),
-      url("../assets/cenas/hero-rocha.webp") 70% 0 / auto 120% no-repeat,
-      #1b2012;
-  }
-  .hero .hero-texto { padding-bottom: 24svh; }
+  .hero { min-height: 100svh; }
   .hero .hero-cta { width: 100%; }
 }
 /* seções: cada uma com uma foto diferente, que nasce do preto da página. Em cima e embaixo a foto se funde no preto (degradê
