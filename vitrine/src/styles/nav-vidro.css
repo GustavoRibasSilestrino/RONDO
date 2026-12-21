@@ -88,8 +88,6 @@
   .nav-links { font-size: .8rem; }
   .nav-trigger { padding: 0 .5rem; }
   .nav-end { gap: .35rem; }
-  .nav-end .tenda-btn-nome { display: none; }   /* a tenda fica só com o desenho */
-  .nav-end .tenda-btn { padding-right: .4rem; }
   .nav-end .btn-sm { padding-inline: .8rem; }
 }
 

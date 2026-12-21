@@ -1,5 +1,4 @@
 /* Cliente da API do RONDO. A URL vem de VITE_API_URL (definida em .env.production). */
-import type { Raridade } from "../data/loja";
 
 export const API = (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:8000";
 
@@ -171,44 +170,6 @@ export const concluirCadastroGoogle = (d: DadosDoCadastro & { token_social: stri
 export const protegerConta = (token: string) => chamar<{ status: string }>("POST", "/auth/proteger", { token });
 
 /* ---------- suporte (backend/app/rotas/suporte.py): a mensagem vai para a equipe RONDO ---------- */
-export type AssuntoSuporte = "problema" | "conta" | "loja" | "dados" | "denuncia" | "sugestao" | "reclamacao" | "outro";
+export type AssuntoSuporte = "problema" | "conta" | "dados" | "denuncia" | "sugestao" | "reclamacao" | "outro";
 export const enviarSuporte = (d: { assunto: AssuntoSuporte; mensagem: string; email?: string; nome?: string }, token: string | null) =>
   chamar<{ status: string }>("POST", "/suporte", d, token);
-
-/* ---------- loja de mascotinhos de treino (backend/app/rotas/loja.py) ----------
-   Comprar e ver a coleção pedem a conta (o token da sessão, o mesmo do app; ver lib/conta.ts). */
-export type MascoteDaConta = { linha: number; coluna: number; raridade: Raridade; quantidade: number; nome?: string | null };
-
-/* compra o mascote escolhido (desde 2026-11-27 a loja vende cada um separado, sem sorteio): ele já vai para a conta */
-export const comprarMascote = (token: string, linha: number, coluna: number) => chamar<MascoteDaConta>("POST", "/loja/comprar", { linha, coluna }, token);
-/* a coleção e o que a conta pode comprar: o lápis (fechado, só o dono compra) e os mascotes (fechados para todos até a venda abrir) */
-export const minhaColecao = (token: string) => chamar<{ total: number; mascotes: MascoteDaConta[]; pode_comprar?: boolean; pode_comprar_mascote?: boolean; lapis?: number; pagamento_teste?: boolean }>("GET", "/loja/colecao", undefined, token);
-
-/* o pagamento pela Stripe (desde 2026-11-30; backend/app/servicos/pagamento.py): começar a compra devolve a página de pagamento
-   da Stripe; de volta ao site (/loja?pedido=<id>), a loja pergunta como está o pedido até ele ficar pago */
-export type StatusPedido = "aberto" | "pago" | "falhou" | "vencido";
-/* a loja está vendendo de verdade? (público; o site tira o aviso de "prévia" quando ela abre) */
-export const estadoDaLoja = () => chamar<{ aberta: boolean }>("GET", "/loja/estado");
-export const iniciarPagamento = (token: string, linha: number, coluna: number) => chamar<{ pedido: number; client_secret: string; chave: string }>("POST", "/loja/checkout", { linha, coluna }, token);
-export const iniciarPagamentoLapis = (token: string) => chamar<{ pedido: number; client_secret: string; chave: string }>("POST", "/loja/checkout-lapis", undefined, token);
-export type Pedido = { id: number; status: StatusPedido | "reembolsado" | "contestado"; item: "mascote" | "lapis"; linha: number | null; coluna: number | null; quantidade: number };
-export const verPedido = (token: string, pedido: number) => chamar<Pedido>("GET", `/loja/pedido/${pedido}`, undefined, token);
-
-/* pergunta pelo pedido a cada 2 s até ele sair de "aberto" ou o tempo acabar (null: ainda aberto, como o Pix que demora) */
-export async function esperarPedido(token: string, pedido: number, ms = 45_000, vivo: () => boolean = () => true): Promise<Pedido | null> {
-  const fim = Date.now() + ms;
-  while (vivo()) {
-    try {
-      const p = await verPedido(token, pedido);
-      if (p.status !== "aberto") return p;
-    } catch (e) {
-      if (e instanceof ErroApi && e.status === 404) return null;
-    }
-    if (Date.now() > fim) return null;
-    await new Promise((ok) => window.setTimeout(ok, 2000));
-  }
-  return null;
-}
-
-/* o lápis (desde 2026-11-19): comprado aqui, fica guardado na conta; no app, na aba Coleção, dá um nome próprio a um mascote */
-export const comprarLapis = (token: string) => chamar<{ lapis: number }>("POST", "/loja/lapis", undefined, token);

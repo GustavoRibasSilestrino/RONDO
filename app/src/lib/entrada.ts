@@ -17,9 +17,9 @@ function ler(): ContaPedida {
 
 export const contaPedida: ContaPedida = ler();
 
-/* Vindo da loja do site (`?volta=loja`, desde 2026-11-18): depois de entrar ou criar a conta, o app leva a pessoa de volta
-   para a loja, onde ela resgata o browniezinho que abriu (App.tsx). Só destinos conhecidos: nunca para fora do RONDO. */
-const VOLTAS: Record<string, string> = { loja: '/loja' };
+/* `?volta=`: depois de entrar ou criar a conta, o app leva a pessoa de volta para uma página do site (App.tsx). Só destinos
+   conhecidos: nunca para fora do RONDO. A loja (`volta=loja`) saiu em 2026-12-21 (pedido do dono): hoje não há nenhum. */
+const VOLTAS: Record<string, string> = {};
 
 function lerVolta(): string | null {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return null;

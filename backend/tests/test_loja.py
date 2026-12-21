@@ -198,19 +198,17 @@ def test_mascote_tirado_nao_sai_nem_aparece(cliente, monkeypatch):
         assert loja.escolher_mascote(s, s.query(Usuario).one(), 4, 10) is False
 
 
-def test_precos_iguais_aos_do_site():
-    """O site mostra o preço de cada raridade: ele tem de ser o mesmo que o servidor usa (e a quantidade de mascotes também)."""
-    site = Path(__file__).resolve().parents[2] / "vitrine" / "src" / "data" / "loja.ts"
+def test_mascotes_iguais_aos_do_site():
+    """O site mostra quantos mascotes há em cada raridade: tem de ser o mesmo que o servidor usa. (Desde 2026-12-21 o site
+    não tem loja nem preços: os mascotes só se ganham nas missões.)"""
+    site = Path(__file__).resolve().parents[2] / "vitrine" / "src" / "data" / "mascotes.ts"
     if not site.exists():
         pytest.skip("sem a pasta do site ao lado")
     texto = site.read_text(encoding="utf-8")
-    for (raridade, quantos), centavos in zip(loja.RARIDADES, loja.PRECOS):
+    for raridade, quantos in loja.RARIDADES:
         linha = re.search(rf'id:\s*"{raridade}"[^\n]*', texto)
         assert linha, raridade
         assert re.search(rf"quantos:\s*{quantos}\b", linha.group(0)), raridade
-        assert re.search(rf"centavos:\s*{centavos}\b", linha.group(0)), raridade
-    lapis = re.search(r"LAPIS\s*=\s*\{[^}]*centavos:\s*(\d+)", texto)   # o lápis também (pago desde 2026-12-01)
-    assert lapis and int(lapis.group(1)) == loja.PRECO_LAPIS
 
 
 # ---------- brownies de recompensa (no lugar das medalhas, desde 2026-11-19) ----------

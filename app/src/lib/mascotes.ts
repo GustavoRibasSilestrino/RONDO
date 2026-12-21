@@ -1,5 +1,5 @@
-/* Os mascotes (os browniezinhos): os mesmos 57 da loja do site (vitrine/src/data/loja.ts), na mesma folha de arte
-   (assets/mascotes.webp, cópia de vitrine/src/assets/loja/mascotes.webp). Desde 2026-11-19 eles são também a recompensa do
+/* Os mascotes (os browniezinhos): os mesmos 57 do site (vitrine/src/data/mascotes.ts), na mesma folha de arte
+   (assets/mascotes.webp, cópia de vitrine/src/assets/mascotes/mascotes.webp). Desde 2026-11-19 eles são também a recompensa do
    app, no lugar das medalhas: cada missão cumprida e cada nível de conta dão um brownie, e a raridade sobe com o caminho
    (o sorteio é do servidor: backend/app/servicos/loja.py, `recompensar`). O mascote que a conta escolhe aparece ao lado da
    foto, nas publicações e passeando pelo app. Se mudar a folha ou os nomes no site, mude aqui também. */

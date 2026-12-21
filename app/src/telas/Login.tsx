@@ -63,7 +63,7 @@ function LoginTelas({ aoEntrar }: { aoEntrar: (usuario: Usuario, extra?: Partial
   }
   if (pendente) return <CadastroSocial tokenSocial={pendente.tokenSocial} nome={pendente.nome} email={pendente.email} aoVoltar={() => setPendente(null)} aoConcluir={aoEntrar} />;
   if (tela === 'inicio') return <Inicio aoCriar={() => setTela('cadastro')} aoEntrar={() => setTela('entrar')} aoSocial={aoSocial} />;
-  /* a seta da primeira pergunta: no celular volta ao menu com as duas opções; no navegador, ao site (à loja, se veio de lá) */
+  /* a seta da primeira pergunta: no celular volta ao menu com as duas opções; no navegador, ao site */
   const aoVoltar = NA_WEB ? () => { window.location.assign(SITE + (voltaPedida ?? '')); } : () => setTela('inicio');
   return (
     <Rondin

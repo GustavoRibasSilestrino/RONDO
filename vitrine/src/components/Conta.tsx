@@ -16,8 +16,8 @@ export function FotoDaConta({ conta, className = "" }: { conta: Conta; className
   );
 }
 
-/* `variante`: "site" (o botão de vidro do topo do site) ou "loja" (o quadro de pixel do topo da loja) */
-export function ContaMenu({ variante = "site" }: { variante?: "site" | "loja" }) {
+/* o botão de vidro do topo do site */
+export function ContaMenu() {
   const { conta } = useConta();
   const [aberto, setAberto] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
@@ -36,9 +36,9 @@ export function ContaMenu({ variante = "site" }: { variante?: "site" | "loja" })
   if (!conta) return null;
   const rotulo = rotuloDa(conta);
   return (
-    <div className={`conta-menu conta-menu-${variante}`} ref={raiz}>
+    <div className="conta-menu conta-menu-site" ref={raiz}>
       <button
-        ref={botao} type="button" className={variante === "site" ? "btn btn-ghost btn-sm conta-chip" : "loja-conta"}
+        ref={botao} type="button" className="btn btn-ghost btn-sm conta-chip"
         aria-expanded={aberto} aria-controls={id} onClick={() => setAberto((a) => !a)}
         aria-label={`Sua conta, ${rotulo}`}
       >

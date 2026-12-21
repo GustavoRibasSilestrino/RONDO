@@ -2,7 +2,7 @@
    faltam só em silhueta, por raridade. Tocar num mascote da coleção mostra ele grande e deixa escolher qual a conta mostra
    (ao lado da foto, nas publicações e passeando pelo app). As missões, que dão os brownies, ficam em "Ver missões".
    Desde 2026-11-19 (pedido do dono): o mascote abre numa janela em pixel art no meio da tela (antes subia de baixo); o
-   LÁPIS (comprado na loja do site) dá um nome próprio a um mascote; e os repetidos entram em TROCA com outra pessoa, achada
+   LÁPIS dá um nome próprio a um mascote; e os repetidos entram em TROCA com outra pessoa, achada
    pela @ ou entre quem a conta segue. As janelas estão em MascotePopups.tsx e as peças de pixel em componentes/Pixel.tsx.
    Desde 2026-11-23 (pedido do dono): cada mascote liberado tem uma BARRA DE NÍVEL em cima dele. Só o mascote escolhido
    ganha XP, a cada treino e a cada missão cumprida; os outros guardam o nível que têm (lib/nivelMascote.ts).

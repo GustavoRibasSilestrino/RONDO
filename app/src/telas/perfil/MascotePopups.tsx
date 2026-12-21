@@ -1,7 +1,7 @@
 /* As janelas da aba Coleção, todas em pixel art e no meio da tela (componentes/Pixel.tsx), desde 2026-11-19 (pedido do dono):
    - o mascote grande, com o nível e as ações, não é mais janela: desde 2026-11-25 é a tela em 3D (TelaMascote.tsx);
-   - PopupLapis: o lápis da loja. Mostra todos os mascotes da conta; a pessoa escolhe um, digita o nome e confirma. Cada nome
-     gasta um lápis (comprado na loja do site). O nome é só dela e passa pelo filtro de palavras do servidor;
+   - PopupLapis: o lápis de nome. Mostra todos os mascotes da conta; a pessoa escolhe um, digita o nome e confirma. Cada nome
+     gasta um lápis. O nome é só dela e passa pelo filtro de palavras do servidor;
    - PopupTroca: propor a troca de um repetido. A outra pessoa é achada pela @ ou pelo nome (Buscar) ou na lista de quem a
      conta segue (Seguindo); depois escolhe-se um repetido dela;
    - PopupPropostas: as propostas recebidas (aceitar ou recusar) e enviadas (cancelar).

@@ -1,10 +1,10 @@
 /* As recompensas das missões (desde 2026-12-21, pedido do dono: tirar o botão "Mascotes" do topo do site e deixar uma tela
    discreta falando dos mascotes como recompensa). Logo depois da tela dos treinos, no mesmo fundo preto e nas mesmas letras,
-   mas menor: um título curto, uma frase, cinco mascotes pequenos (um de cada raridade, do comum ao lendário) e um link de
-   texto para a coleção. Sem cartões, sem preço, sem movimento. */
+   mas menor: um título curto, uma frase e cinco mascotes pequenos (um de cada raridade, do comum ao lendário). Sem cartões,
+   sem preço, sem movimento. Desde 2026-12-21 também não há loja nem página da coleção no site: a coleção fica só no app. */
 
-import { RARIDADES, TOTAL_MASCOTES, nomeDe } from "../data/loja";
-import { LOJA, Mascote } from "./LojaPartes";
+import { RARIDADES, TOTAL_MASCOTES, nomeDe } from "../data/mascotes";
+import { Mascote } from "./Mascote";
 
 /* um de cada raridade, [linha, coluna] da folha (a linha é a raridade: 0 comum ... 4 lendária) */
 const FILEIRA: [number, number][] = [[0, 11], [1, 8], [2, 2], [3, 9], [4, 4]];
@@ -18,8 +18,8 @@ export function Recompensas() {
         <span className="ln trail">vale um <em className="recompensas-mao">mascote</em>.</span>
       </h2>
       <p className="recompensas-texto">
-        São {TOTAL_MASCOTES} mascotinhos de treino, do comum ao lendário. Nenhum está à venda: eles só chegam cumprindo as
-        missões do app, e os repetidos dá para trocar com os amigos.
+        São {TOTAL_MASCOTES} mascotinhos de treino, do comum ao lendário. Eles só chegam cumprindo as missões do app, e os
+        repetidos dá para trocar com os amigos.
       </p>
       <ul className="recompensas-fileira" aria-label="Um mascote de cada raridade">
         {FILEIRA.map(([linha, coluna]) => {
@@ -32,7 +32,6 @@ export function Recompensas() {
           );
         })}
       </ul>
-      <a className="recompensas-link" href={LOJA}>Ver a coleção <span aria-hidden="true">→</span></a>
     </section>
   );
 }

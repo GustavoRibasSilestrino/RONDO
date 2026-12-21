@@ -23,12 +23,12 @@ const NUVENS: [string, string, number][] = [
 ];
 export function Hero() {
   const raiz = useRef<HTMLElement>(null);
-  /* GSAP: a entrada em sequência (título, frase, botões). Só na primeira vez: de volta da loja, já está tudo no lugar */
+  /* GSAP: a entrada em sequência (título, frase, botões). Só na primeira vez: depois de uma troca de tela, já está tudo no lugar */
   useLayoutEffect(() => {
     if (reduceMotion || !raiz.current) return;
     const nuvens = raiz.current.nextElementSibling;
     /* A passagem fica por cima do pé da foto. Parada, tudo nela está empurrado para baixo da borda da foto, sobre o
-       começo da lojinha, fora da tela (nada aparece). Ao rolar: as faixas sobem até o lugar delas e o preto encosta no começo da lojinha (as nuvens puxam
+       começo da segunda tela, fora da tela (nada aparece). Ao rolar: as faixas sobem até o lugar delas e o preto encosta no começo da segunda tela (as nuvens puxam
        a segunda tela); as nuvens soltas sobem mais rápido, cada uma na sua velocidade, por cima da foto. */
     const ctxNuvens = gsap.context(() => {
       if (!nuvens) return;
@@ -40,7 +40,7 @@ export function Hero() {
         const vel = Number(el.dataset.vel);
         if (el.dataset.faixa != null) {
           /* a faixa nasce com o topo na borda de baixo da foto e sobe mais rápido que a página (1,8 px por px rolado):
-             as nuvens dela passam logo para cima da foto, sem deixar aparecer o preto da lojinha entre elas */
+             as nuvens dela passam logo para cima da foto, sem deixar aparecer o preto da segunda tela entre elas */
           gsap.fromTo(el, { y: () => alt() }, { y: () => -alt() * vel, ease: "none", scrollTrigger: rolagem(() => alt() * (1 + vel) / 1.8) });
         } else {
           /* as soltas andam grudadas na muralha, formando a crista dela (pedido do dono, 2026-12-18: nuvens densas, sem

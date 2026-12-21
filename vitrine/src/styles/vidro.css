@@ -36,7 +36,7 @@ html {
 #planos .plan.hot { background: var(--vidro-reflexo), linear-gradient(170deg, rgba(103, 103, 103, .5), rgba(16, 16, 16, .62) 62%); }
 
 /* o menu que abre do alto: vidro bem escuro, para o que está atrás não atrapalhar a leitura (pedido do dono em 2026-11-18;
-   antes era o vidro forte, transparente demais sobre a loja colorida) */
+   antes era o vidro forte, transparente demais) */
 .mega-card {
   background: var(--vidro-reflexo), rgba(8, 8, 8, .93);
   border-color: var(--vidro-borda);

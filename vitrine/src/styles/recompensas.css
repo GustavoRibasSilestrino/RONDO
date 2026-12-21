@@ -1,5 +1,17 @@
 /* As recompensas das missões (Recompensas.tsx, desde 2026-12-21): uma tela discreta logo depois da dos treinos. O mesmo
    fundo preto e as mesmas letras, só que menores, separada por um fio fino; os mascotes pequenos, soltos, sem cartão. */
+/* a raridade tem cor e nome */
+[data-r="comum"] { --cor-r: #c9c4da; }
+[data-r="incomum"] { --cor-r: #5fe08a; }
+[data-r="rara"] { --cor-r: #6bb6ff; }
+[data-r="epica"] { --cor-r: #cf8bff; }
+[data-r="lendaria"] { --cor-r: #ffc83d; }
+/* um mascote: um recorte da folha (14 colunas x 5 linhas, células na proporção 160 x 176; components/Mascote.tsx) */
+.masc {
+  display: block; width: var(--masc, 4rem); aspect-ratio: 160 / 176; flex: none;
+  background: url("../assets/mascotes/mascotes.webp") var(--mx) var(--my) / 1400% 500% no-repeat;
+}
+
 .recompensas {
   position: relative; background: #000; color: #f6f5ef; text-align: center;
   padding: clamp(3rem, 6vw, 4.5rem) var(--gutter) clamp(3.5rem, 7vw, 5.5rem);
@@ -27,14 +39,6 @@
 .recompensas-raridade { display: inline-flex; align-items: center; gap: .35rem; font: 400 .74rem/1 var(--font-body); color: rgba(255, 255, 255, .55); }
 .recompensas-raridade i { width: 6px; height: 6px; border-radius: 50%; background: var(--cor-r); flex: none; }
 
-.recompensas-link {
-  display: inline-flex; align-items: center; gap: .4rem; margin-top: clamp(1.6rem, 3.5vw, 2.2rem);
-  font: 500 .92rem/1 var(--font-body); color: rgba(255, 255, 255, .78); text-decoration: none;
-  padding-bottom: .25rem; border-bottom: 1px solid rgba(255, 255, 255, .2);
-  transition: color .2s var(--ease), border-color .2s var(--ease);
-}
-.recompensas-link:hover { color: #f6f5ef; border-color: rgba(255, 255, 255, .6); }
-.recompensas-link:focus-visible { outline: 2px solid var(--verde-claro); outline-offset: 4px; border-radius: 2px; }
 @media (max-width: 640px) {
   /* os cinco numa linha só, menores */
   .recompensas-fileira { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .3rem; max-width: 22rem; }
@@ -42,4 +46,3 @@
   .recompensas-raridade { gap: .25rem; font-size: .66rem; }
   .recompensas-raridade i { width: 5px; height: 5px; }
 }
-@media (prefers-reduced-motion: reduce) { .recompensas-link { transition: none; } }

@@ -1,6 +1,6 @@
 /* ===== Verde só nos botões e no menu (pedido do dono, 2026-11-26) =====
    O site é preto, cinza e branco; o verde NÃO é o tema: aparece só nos botões (.btn) e na barra de cima (o menu), no celular
-   também no menu aberto. A loja tem botões e cabeçalho próprios (px-btn, .loja-barra, loja.css) e não muda.
+   também no menu aberto.
    Branco sobre o verde do botão: 5:1. Vem por último (main.tsx), para valer sobre base, acabamento e botoes.css.
    (Botões em forma de nuvem em pixel art foram testados no mesmo dia e descartados pelo dono.) */
 :root {

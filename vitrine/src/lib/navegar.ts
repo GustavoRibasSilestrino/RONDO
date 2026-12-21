@@ -1,16 +1,12 @@
-/* Troca de tela dentro do site sem recarregar a página (pedido do dono em 2026-11-18: ao tocar na tenda aparecia uma tela
-   preta antes da loja, e outra na volta). Entre a página principal (/) e a loja (/loja), o clique num link troca a tela na
-   hora: o site não é baixado de novo e a imagem grande da outra tela já vem carregada (adiantada assim que a página abre).
-   As outras páginas (as legais e o /app) seguem como links comuns.
+/* Troca de tela dentro do site sem recarregar a página (desde 2026-11-18, quando havia a loja em /loja). Desde 2026-12-21
+   (pedido do dono) a loja saiu e a página principal (/) é a única tela de dentro; o resto (as páginas legais e o /app)
+   segue como links comuns.
    O "voltar" do navegador funciona igual, e a página principal volta no ponto em que a pessoa estava. */
 import { useSyncExternalStore } from "react";
 import heroFoto from "../assets/cenas/hero-floresta.webp";
-import cenarioAlto from "../assets/loja/cenario-alto.webp";
-import cenarioLargo from "../assets/loja/cenario-largo.webp";
-import mascotes from "../assets/loja/mascotes.webp";
 
-/* as telas do site que trocam entre si sem recarregar: a principal, a loja e a tela do RONDIN para entrar ou criar conta */
-const INTERNAS = new Set(["/", "/loja"]);
+/* as telas do site que trocam entre si sem recarregar */
+const INTERNAS = new Set(["/"]);
 const limpar = (caminho: string) => caminho.replace(/\/+$/, "") || "/";
 export const rotaAtual = () => limpar(location.pathname);
 
@@ -34,9 +30,7 @@ function marcarTroca() {
 }
 
 /* as imagens grandes de cada tela: a outra tela só aparece com elas prontas */
-/* a loja usa o cenário deitado nas telas mais largas que altas e o em pé nas outras (styles/loja.css, .loja-cenario) */
-const largo = () => typeof window !== "undefined" && window.matchMedia("(min-aspect-ratio: 1/1)").matches;
-const IMAGENS: Record<string, () => string[]> = { "/": () => [heroFoto], "/loja": () => [largo() ? cenarioLargo : cenarioAlto, mascotes] };
+const IMAGENS: Record<string, () => string[]> = { "/": () => [heroFoto] };
 const carregadas = new Map<string, Promise<unknown>>();
 function carregar(src: string) {
   let pronta = carregadas.get(src);
@@ -47,11 +41,6 @@ function carregar(src: string) {
     carregadas.set(src, pronta);
   }
   return pronta;
-}
-
-/* adianta o que a outra tela vai precisar (as imagens), sem atrapalhar a que está aberta */
-export function adiantar(rota: string) {
-  IMAGENS[rota]?.().forEach(carregar);
 }
 
 type Marca = { de?: string; y?: number };

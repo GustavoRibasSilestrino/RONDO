@@ -30,7 +30,7 @@ type RevealProps = {
 export function Reveal({ as: Tag = "div", className = "", children, innerRef, ...rest }: RevealProps) {
   const ref = useRef<HTMLElement | null>(null);
   const setRef = (el: HTMLElement | null) => { ref.current = el; if (innerRef) innerRef.current = el; };
-  /* GSAP + ScrollTrigger: sobe e aparece uma vez, quando o bloco chega perto do meio da tela (de volta da loja, não:
+  /* GSAP + ScrollTrigger: sobe e aparece uma vez, quando o bloco chega perto do meio da tela (depois de uma troca de tela, não:
      a classe ja-entrou, em base.css, já deixa o bloco visível) */
   useLayoutEffect(() => {
     const el = ref.current;
@@ -51,7 +51,7 @@ type TitleProps = { as?: ElementType; parts: Part | Part[]; echo?: boolean; spli
 export function Title({ as: Tag = "h2", parts, echo = true, split = true, className = "", style }: TitleProps) {
   const list = Array.isArray(parts) ? parts : [parts];
   const text = list.map((p) => (typeof p === "string" ? p : p.t)).join("").replace(/\s+/g, " ").trim();
-  const [primeira] = useState(primeiraTela);   // de volta da loja, o título já aparece inteiro, sem a entrada
+  const [primeira] = useState(primeiraTela);   // depois de uma troca de tela, o título já aparece inteiro, sem a entrada
   const doSplit = split && !reduceMotion && primeira;
   const ref = useRef<HTMLElement>(null);
   /* GSAP + ScrollTrigger: as palavras sobem uma a uma de dentro da máscara quando o título chega à tela */

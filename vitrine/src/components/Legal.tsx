@@ -96,8 +96,7 @@ function Privacidade() {
       <h3>Mascotinhos de treino</h3>
       <p>
         Os mascotinhos <b>não são vendidos</b>: eles chegam à sua conta quando você cumpre missões no app. O servidor guarda
-        quais mascotes a conta tem, quantos e quando chegaram, e quantos lápis de nome ela tem. Na página de mascotes do site,
-        a música e os sons são gerados no próprio navegador; a escolha de ligar ou desligar o som fica guardada nele.
+        quais mascotes a conta tem, quantos e quando chegaram, e quantos lápis de nome ela tem.
       </p>
       <h3>No suporte do site</h3>
       <p>

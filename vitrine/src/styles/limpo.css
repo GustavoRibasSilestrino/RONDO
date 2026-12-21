@@ -20,7 +20,6 @@ body { background: #000; }
 .titulo-limpo .ln { display: block; }
 .titulo-limpo .trail { color: #c9c8bd; text-shadow: none; }
 .titulo-mao { font-family: "Caveat", "Segoe Print", cursive; font-weight: 500; font-style: normal; font-size: 1.14em; letter-spacing: 0; color: #f6f5ef; padding-inline: .04em .02em; }
-.titulo-pixel { font-family: "Archivo Variable", "Archivo", system-ui, sans-serif; font-weight: 650; letter-spacing: -.04em; }
 
 /* as cabeças das seções no centro, como a dos treinos */
 .section-head { text-align: center; margin-inline: auto; }
