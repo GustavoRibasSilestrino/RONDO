@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { RondinBola } from "./RondinBola";
+import { RondinVideo } from "./RondinVideo";
 import { APP_CRIAR } from "../lib/rotas";
 import { Btn } from "./ui";
 
@@ -63,7 +63,7 @@ function Rondin({ fala }: { fala: string }) {
     <div className="pastas-rondin">
       <p className="pastas-fala" aria-live="polite">{fala}</p>
       <div className="pastas-orbe">
-        <RondinBola tamanho={72} />
+        <RondinVideo tamanho={72} />
         <span>RONDIN</span>
       </div>
     </div>

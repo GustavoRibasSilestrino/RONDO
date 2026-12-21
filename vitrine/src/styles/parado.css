@@ -5,7 +5,7 @@
    - os botões não encolhem ao clicar, não são puxados pelo cursor e não têm o brilho que passava por cima;
    - os cartões não sobem ao passar o mouse; a rolagem até as seções é direta.
    Mudanças de cor ao passar o mouse continuam (são instantâneas o bastante para não piscar).
-   O RONDIN (components/RondinBola.tsx) é desenhado quadro a quadro, não por CSS, e continua vivo. */
+   O RONDIN (components/RondinVideo.tsx) é um vídeo, não uma animação de CSS, e continua vivo. */
 html { scroll-behavior: auto; }
 *, *::before, *::after { animation: none !important; }
 .reveal, .ja-entrou .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }

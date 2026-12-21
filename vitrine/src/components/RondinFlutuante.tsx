@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { RondinBola } from "./RondinBola";
+import { RondinVideo } from "./RondinVideo";
 import { APP_CRIAR } from "../lib/rotas";
 import { tocarNotificacao } from "../lib/som";
 import { reduceMotion } from "../lib/util";
@@ -90,7 +90,7 @@ export function RondinFlutuante() {
           <button type="button" className="rondin-fechar" aria-label="Fechar" onClick={() => fechar()}>
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
           </button>
-          <RondinBola tamanho={96} />
+          <RondinVideo tamanho={96} />
           <p id="rondin-balao-texto">Oi, eu sou o <b>RONDIN</b>. Quer me conhecer?</p>
           <Btn href={APP_CRIAR} className="rondin-conhecer">Conhecer RONDIN <span className="arrow">→</span></Btn>
         </div>
@@ -103,7 +103,7 @@ export function RondinFlutuante() {
         onFocus={() => setSegurando(true)} onBlur={() => setSegurando(false)}
       >
         {!aberto ? <span className="rondin-fala" aria-hidden="true">Oi, quer me conhecer?</span> : null}
-        <span className="rondin-orbe"><RondinBola tamanho={64} tocando={mostrando} /></span>
+        <span className="rondin-orbe"><RondinVideo tamanho={64} tocando={mostrando} /></span>
       </button>
     </div>
   );

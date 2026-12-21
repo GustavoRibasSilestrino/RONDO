@@ -13,7 +13,7 @@
    DIVIDIDA. À esquerda só a foto da primeira tela do site (o mascote na rocha olhando as montanhas) com o R do RONDO, branco,
    no meio dela; à direita as perguntas: no alto voltar, a barra de progresso e "3 de 17"; o RONDIN bem pequeno, no meio, em
    cima da pergunta, que se forma palavra por palavra enquanto ele fala; os cartões de resposta; e, no pé, o aviso de que as
-   respostas ficam protegidas. No celular é só a coluna da direita. Os textos ficam à esquerda e em letra fina.
+   respostas ficam protegidas. No celular é só a coluna da direita. Os textos ficam em letra fina; a pergunta fica centralizada, embaixo do RONDIN (pedido do dono, 2026-12-21).
    Desde 2026-12-21 (pedido do dono, com um cartão de cadastro de viagem como modelo de layout): o fundo é a foto da trilha
    na serra com o R do RONDO (assets/cenas/trilha-r.webp), desfocada e escurecida. Por cima, um cartão de vidro escuro de
    cantos bem redondos: a borda de vidro em volta, as perguntas à esquerda e, no computador, a mesma foto nítida à direita,
@@ -607,7 +607,7 @@ export function Rondin({ modo, aoEntrar, aoVoltar, aoSocial, aoTrocarModo }: Pro
               ) : null}
             </View>
 
-            <Legenda esquerda largo={largo} texto={fala} chave={chave} taxa={sotaque.taxa} duracaoMs={duracaoMs} indiceVoz={indiceVoz} completa={completa} aoCompletar={aoCompletarLegenda} />
+            <Legenda largo={largo} texto={fala} chave={chave} taxa={sotaque.taxa} duracaoMs={duracaoMs} indiceVoz={indiceVoz} completa={completa} aoCompletar={aoCompletarLegenda} />
 
             {/* as respostas: aparecem junto com a pergunta, sem esperar a fala acabar */}
             {respondendo ? (

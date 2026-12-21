@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { APP_CRIAR } from "../lib/rotas";
-import { RondinBola } from "./RondinBola";
+import { RondinVideo } from "./RondinVideo";
 import { Btn, TituloLimpo } from "./ui";
 
 /* O recado de voz, em destaque (desde 2026-11-16): no app ele deixou de ser uma tela de gravação e virou uma conversa com o
@@ -76,7 +76,7 @@ function Conversa() {
     <div className="conversa">
       <div className="conversa-falas" ref={fim} aria-live="polite">
         <div className="conversa-cena">
-          <RondinBola tamanho={124} className="conversa-orbe" />
+          <RondinVideo tamanho={124} className="conversa-orbe" />
           <b>RONDIN</b>
           <span>A pergunta de hoje</span>
         </div>
