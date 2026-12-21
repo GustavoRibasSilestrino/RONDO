@@ -6,7 +6,6 @@ import { rotuloDa, sair, useConta } from "../lib/conta";
 import { APP, APP_CRIAR, APP_ENTRAR } from "../lib/rotas";
 import { reduceMotion, vars } from "../lib/util";
 import { ContaMenu, FotoDaConta } from "./Conta";
-import { TendaBotao } from "./LojaPartes";
 import { Btn, Nome } from "./ui";
 
 /* ---------- menu com painéis (abre ao passar o mouse, só em tela larga) ---------- */
@@ -257,12 +256,9 @@ export function Nav() {
             ))}
           </nav>
           <div className="nav-end">
-            <TendaBotao comNome />
             {/* com o token e a conta ainda sendo conferida, o lugar fica vazio por um instante (sem piscar "Entrar") */}
             {conta ? <ContaMenu /> : token ? null : <><Btn href={APP_ENTRAR} kind="ghost" small>Entrar</Btn><Btn href={APP_CRIAR} small>Criar conta</Btn></>}
           </div>
-          {/* no celular a tenda fica ao lado dos três riscos, sempre à vista */}
-          <TendaBotao className="tenda-btn-celular" />
           <button className="burger" type="button" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={menuOpen} aria-controls="mnav"
             onClick={(e) => { e.stopPropagation(); setMenuOpen((o) => !o); }}>
             <span aria-hidden="true"><i /><i /><i /></span>
