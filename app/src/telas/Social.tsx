@@ -19,7 +19,6 @@ import { cores, estilos } from '../tema';
 import type { Midia } from '../tipos';
 import { RecadoDoDia } from '../componentes/RecadoDoDia';
 import { CartaoPost } from './comunidade/CartaoPost';
-import { BolhasSeguindo } from './comunidade/BolhasSeguindo';
 import { BuscaUsuarios } from './comunidade/BuscaUsuarios';
 import { PerfilPessoa } from './comunidade/PerfilPessoa';
 import { Compositor } from './comunidade/Compositor';
@@ -97,7 +96,7 @@ function CarrosselFeed({ indice, children }: { indice: number; children: React.R
   return <Animated.View style={{ opacity: op, transform: [{ translateX: x }] }}>{children}</Animated.View>;
 }
 
-export function Social({ modo, ir, buscaAberta, aoFecharBusca, aoAbrirBusca }: { modo: 'home' | 'comunidade'; ir: (tela: string) => void; buscaAberta: boolean; aoFecharBusca: () => void; aoAbrirBusca?: () => void }) {
+export function Social({ modo, ir, buscaAberta, aoFecharBusca }: { modo: 'home' | 'comunidade'; ir: (tela: string) => void; buscaAberta: boolean; aoFecharBusca: () => void }) {
   const { estado } = useLoja();
   const avisar = useAviso();
   const [aba, setAba] = useState<Secao>('grupos');
@@ -152,9 +151,8 @@ export function Social({ modo, ir, buscaAberta, aoFecharBusca, aoAbrirBusca }: {
           <GrupoTela id={grupoAberto} aoVoltar={voltarDoGrupo} aoCompor={abrirCompositor} aoAbrirMidia={abrirMidia} aoAbrirPerfil={abrirPerfil} />
         ) : modo === 'home' ? (
           <>
-            {/* a lupa mora no alto do app (ao lado do tema no celular; no canto do feed no computador). Desde 2026-12-21, no
-                topo do feed, as bolhas de quem você segue, com você no meio (o + publica) */}
-            <BolhasSeguindo aoPublicar={() => abrirCompositor(null)} aoAbrirPerfil={abrirPerfil} aoProcurar={() => aoAbrirBusca?.()} />
+            {/* a lupa mora no alto do app (ao lado do tema no celular; no canto do feed no computador). As abas ficam encostadas no
+                alto: a fileira de quem você segue, de 2026-12-21, saiu em 2026-12-22 (o dono não gostou) */}
             <SeparacoesFeed valor={separacao} aoMudar={setSeparacao} />
             <View style={{ marginTop: 14 }}><RecadoDoDia aoAbrir={() => ir('recado')} /></View>
             <CarrosselFeed indice={SEPARACOES.findIndex((x) => x.id === separacao)}>

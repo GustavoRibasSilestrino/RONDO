@@ -24,6 +24,7 @@ CHAVES = {
     "perfil", "perfilFit", "treinos", "treinoAtual", "rotinasProprias", "refeicoes", "refeicoesConfig", "alimentosProprios", "agua", "checkins", "pesos",
     "perfilSocial",
     "recados", "notificacoes", "profissionais", "tema", "nivelAvisado", "medalhasAvisadas",
+    "personagem", "missoesFeitas",   # o mascote (nome, corpo e looks) e as missões cumpridas (2026-12-22)
 }
 # chaves que o app já mandou e não manda mais: são ignoradas em silêncio, para um app antigo não ter a sincronia
 # inteira recusada. "stories" e "storiesVistos" eram dos stories, que saíram do RONDO em 2026-11-26 (pedido do dono).

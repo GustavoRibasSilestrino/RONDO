@@ -1,4 +1,4 @@
-/* Quem responde pelo site e pelos planos pagos (desde 2026-12-01; a loja de mascotinhos saiu em 2026-12-21): a lei de comércio eletrônico (Decreto 7.962/2013, art. 2º) pede que o site
+/* Quem responde pelo site e pelos planos pagos (desde 2026-12-01): a lei de comércio eletrônico (Decreto 7.962/2013, art. 2º) pede que o site
    mostre o nome, o CPF ou CNPJ, o endereço físico e o contato de quem vende.
 
    Decisão do dono (2026-12-01): não publicar o CPF nem o endereço. Ele vai abrir um MEI; com o CNPJ, coloca no Vercel a

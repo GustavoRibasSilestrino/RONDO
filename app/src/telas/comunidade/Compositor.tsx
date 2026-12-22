@@ -1,15 +1,17 @@
 /* Nova publicação em tela cheia: Cancelar e Publicar no alto; o destino (feed geral ou um dos seus clubes); um SUBTÍTULO (o
    assunto da publicação, gravado no campo `destaque`) e o texto; logo abaixo, só quatro ferramentas (pedido do dono, 2026-11-18):
    foto da galeria, câmera, treino (põe no texto o resumo de um treino concluído), refeição (o resumo de uma refeição registrada na
-   Dieta) e @ (busca uma pessoa e põe o @ dela no texto).
+   Dieta) e @ (busca uma pessoa e põe o @ dela no texto). Embaixo delas, a foto com o mascote (pedido do dono, 2026-12-22): abre a
+   câmera com ele em 3D (telas/mascote/FotoComMascote.tsx) e a foto entra na publicação.
    Se a pessoa fechar sem publicar, o rascunho fica guardado até a próxima vez. */
 import React, { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { buscarPessoas, listarClubes, publicarPost, type Pessoa } from '../../api/social';
 import { useAviso } from '../../componentes/Estrutura';
 import { Janela } from '../../componentes/Janela';
 import { Icone } from '../../componentes/Icone';
+import { FOTOS_MASCOTE } from '../../componentes/PalcoMascote';
 import { Botao, T } from '../../componentes/Ui';
 import { volumeDe } from '../../lib/calc';
 import { dataCurta, fmt } from '../../lib/datas';
@@ -22,6 +24,7 @@ import { useLayoutLargo } from '../../lib/largura';
 import { enviarMidia, escolherMidia, removerMidia } from '../../lib/midia';
 import { cores, larguraMax, FONTE, estilos } from '../../tema';
 import type { Midia } from '../../tipos';
+import { FotoComMascote } from '../mascote/FotoComMascote';
 import { Avatar } from './Avatar';
 import { Miniatura } from './Midia';
 import { DeslizarParaVoltar } from '../../componentes/Deslizar';
@@ -29,7 +32,7 @@ import { DeslizarParaVoltar } from '../../componentes/Deslizar';
 const LIMITE_TEXTO = 600;
 const LIMITE_SUBTITULO = 120;
 
-export function Compositor({ aberto, aoFechar, grupoInicial }: { aberto: boolean; aoFechar: () => void; grupoInicial: number | null }) {
+export function Compositor({ aberto, aoFechar, grupoInicial, midiaInicial }: { aberto: boolean; aoFechar: () => void; grupoInicial: number | null; midiaInicial?: Midia | null }) {
   const { estado, atualizarSocial } = useLoja();
   const avisar = useAviso();
   const insets = useSafeAreaInsets();
@@ -42,6 +45,7 @@ export function Compositor({ aberto, aoFechar, grupoInicial }: { aberto: boolean
   const [escolherTreino, setEscolherTreino] = useState(false);
   const [marcar, setMarcar] = useState(false);
   const [escolherRefeicao, setEscolherRefeicao] = useState(false);
+  const [comMascote, setComMascote] = useState(false);
   const [midia, setMidia] = useState<Midia[]>([]);
   const [destino, setDestino] = useState<number | null>(grupoInicial);
   const [origem, setOrigem] = useState<'galeria' | 'camera' | null>(null);   // qual botão está esperando o seletor
@@ -55,6 +59,9 @@ export function Compositor({ aberto, aoFechar, grupoInicial }: { aberto: boolean
     const t = setTimeout(() => setMontada(false), 400);
     return () => clearTimeout(t);
   }, [aberto, grupoInicial]);
+
+  /* a foto que já veio pronta (tirada com o mascote, pelo provador ou pelo perfil) */
+  useEffect(() => { if (aberto && midiaInicial) setMidia((atual) => (atual.some((m) => m.id === midiaInicial.id) ? atual : [...atual, midiaInicial])); }, [aberto, midiaInicial]);
 
   const pode = (texto.trim().length > 0 || subtitulo.trim().length > 0 || midia.length > 0) && origem === null && !enviando;
   const { limites } = useConta();
@@ -201,6 +208,17 @@ export function Compositor({ aberto, aoFechar, grupoInicial }: { aberto: boolean
                 <T tam={11.5} mono cor={texto.length > LIMITE_TEXTO - 40 ? cores.alerta : cores.texto3}>{midia.length ? `${midia.length}/${MAX_MIDIAS} mídias · ` : ''}{texto.length}/{LIMITE_TEXTO}</T>
               </View>
 
+              {!cheio ? (
+                <Pressable
+                  accessibilityRole="button" accessibilityLabel={estado.personagem ? `Tirar foto com ${estado.personagem.nome}` : 'Tirar foto com o mascote'} onPress={() => setComMascote(true)}
+                  style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.comMascote, (pressed || hovered) && { backgroundColor: `rgba(${cores.tinta},0.12)` }]}
+                >
+                  <View style={st.rosto}><Image source={FOTOS_MASCOTE.homem.rosto} resizeMode="cover" style={{ width: 44, height: 44 }} accessibilityIgnoresInvertColors /></View>
+                  <T tam={14.5} peso="400" linhas={1} style={{ flex: 1 }}>{estado.personagem ? `Tirar foto com ${estado.personagem.nome}` : 'Tirar foto com o mascote'}</T>
+                  <Icone nome="camera" tamanho={20} cor={cores.texto} />
+                </Pressable>
+              ) : null}
+
               {midia.length ? (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.miniaturas} keyboardShouldPersistTaps="handled">
                   {midia.map((m) => (
@@ -276,6 +294,7 @@ export function Compositor({ aberto, aoFechar, grupoInicial }: { aberto: boolean
         </View>
       </Janela>
 
+      <FotoComMascote aberta={comMascote} aoFechar={() => setComMascote(false)} aoUsar={(m) => { setComMascote(false); setMidia((atual) => [...atual, m].slice(0, MAX_MIDIAS)); }} />
       <MarcarPessoa aberta={marcar} aoFechar={() => setMarcar(false)} aoEscolher={(p) => { acrescentar(`@${p.arroba ?? arrobaDe(p.nome)} `, ' '); setMarcar(false); }} />
     </Modal>
   );
@@ -354,6 +373,8 @@ const st = estilos(() => StyleSheet.create({
   circulo: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.cartao2, borderWidth: 1, borderColor: cores.linha },
   cancelar: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
   subtitulo: { color: cores.texto, fontSize: 19, fontFamily: FONTE['500'], paddingVertical: 6, outlineWidth: 0, ...({ outlineStyle: 'none' } as object), outlineColor: 'transparent' },
+  comMascote: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 6, paddingLeft: 6, paddingRight: 18, borderRadius: 28, backgroundColor: `rgba(${cores.tinta},0.07)`, alignSelf: 'stretch', maxWidth: 380 },
+  rosto: { width: 44, height: 44, borderRadius: 22, overflow: 'hidden', backgroundColor: '#2b3330' },
   linhaFerramentas: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, marginTop: 4, borderTopWidth: 1, borderTopColor: cores.linha },
   opcaoTreino: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: cores.linha2, backgroundColor: cores.cartao },
   busca: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 46, paddingHorizontal: 14, borderRadius: 23, borderWidth: 1, borderColor: cores.linha2, backgroundColor: cores.cartao },

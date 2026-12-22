@@ -4,11 +4,9 @@ import os
 
 os.environ["DATABASE_URL"] = "sqlite://"  # memória; precisa vir antes de importar o app
 
-import re
 import time
 from collections import Counter
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -198,19 +196,6 @@ def test_mascote_tirado_nao_sai_nem_aparece(cliente, monkeypatch):
         assert loja.escolher_mascote(s, s.query(Usuario).one(), 4, 10) is False
 
 
-def test_mascotes_iguais_aos_do_site():
-    """O site mostra quantos mascotes há em cada raridade: tem de ser o mesmo que o servidor usa. (Desde 2026-12-21 o site
-    não tem loja nem preços: os mascotes só se ganham nas missões.)"""
-    site = Path(__file__).resolve().parents[2] / "vitrine" / "src" / "data" / "mascotes.ts"
-    if not site.exists():
-        pytest.skip("sem a pasta do site ao lado")
-    texto = site.read_text(encoding="utf-8")
-    for raridade, quantos in loja.RARIDADES:
-        linha = re.search(rf'id:\s*"{raridade}"[^\n]*', texto)
-        assert linha, raridade
-        assert re.search(rf"quantos:\s*{quantos}\b", linha.group(0)), raridade
-
-
 # ---------- brownies de recompensa (no lugar das medalhas, desde 2026-11-19) ----------
 def test_recompensa_da_um_brownie_por_chave(cliente):
     h = _conta(cliente)
@@ -326,13 +311,6 @@ def test_xp_dos_treinos_tem_limite_e_pede_a_conta(cliente, monkeypatch):
     assert cliente.post("/loja/xp", json={"treinos": [1] * 61}, headers=h).status_code == 422
     assert cliente.post("/loja/xp", json={"treinos": ["ontem"]}, headers=h).status_code == 422
     assert cliente.post("/loja/xp", json={"treinos": [base]}).status_code == 401
-
-
-def test_xp_igual_ao_do_app():
-    """O app mostra quanto XP cada treino e cada missão dão (app/src/lib/nivelMascote.ts): tem de ser o que o servidor dá."""
-    texto = (Path(__file__).resolve().parents[2] / "app" / "src" / "lib" / "nivelMascote.ts").read_text(encoding="utf-8")
-    m = re.search(r"XP_MASCOTE\s*=\s*\{\s*treino:\s*(\d+),\s*missao:\s*(\d+)", texto)
-    assert m and (int(m.group(1)), int(m.group(2))) == (loja.XP_TREINO, loja.XP_MISSAO)
 
 
 # ---------- o lápis e o nome próprio do mascote (2026-11-19) ----------

@@ -6,7 +6,6 @@ import { Day } from "./components/Day";
 import { Hero } from "./components/Hero";
 import { Nav } from "./components/Nav";
 import { Recado } from "./components/Recado";
-import { Recompensas } from "./components/Recompensas";
 import { RondinFlutuante } from "./components/RondinFlutuante";
 import { Suporte } from "./components/Suporte";
 import { Clube, Entrar, Faq, Footer, Planos, Profissionais } from "./components/Sections";
@@ -33,7 +32,6 @@ export default function App() {
       <main id="conteudo">
         <Hero />
         <TreinoPromo />
-        <Recompensas />
         <Day />
         <Compare />
         <Recado />

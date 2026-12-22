@@ -10,7 +10,7 @@ import { Nome } from "./ui";
 
 export const CONTATO = "contato@userondo.com.br";   // o contato público do RONDO (chega no Gmail da equipe), desde 2026-12-01
 export const RESPONSAVEL = "Gustavo Ribas Silestrino";
-const ATUALIZADO = "21 de dezembro de 2026";   // sai o lápis de nome; mascotinhos só por missões: sai a venda, a Stripe e o reembolso deles. Antes: 18/12, idade mínima de 14 anos. Antes: 01/12   // lápis pago, pagamento dentro do site (script e cookies da Stripe), e-mail de pagamento. Antes: 30/11   // compras na loja de mascotinhos pela Stripe (Termos, Privacidade, Reembolso e Suboperadores). Antes: 27/11, Brevo e segurança da conta
+const ATUALIZADO = "22 de dezembro de 2026";   // sai a coleção de mascotinhos; entram o mascote da pessoa (nome e roupas) e a foto com ele. Antes: 21/12, sai a venda; 18/12, idade mínima de 14 anos
 
 const Email = () => <a href={`mailto:${CONTATO}`}>{CONTATO}</a>;
 
@@ -91,12 +91,14 @@ function Privacidade() {
       <ul>
         <li>Os áudios dos recados de voz, as respostas que você dá ao RONDIN e guarda no diário. Eles não vão para o nosso servidor. O servidor guarda só a lista: a pergunta, a duração, as datas, a ordem da conversa e o caminho do arquivo dentro do seu aparelho.</li>
         <li>Fotos que você escolheu mas não publicou.</li>
+        <li>A imagem da câmera na foto com o seu mascote. A foto é montada no próprio aparelho e só vai para o nosso servidor se você publicar.</li>
         <li>A imagem da câmera na análise da execução. O vídeo é analisado no próprio aparelho, quadro a quadro, e não é gravado nem enviado a ninguém. Para a análise funcionar, o aparelho baixa uma vez o programa que reconhece o corpo, do jsDelivr (cdn.jsdelivr.net) e do Google (storage.googleapis.com); esses serviços recebem o seu endereço de internet nesse download, como em qualquer página.</li>
       </ul>
-      <h3>Mascotinhos de treino</h3>
+      <h3>O seu mascote</h3>
       <p>
-        Os mascotinhos <b>não são vendidos</b>: eles chegam à sua conta quando você cumpre missões no app. O servidor guarda
-        quais mascotes a conta tem, quantos e quando chegaram, e o nome que a conta deu a algum deles, se deu.
+        O servidor guarda, junto com o seu perfil, o nome que você deu ao seu mascote e as roupas que escolheu para ele.
+        Até 22 de dezembro de 2026 o app tinha uma coleção de itens ganhos em missões, que foi encerrada: de quem tinha itens,
+        o registro antigo (quais, quantos e quando chegaram) continua guardado, sem uso, até a conta ser apagada.
       </p>
       <h3>No suporte do site</h3>
       <p>
@@ -160,7 +162,7 @@ function Privacidade() {
           <tr><td>Avisos, suspensões e banimento</td><td>Enquanto a conta existir. Ao apagar a conta, o histórico sai junto.</td></tr>
           <tr><td>Bloqueios e denúncias que você fez</td><td>Enquanto a conta existir. Denúncias contra uma conta apagada ficam, sem ligação com ela, como histórico da moderação.</td></tr>
           <tr><td>Registro dos aceites</td><td>Enquanto a conta existir.</td></tr>
-          <tr><td>Mascotes da coleção</td><td>Enquanto a conta existir. Ao apagar a conta, saem junto.</td></tr>
+          <tr><td>O seu mascote e o registro da coleção antiga</td><td>Enquanto a conta existir. Ao apagar a conta, saem junto.</td></tr>
           <tr><td>Mensagens do suporte</td><td>1 ano; depois saem do banco. Ao apagar a conta, as mensagens ligadas a ela saem junto.</td></tr>
           <tr><td>Cadastro de profissional</td><td>Até você pedir a exclusão.</td></tr>
           <tr><td>Recados de voz</td><td>Só no seu aparelho, até você apagar.</td></tr>
@@ -294,19 +296,15 @@ function Termos() {
         só poderá orientar no que a sua profissão permite e responderá pelas próprias orientações.
       </p>
 
-      <h2>7. Mascotinhos de treino e planos pagos</h2>
+      <h2>7. O seu mascote e planos pagos</h2>
       <p>O app é gratuito.</p>
-      <h3>Mascotinhos de treino</h3>
+      <h3>O seu mascote</h3>
       <ul>
         <li>
-          <b>Não estão à venda:</b> os mascotinhos são colecionáveis digitais que chegam à sua conta quando você cumpre
-          missões no app. Nada disso é comprado com dinheiro.
+          <b>Uso:</b> o mascote e as roupas dele são para uso dentro do RONDO. Eles não estão à venda, não têm valor em
+          dinheiro e não podem ser vendidos fora do app. As fotos que você tira com ele são suas.
         </li>
-        <li>
-          <b>Uso:</b> os itens são para uso dentro do RONDO. Eles não têm valor em dinheiro, não podem ser trocados por dinheiro
-          nem vendidos fora do app. Trocar mascotinhos repetidos com outras pessoas, dentro do app, é permitido.
-        </li>
-        <li><b>Se a conta for apagada ou banida:</b> os itens saem junto com a conta.</li>
+        <li><b>Se a conta for apagada ou banida:</b> o mascote e as roupas saem junto com a conta.</li>
       </ul>
       <h3>Planos PRO e Profissional</h3>
       <p>
@@ -348,9 +346,6 @@ function Termos() {
 function Reembolso() {
   return (
     <Pagina titulo="Cancelamento e reembolso">
-      <h2>Mascotinhos de treino</h2>
-      <p>Não são vendidos: chegam à sua conta pelas missões do app. Por isso não há compra, cobrança nem reembolso deles.</p>
-
       <h2>Planos PRO e Profissional</h2>
       <p className="legal-destaque">
         Ainda não estão à venda. Estas são as regras que vão valer quando os planos abrirem.

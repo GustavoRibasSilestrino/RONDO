@@ -4,7 +4,7 @@
    no momento em que ele diz cada uma.
 
    Gera:
-     src/assets/rondin/fala-entrar-<caso>.mp3   o áudio de cada caso (loja, inicio)
+     src/assets/rondin/fala-entrar-<caso>.mp3   o áudio de cada caso (inicio)
      src/data/falaEntrar.ts                     o texto, quando cada palavra começa (em segundos) e a duração
 
    Uso (dentro da pasta vitrine):  node scripts/gerar-voz-entrar.mjs
@@ -21,10 +21,6 @@ const VOZ = config.sotaques.br.voz;
 
 /* o que ele diz em cada caso: a saudação (o título) e a legenda logo abaixo */
 const FALAS = {
-  loja: {
-    ola: 'Olá, eu sou o RONDIN.',
-    legenda: 'Você quer adotar um mascote? Para adotar, entre na sua conta ou crie uma agora. Ele vai direto para ela.',
-  },
   inicio: {
     ola: 'Olá, eu sou o RONDIN e irei lhe acompanhar nessa jornada.',
     legenda: 'Entre na sua conta do RONDO ou crie uma agora.',

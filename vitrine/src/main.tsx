@@ -28,7 +28,6 @@ import "./styles/rondin.css";
 import "./styles/botoes.css";
 import "./styles/vidro.css";
 import "./styles/treinos.css";
-import "./styles/recompensas.css";
 import "./styles/suporte.css";
 import "./styles/verde.css";   // verde só nos botões e no menu (2026-11-26); por último, para valer sobre os outros
 import "./styles/nav-vidro.css";   // a barra de cima em vidro líquido (2026-12-04), sobre o verde
@@ -40,8 +39,7 @@ import { acordarServidor } from "./lib/api";
    (esses eventos só existem no Safari) */
 for (const ev of ["gesturestart", "gesturechange"]) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
 
-/* a loja de mascotinhos saiu do site em 2026-12-21 (pedido do dono: os mascotes só se ganham nas missões do app). Quem
-   abrir um link antigo de /loja cai na página principal. */
+/* não existe mais loja no site (saiu em 2026-12-21, pedido do dono): quem abrir um link antigo de /loja cai na página principal */
 const naLoja = /^\/loja\/?$/.test(location.pathname);
 if (naLoja) location.replace("/");
 

@@ -1,5 +1,5 @@
 /* A segunda tela da página inicial, sobre a tela de treinos (TreinoPromo.tsx, desde 2026-12-21). As mesmas letras e o mesmo
-   jeito limpo da tela que estava ali antes (a dos mascotinhos): fundo preto, título em Archivo com a segunda linha em cinza
+   jeito limpo da tela que estava ali antes: fundo preto, título em Archivo com a segunda linha em cinza
    quente e uma palavra à mão, e uma fileira reta de cartões quase transparentes com borda fina. */
 .treinos { position: relative; overflow: hidden; background: #000; color: #f6f5ef; text-align: center; padding-bottom: clamp(4rem, 8vw, 7rem); }
 .treinos ::selection { background: #f6f5ef; color: #000; }

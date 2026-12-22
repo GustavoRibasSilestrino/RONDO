@@ -1,8 +1,8 @@
 /* O seu perfil. Desde 2026-11-26 no mesmo layout de "página de jogo" do perfil das outras pessoas (pedido do dono, com referência):
    a CAPA no alto (a sua imagem ou, sem ela, o cinza com "Adicionar capa"), as ações redondas de vidro sobre ela (o plano, o diário
-   de recados e as configurações), a foto encostada na borda da capa com o mascote, as etiquetas ao lado (verificado e
+   de recados e as configurações), a foto encostada na borda da capa, as etiquetas ao lado (verificado e
    nível), o nome, o @, os títulos e a bio, os números em chips, os botões Compartilhar e Editar perfil, a GALERIA das
-   suas fotos e, embaixo, as abas Publicações e Coleção de mascotes. Trocar ou tirar a capa: Configurações > Editar perfil. */
+   suas fotos e, embaixo, as abas Publicações e Provador (o mascote e as roupas dele, desde 2026-12-22). Trocar ou tirar a capa: Configurações > Editar perfil. */
 import React, { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,7 +12,6 @@ import { salvarPerfilNoServidor } from '../api/sincronia';
 import { Folha, Tela, useAviso } from '../componentes/Estrutura';
 import { Icone, type NomeIcone } from '../componentes/Icone';
 import { Selo, tipoDeSelo } from '../componentes/Selos';
-import { BalaoMascote, FotoComMascote } from '../componentes/FotoComMascote';
 import { Vidro } from '../componentes/Vidro';
 import { useLayoutLargo } from '../lib/largura';
 import { TelaPlanos } from '../componentes/TelaPlanos';
@@ -33,7 +32,8 @@ import { VisorMidia } from './comunidade/Midia';
 import { BotaoRedondo, Chip, Miniatura as MiniaturaGaleria, PerfilPessoa } from './comunidade/PerfilPessoa';
 import { CapaPerfil, useCapaPerfil } from './perfil/CapaPerfil';
 import { BotaoSeguir } from './comunidade/Seguir';
-import { ColecaoMascotes } from './perfil/ColecaoMascotes';
+import { CartaoMascote } from './mascote/CartaoMascote';
+import type { TelaMascote } from './mascote/MascoteDoApp';
 import { Configuracoes, ITENS_CONFIG, type SecaoConfig } from './perfil/Configuracoes';
 import { MenuMais } from '../componentes/MenuMais';
 import type { Retangulo } from '../lib/botaoMais';
@@ -45,16 +45,15 @@ export const arrobaPadrao = (nome: string): string => (nome.normalize('NFD').rep
 const ALTURA_CAPA = 220;
 const FOTO = 92;
 
-export function Perfil({ ir }: { ir: (tela: string) => void }) {
+export function Perfil({ ir, aoMascote }: { ir: (tela: string) => void; aoMascote: (t: TelaMascote) => void }) {
   const { estado, commit } = useLoja();
   const avisar = useAviso();
   const nome = estado.usuario?.nome ?? 'Você';
   const insets = useSafeAreaInsets();
   const { largo } = useLayoutLargo();
   const capaConta = useCapaPerfil();
-  const [fala, setFala] = useState<string | null>(null);   // a fala do mascote, mostrada numa linha própria
 
-  const [aba, setAba] = useState<'posts' | 'colecao'>('posts');
+  const [aba, setAba] = useState<'posts' | 'provador'>('posts');
   const [editando, setEditando] = useState(false);
   const [config, setConfig] = useState(false);
   const [planos, setPlanos] = useState(false);   // a tela de planos, aberta por "Melhorar plano"
@@ -143,7 +142,6 @@ export function Perfil({ ir }: { ir: (tela: string) => void }) {
   /* as etiquetas ao lado da foto (como "Action" e "Fantasy" da referência) */
   const etiquetas: { icone: NomeIcone; texto: string }[] = [{ icone: 'evolucao', texto: `Nível ${nivel.nivel}` }];
   if (estado.usuario?.verificado || estado.pro) etiquetas.unshift({ icone: 'verificado', texto: 'Verificado' });
-  /* o nome do mascote saiu das etiquetas (2026-12-04, pedido do dono: só o verificado e o nível); o mascote continua ao lado da foto */
   /* o menu dos três pontinhos: abre colado no botão (mede onde ele está na hora do toque) */
   const pontinhos = useRef<React.ElementRef<typeof View>>(null);
   const [menu, setMenu] = useState<Retangulo | null>(null);
@@ -189,11 +187,9 @@ export function Perfil({ ir }: { ir: (tela: string) => void }) {
         </View>
       </View>
 
-      {/* a foto encostada na borda de baixo da capa (com o mascote ao lado) e, à direita, as etiquetas */}
+      {/* a foto encostada na borda de baixo da capa e, à direita, as etiquetas */}
       <View style={st.linhaFoto}>
-        <FotoComMascote chave={estado.usuario?.mascote} tamanhoFoto={FOTO + 8} aoFalar={setFala}>
-          <View style={st.anel}><Avatar nome={nome} voce tamanho={FOTO} /></View>
-        </FotoComMascote>
+        <View style={st.anel}><Avatar nome={nome} voce tamanho={FOTO} /></View>
         <View style={st.etiquetas}>
           {etiquetas.map((e) => (
             <View key={e.texto} style={st.etiqueta}>
@@ -203,8 +199,6 @@ export function Perfil({ ir }: { ir: (tela: string) => void }) {
           ))}
         </View>
       </View>
-      {/* a fala do mascote numa linha própria, de largura inteira (antes o balão cobria as contagens e o mascote caía em cima do texto) */}
-      <View style={{ marginTop: fala ? 10 : 0 }}><BalaoMascote fala={fala} aoFechar={() => setFala(null)} /></View>
 
       {/* o selo (dono, profissional, famoso) fica colado no nome e maior (2026-12-04, pedido do dono); antes ficava pequeno,
           no fim das etiquetas ao lado da foto */}
@@ -250,7 +244,7 @@ export function Perfil({ ir }: { ir: (tela: string) => void }) {
 
       {/* abas */}
       <View style={st.abas}>
-        {([['posts', 'grade', 'Publicações'], ['colecao', 'brownie', 'Coleção de mascotes']] as const).map(([id, icone, rotulo]) => {
+        {([['posts', 'grade', 'Publicações'], ['provador', 'cabide', 'Provador do mascote']] as const).map(([id, icone, rotulo]) => {
           const ativa = aba === id;
           return (
             <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: ativa }} accessibilityLabel={rotulo} onPress={() => setAba(id)} style={[st.aba, ativa && st.abaAtiva]}>
@@ -274,7 +268,7 @@ export function Perfil({ ir }: { ir: (tela: string) => void }) {
           </View>
         )
       ) : (
-        <ColecaoMascotes aoVerMissoes={() => ir('colecoes')} />
+        <CartaoMascote aoCriar={() => aoMascote('criar')} aoProvador={(parte) => aoMascote(parte ? `provador:${parte}` : 'provador')} aoFoto={() => aoMascote('foto')} />
       )}
 
       {/* a publicação aberta, com cheers e comentários */}

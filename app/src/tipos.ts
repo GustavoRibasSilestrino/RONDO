@@ -4,7 +4,7 @@ import type { Rotina } from './dados';
 export type Sexo = 'm' | 'f' | 'nd';   // 'nd' = prefiro não dizer: as contas de calorias usam a média das duas fórmulas
 
 /* `arroba` é o nome de usuário (sem o @) e `foto` é o id da foto de perfil (guardada em lib/midia.ts); sem eles, vale o nome e a inicial. */
-export type Usuario = { email: string; nome: string; arroba?: string; foto?: string; capa?: string; papel?: string; verificado?: boolean; pro?: boolean; marketing?: boolean; selo?: string | null; mascote?: string | null; mascoteNome?: string | null /* o nome que a conta deu ao mascote que ela mostra, com o lápis */ };
+export type Usuario = { email: string; nome: string; arroba?: string; foto?: string; capa?: string; papel?: string; verificado?: boolean; pro?: boolean; marketing?: boolean; selo?: string | null };
 
 export type Perfil = {
   sexo: Sexo;
@@ -97,10 +97,15 @@ export type Recado = {
 /* O lado público do perfil: descrição, títulos exibidos (ids de lib/nivel.ts) e publicações em destaque (ids de Post). */
 export type PerfilSocial = { bio: string; titulos: string[]; destaques: string[] };
 
-/* Avisos locais do perfil (brownies ganhos e profissionais); os de cheers, comentários e seguidores vêm do servidor. `ref` é a chave
-   do mascote ("linha-coluna") num brownie. 'medalha' é dos avisos antigos, de antes dos brownies (2026-11-19). */
-export type Notificacao = { id: string; tipo: 'cheers' | 'comentario' | 'seguidor' | 'medalha' | 'brownie' | 'profissional' | 'troca' | 'troca_ok'; texto: string; quando: number; lida: boolean; ref?: string };
+/* Avisos locais do perfil (níveis novos e profissionais); os de cheers, comentários e seguidores vêm do servidor. 'medalha', 'brownie',
+   'troca' e 'troca_ok' são de coleções que saíram do app: só existem em avisos antigos (lib/notificacoes.ts, avisoAntigo). */
+export type Notificacao = { id: string; tipo: 'cheers' | 'comentario' | 'seguidor' | 'nivel' | 'medalha' | 'brownie' | 'profissional' | 'troca' | 'troca_ok'; texto: string; quando: number; lida: boolean; ref?: string };
 
+
+/* O personagem 3D da pessoa (desde 2026-12-22): o nome que ela deu, o corpo e os looks. Cada look tem um nome e as peças vestidas
+   (ids de lib/roupas.ts); `look` é o que está em uso. */
+export type Look = { id: string; nome: string; pecas: string[] };
+export type Personagem = { nome: string; corpo: 'homem' | 'mulher'; looks: Look[]; look: string; criadoEm: string; viuProvador?: boolean };
 
 export type Estado = {
   v: 1;
@@ -131,9 +136,11 @@ export type Estado = {
   pro: boolean;                                // plano PRO ativo, vindo da API
   nivelAvisado: number | null;                 // o último nível que a pessoa já viu comemorado; null até a primeira leitura
   profissionais: Record<string, boolean>;      // profissionais para quem a pessoa enviou um pedido de contato, por id
-  /* as missões e os níveis que já pediram o brownie de recompensa ao servidor ("missao:t10", "nivel:5"); null até a primeira
-     leitura. O servidor dá um brownie só por chave, então pedir de novo não dá outro. */
-  recompensasPedidas: string[] | null;
+  /* das contas de antes de 2026-12-22: as missões ("missao:t10") e os níveis que já tinham dado prêmio. Só serve para uma missão
+     cumprida continuar cumprida; o que é cumprido agora vai para `missoesFeitas` */
+  missoesFeitas: string[] | null;              // as missões já cumpridas ("missao:t10"), para o prêmio em roupas ser entregue depois
+  personagem: Personagem | null;               // o personagem 3D da pessoa; null até ela criar o dela
+
   semeado: boolean;
 };
 

@@ -7,10 +7,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { BackHandler, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AnaliseExecucao } from './src/componentes/AnaliseExecucao';
-import { AvisoBrownie } from './src/componentes/AvisoBrownie';
 import { AvisoNivel } from './src/componentes/AvisoNivel';
-import { MascoteFlutuante } from './src/componentes/MascoteFlutuante';
-import { LARGURA_MENU, LARGURA_MENU_FECHADO, LARGURA_PAINEL } from './src/lib/largura';
 import { FundoCena, cenaDaTela } from './src/componentes/FundoCena';
 import { BarraAbas, ItemAba } from './src/componentes/BarraAbas';
 import { BotaoVoltar } from './src/componentes/BotaoVoltar';
@@ -36,6 +33,8 @@ import { estadoVazio, LojaProvider, useLoja } from './src/estado/loja';
 import { TemaProvider, useTema } from './src/estado/tema';
 import { voltarInterceptado } from './src/lib/interceptarVoltar';
 import { naoLidas } from './src/lib/notificacoes';
+import { GuardaMissoes } from './src/componentes/GuardaMissoes';
+import { MascoteDoApp, type TelaMascote } from './src/telas/mascote/MascoteDoApp';
 import { Colecoes } from './src/telas/Colecoes';
 import { CriarPlano } from './src/telas/CriarPlano';
 import { Dieta } from './src/telas/Dieta';
@@ -73,7 +72,7 @@ const ESPERA_RONDIN = 0;   // ms entre o app abrir e o RONDIN chegar com a pergu
 function Raiz() {
   const { estado, pronto: dadosProntos, commit, puxarDoServidor, guardarAgora } = useLoja();
   const { tema } = useTema();   // trocar o tema redesenha as telas (a chave da View de baixo), sem perder a aba em que a pessoa está
-  /* veio da loja do site para entrar ou criar a conta (lib/entrada.ts): depois de entrar, volta para lá */
+  /* veio do site para entrar ou criar a conta (lib/entrada.ts): depois de entrar, volta para lá */
   const [voltandoALoja, setVoltandoALoja] = useState(false);
   const [fontes] = useFonts({ Poppins_300Light, Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, PixelifySans_500Medium, PixelifySans_700Bold });
   const pronto = dadosProntos && fontes;   // espera a fonte, para o texto não aparecer trocado
@@ -89,6 +88,8 @@ function Raiz() {
      mais a abertura preta com o nome RONDO no celular (pedido do dono). Uma vez por abertura do app. */
   const [chegando, setChegando] = useState(false);
   const chegadaMarcada = useRef(false);
+  const [chegou, setChegou] = useState(false);   // o RONDIN já veio e já saiu: só então aparece o convite para criar o mascote
+  const [mascote, setMascote] = useState<TelaMascote | null>(null);   // a tela do mascote aberta por cima do app (telas/mascote)
   const logado = pronto && !!estado.usuario;
   useEffect(() => {
     if (!logado || chegadaMarcada.current) return;
@@ -160,11 +161,11 @@ function Raiz() {
   }
 
   if (voltandoALoja) {
-    /* o tempo de guardar a conta e os dados no navegador e no servidor, antes de voltar para a loja do site */
+    /* o tempo de guardar a conta e os dados no navegador e no servidor, antes de voltar para o site */
     return (
       <View style={st.centro}>
         <NomeMarca altura={30} cor="#ffffff" />
-        <View style={{ marginTop: 18 }}><T tam={14} cor="#c0c0c0">Voltando para a loja...</T></View>
+        <View style={{ marginTop: 18 }}><T tam={14} cor="#c0c0c0">Voltando para o site...</T></View>
       </View>
     );
   }
@@ -178,8 +179,7 @@ function Raiz() {
           aplicarConta(usuario, extra);
           const puxando = puxarDoServidor();   // traz os treinos, a dieta e o resto desta conta que estão no servidor
           if (voltaPedida) {
-            /* veio da loja do site: guarda tudo (no navegador e no servidor) e volta para lá, onde a pessoa resgata o
-               browniezinho. O site lê a conta que o app acabou de guardar (vitrine/src/lib/conta.ts). */
+            /* veio do site: guarda tudo (no navegador e no servidor) e volta para lá. O site lê a conta que o app acabou de guardar (vitrine/src/lib/conta.ts). */
             setVoltandoALoja(true);
             const destino = voltaPedida;
             void (async () => {
@@ -226,11 +226,11 @@ function Raiz() {
           deslizando para a direita (componentes/Deslizar.tsx, pedido do dono, 2026-11-18) */}
       {ehAba ? (
         <DeslizarEntreAbas key={tela} aoAnterior={vizinha(-1)} aoProxima={vizinha(1)}>
-          {tela === 'home' && <Social modo="home" ir={irPara} buscaAberta={buscando} aoFecharBusca={() => setBuscando(false)} aoAbrirBusca={() => setBuscando(true)} />}
+          {tela === 'home' && <Social modo="home" ir={irPara} buscaAberta={buscando} aoFecharBusca={() => setBuscando(false)} />}
           {tela === 'comunidade' && <Social modo="comunidade" ir={irPara} buscaAberta={false} aoFecharBusca={() => setBuscando(false)} />}
           {tela === 'treino' && <><Treino />{estado.treinoAtual ? null : <CriarPlano />}</>}
           {tela === 'dieta' && <Dieta />}
-          {tela === 'perfil' && <Perfil ir={irPara} />}
+          {tela === 'perfil' && <Perfil ir={irPara} aoMascote={setMascote} />}
         </DeslizarEntreAbas>
       ) : (
         <DeslizarParaVoltar key={tela} aoVoltar={voltarDaTela} ativo={tela !== 'recado'} surgir>
@@ -267,13 +267,11 @@ function Raiz() {
       ) : null}
       </View>
       {comPainel ? <PainelLateral ir={setTela} /> : null}
-      {/* o mascote da conta passeando pela tela (só para quem tem mascote); some no recado, no treino em andamento e com o RONDIN aberto */}
-      <MascoteFlutuante ir={irPara} oculto={tela === 'recado' || !!estado.treinoAtual || chegando}
-        margens={largo ? { esquerda: menuRecolhido ? LARGURA_MENU_FECHADO : LARGURA_MENU, direita: comPainel ? LARGURA_PAINEL : 0 } : undefined} />
-      <AvisoBrownie pausado={chegando} />
       <AvisoNivel />
+      <GuardaMissoes />
+      <MascoteDoApp tela={mascote} aoTela={setMascote} livre={chegou && !chegando && tela === INICIO} aoMissoes={() => irPara('colecoes')} />
       {/* o RONDIN por cima de tudo, ao abrir o app, perguntando o recado do dia */}
-      {chegando ? <Chegada depoisDoApp aoEntrar={() => setChegando(false)} aoDiario={() => { setChegando(false); irPara('diario'); }} /> : null}
+      {chegando ? <Chegada depoisDoApp aoEntrar={() => { setChegando(false); setChegou(true); }} aoDiario={() => { setChegando(false); setChegou(true); irPara('diario'); }} /> : null}
     </View>
   );
 }

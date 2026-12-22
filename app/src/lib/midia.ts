@@ -124,6 +124,29 @@ export async function escolherMidia(origem: 'galeria' | 'camera', limite: number
   return saida;
 }
 
+/* uma foto já pronta (a da câmera com o mascote, public/foto.html), que chega como data URI: guarda e devolve a referência */
+export async function guardarFotoPronta(dataUri: string, largura: number, altura: number): Promise<Midia> {
+  const id = novoId();
+  let uri = dataUri;
+  if (Platform.OS === 'web') {
+    const r = await reduzirNoNavegador(dataUri, 1440, 0.82);
+    uri = r.uri;
+    if (r.largura) { largura = r.largura; altura = r.altura; }
+  } else {
+    const bin = atob(dataUri.slice(dataUri.indexOf(',') + 1));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+    const pasta = new Directory(Paths.document, 'midia');
+    pasta.create({ idempotent: true, intermediates: true });
+    const destino = new File(pasta, `${id}.jpg`);
+    destino.write(bytes);
+    uri = destino.uri;
+  }
+  uris.set(id, uri);
+  AsyncStorage.setItem(CHAVE + id, uri).catch(() => {});
+  return { id, tipo: 'imagem', largura, altura };
+}
+
 /* foto de perfil: uma imagem só, recortada em quadrado; devolve a referência guardada, ou null se a pessoa cancelar */
 export async function escolherFoto(origem: 'galeria' | 'camera', aspecto: [number, number] = [1, 1]): Promise<Midia | null> {
   let resultado: ImagePicker.ImagePickerResult;

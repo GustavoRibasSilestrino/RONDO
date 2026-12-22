@@ -1,5 +1,5 @@
-/* Missões: as que estão em andamento e as cumpridas. Cada missão cumprida dá um brownie (um mascote para a coleção do perfil;
-   desde 2026-11-19, no lugar das medalhas), e cada nível de conta também. A raridade sobe a cada brownie ganho. */
+/* Missões: as que estão em andamento e as cumpridas. O prêmio de cada uma são peças de roupa para o mascote da pessoa (desde
+   2026-12-22, pedido do dono, no lugar dos brownies). As peças ainda estão sendo feitas: a tela avisa que chegam em breve. */
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Folha, Tela } from '../componentes/Estrutura';
@@ -9,11 +9,11 @@ import { useLoja } from '../estado/loja';
 import { COLECOES, emAndamento, missoesDe, textoValor, type MissaoVista } from '../lib/missoes';
 import { cores, estilos } from '../tema';
 
-/* o ícone da missão: o brownie, aceso quando cumprida */
+/* o ícone da missão: o cabide das roupas, aceso quando cumprida */
 function Selo({ m, tamanho }: { m: MissaoVista; tamanho: number }) {
   return (
     <View style={[st.selo, { width: tamanho, height: tamanho, borderRadius: tamanho * 0.3 }, m.cumprida && st.seloAceso]}>
-      <Icone nome={m.cumprida ? 'brownie' : 'cadeado'} tamanho={Math.round(tamanho * 0.5)} cor={m.cumprida ? '#ffffff' : cores.texto3} />
+      <Icone nome={m.cumprida ? 'cabide' : 'cadeado'} tamanho={Math.round(tamanho * 0.5)} cor={m.cumprida ? '#ffffff' : cores.texto3} />
     </View>
   );
 }
@@ -22,8 +22,9 @@ export function Colecoes() {
   const { estado } = useLoja();
   const [aberta, setAberta] = useState<MissaoVista | null>(null);
   const todas = missoesDe(estado, new Date());
-  /* uma missão de sequência pode "desacender" se a sequência quebrar, mas o brownie dela já foi dado: conta como cumprida */
-  const pedidas = new Set(estado.recompensasPedidas ?? []);
+  /* uma missão de sequência pode "desacender" se a sequência quebrar: a que já foi cumprida uma vez continua cumprida
+     (componentes/GuardaMissoes.tsx anota em estado.missoesFeitas) */
+  const pedidas = new Set(estado.missoesFeitas ?? []);
   const vistas = todas.map((m) => (pedidas.has(`missao:${m.id}`) ? { ...m, cumprida: true, atual: m.meta } : m));
   const feitas = vistas.filter((m) => m.cumprida);
   const andamento = emAndamento(vistas);
@@ -31,7 +32,7 @@ export function Colecoes() {
   return (
     <Tela>
       <T tam={15} peso="400" centro>Missões</T>
-      <T tam={13} centro cor={cores.texto2} style={{ marginTop: 6 }}>Cada missão cumprida dá um mascotinho para a sua coleção. Quanto mais você ganha, mais raros eles ficam.</T>
+      <T tam={13} centro cor={cores.texto2} style={{ marginTop: 6 }}>Cada missão cumprida vale peças de roupa para o seu mascote. As roupas chegam em breve; o que você cumprir agora já fica guardado.</T>
 
       <Cartao destaque style={{ marginTop: 20 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
@@ -45,7 +46,7 @@ export function Colecoes() {
 
       <T tam={20} peso="300" style={{ letterSpacing: -0.4, marginTop: 24, marginBottom: 14 }}>Em andamento</T>
       {andamento.length === 0 ? (
-        <T tam={14} cor={cores.texto2}>Todas as missões cumpridas. Os próximos mascotinhos vêm com os níveis.</T>
+        <T tam={14} cor={cores.texto2}>Todas as missões cumpridas. As roupas delas chegam em breve.</T>
       ) : (
         <View style={{ gap: 10 }}>
           {andamento.map((m) => (
@@ -92,11 +93,11 @@ export function Colecoes() {
             <T tam={11.5} peso="500" cor={cores.destaque2} style={{ letterSpacing: 0.4 }}>MISSÃO</T>
             <T tam={16} centro style={{ lineHeight: 23, marginTop: -6 }}>{aberta.desc}</T>
             {aberta.cumprida ? (
-              <T tam={14} peso="500" cor={cores.bom} centro>Missão cumprida. O mascotinho dela já está na sua coleção.</T>
+              <T tam={14} peso="500" cor={cores.bom} centro>Missão cumprida. A roupa dela chega em breve ao seu provador.</T>
             ) : (
               <View style={{ width: '100%', gap: 8 }}>
                 <Barra valor={aberta.atual} max={aberta.meta} cor={cores.destaque} />
-                <T tam={13} cor={cores.texto2} centro>{textoValor(aberta, aberta.atual)} de {textoValor(aberta, aberta.meta)}. Recompensa: um mascotinho.</T>
+                <T tam={13} cor={cores.texto2} centro>{textoValor(aberta, aberta.atual)} de {textoValor(aberta, aberta.meta)}. Prêmio: roupa para o seu mascote (em breve).</T>
               </View>
             )}
           </View>

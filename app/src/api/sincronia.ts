@@ -6,7 +6,7 @@ import { chamar } from './cliente';
 export const CHAVES_SINCRONIZADAS = [
   'perfil', 'perfilFit', 'treinos', 'treinoAtual', 'rotinasProprias', 'refeicoes', 'refeicoesConfig', 'alimentosProprios', 'agua', 'checkins', 'pesos',
   'perfilSocial',
-  'recados', 'notificacoes', 'profissionais', 'nivelAvisado',
+  'recados', 'notificacoes', 'profissionais', 'nivelAvisado', 'personagem', 'missoesFeitas',
 ] as const satisfies readonly (keyof Estado)[];
 
 export type ChaveSincronizada = (typeof CHAVES_SINCRONIZADAS)[number];

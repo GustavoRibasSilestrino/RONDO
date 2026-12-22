@@ -1,12 +1,11 @@
-/* Notificações: tudo o que chegou para o seu perfil (cheers, comentários, novos seguidores e brownies ganhos), da mais nova para a mais antiga.
-   Cheers, comentários e seguidores vêm do servidor; os brownies e os níveis são avisos guardados no aparelho. */
+/* Notificações: tudo o que chegou para o seu perfil (cheers, comentários, novos seguidores e níveis), da mais nova para a mais antiga.
+   Cheers, comentários e seguidores vêm do servidor; os níveis são avisos guardados no aparelho. */
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { lerAvisos, limparAvisos, marcarAvisosLidos } from '../api/social';
 import { Tela } from '../componentes/Estrutura';
 import { Icone, NomeIcone } from '../componentes/Icone';
-import { Mascote } from '../componentes/Mascote';
-import { mascoteDe } from '../lib/mascotes';
+import { avisoAntigo } from '../lib/notificacoes';
 import { Botao, Cartao, T } from '../componentes/Ui';
 import { useLista } from '../estado/lista';
 import { useLoja } from '../estado/loja';
@@ -14,9 +13,9 @@ import { cores, estilos } from '../tema';
 import type { Notificacao } from '../tipos';
 import { quando } from './comunidade/util';
 
-const ICONE: Record<Notificacao['tipo'], NomeIcone> = { cheers: 'cheers', comentario: 'comentario', seguidor: 'convidar', medalha: 'brownie', brownie: 'brownie', profissional: 'verificado', troca: 'brownie', troca_ok: 'brownie' };
+const ICONE: Record<Notificacao['tipo'], NomeIcone> = { cheers: 'cheers', comentario: 'comentario', seguidor: 'convidar', nivel: 'evolucao', medalha: 'evolucao', brownie: 'evolucao', profissional: 'verificado', troca: 'evolucao', troca_ok: 'evolucao' };
 
-type Linha = { chave: string; tipo: Notificacao['tipo']; texto: string; quando: number; nova: boolean; ref?: string };
+type Linha = { chave: string; tipo: Notificacao['tipo']; texto: string; quando: number; nova: boolean };
 
 /* `aoFechar`: tocar em qualquer lugar volta para a tela de onde a pessoa veio (desde 2026-11-18; antes era um X) */
 export function Notificacoes({ aoFechar }: { aoFechar?: () => void }) {
@@ -39,8 +38,8 @@ export function Notificacoes({ aoFechar }: { aoFechar?: () => void }) {
   }, [servidor.itens]);
 
   const lista: Linha[] = useMemo(() => {
-    const locais: Linha[] = estado.notificacoes.map((n) => ({ chave: `l${n.id}`, tipo: n.tipo, texto: n.texto, quando: n.quando, nova: novasLocais.has(n.id), ref: n.ref }));
-    const remotas: Linha[] = servidor.itens.map((n) => ({ chave: `s${n.id}`, tipo: n.tipo, texto: n.texto, quando: n.quando, nova: !!novasServidor.current?.has(n.id) || !n.lida }));
+    const locais: Linha[] = estado.notificacoes.filter((n) => !avisoAntigo(n)).map((n) => ({ chave: `l${n.id}`, tipo: n.tipo, texto: n.texto, quando: n.quando, nova: novasLocais.has(n.id) }));
+    const remotas: Linha[] = servidor.itens.filter((n) => !avisoAntigo(n)).map((n) => ({ chave: `s${n.id}`, tipo: n.tipo, texto: n.texto, quando: n.quando, nova: !!novasServidor.current?.has(n.id) || !n.lida }));
     return [...locais, ...remotas].sort((a, b) => b.quando - a.quando);
   }, [estado.notificacoes, servidor.itens, novasLocais]);
 
@@ -59,25 +58,18 @@ export function Notificacoes({ aoFechar }: { aoFechar?: () => void }) {
         {lista.length === 0 ? (
           <Cartao>
             <T tam={16}>{servidor.erro ? 'Não foi possível carregar.' : servidor.carregando ? 'Carregando...' : 'Nada por aqui ainda.'}</T>
-            <T tam={13.5} style={{ marginTop: 6, lineHeight: 20 }}>{servidor.erro || 'Quando alguém der cheers, comentar ou seguir você, e quando você ganhar um mascotinho, aparece aqui.'}</T>
+            <T tam={13.5} style={{ marginTop: 6, lineHeight: 20 }}>{servidor.erro || 'Quando alguém der cheers, comentar ou seguir você, e quando você subir de nível, aparece aqui.'}</T>
           </Cartao>
-        ) : lista.map((n) => {
-          const mascote = n.tipo === 'brownie' ? mascoteDe(n.ref) : null;
-          return (
+        ) : lista.map((n) => (
             <View key={n.chave} style={[st.item, n.nova && st.nova]}>
-              {mascote ? (
-                <Mascote chave={mascote.chave} tamanho={44} />
-              ) : (
-                <View style={st.icone}><Icone nome={ICONE[n.tipo]} tamanho={20} cor="#ffffff" /></View>
-              )}
+              <View style={st.icone}><Icone nome={ICONE[n.tipo]} tamanho={20} cor="#ffffff" /></View>
               <View style={{ flex: 1 }}>
                 <T tam={14.5} style={{ lineHeight: 20 }}>{n.texto}</T>
                 <T tam={12} cor={cores.placeholder} style={{ marginTop: 3 }}>{quando(n.quando)}</T>
               </View>
               {n.nova ? <View style={st.ponto} /> : null}
             </View>
-          );
-        })}
+        ))}
       </View>
       {servidor.temMais ? <Botao pequeno tipo="discreto" titulo="Ver mais" aoPressionar={servidor.maisItens} carregando={servidor.carregando} style={{ marginTop: 14 }} /> : null}
       {lista.length > 0 ? <Botao tipo="discreto" titulo="Limpar notificações" aoPressionar={limpar} style={{ marginTop: 20 }} /> : null}

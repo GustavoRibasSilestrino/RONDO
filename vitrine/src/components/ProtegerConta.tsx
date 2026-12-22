@@ -63,7 +63,7 @@ export function ProtegerConta() {
             <li>a senha atual deixa de valer, para quem a tiver;</li>
             <li>para voltar, você cria uma senha nova em <b>Esqueci a senha</b> (o código vai para o seu e-mail) ou entra com o Google.</li>
           </ul>
-          <p>Os seus dados (treinos, dieta, publicações, mascotes) continuam iguais.</p>
+          <p>Os seus dados (treinos, dieta, publicações, personagem) continuam iguais.</p>
           <p>
             <button type="button" className="btn btn-perigo" onClick={proteger} disabled={estado === "enviando"}>
               {estado === "enviando" ? "Protegendo…" : "Proteger minha conta"}

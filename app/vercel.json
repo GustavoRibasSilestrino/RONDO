@@ -26,7 +26,7 @@
       ]
     },
     {
-      "source": "/((?!visor3d\\.html|app/visor3d\\.html).*)",
+      "source": "/((?!personagem\\.html|foto\\.html|app/personagem\\.html|app/foto\\.html).*)",
       "headers": [
         {
           "key": "X-Content-Type-Options",
@@ -59,7 +59,7 @@
       ]
     },
     {
-      "source": "/(app/)?visor3d.html",
+      "source": "/(app/)?(personagem|foto)\\.html",
       "headers": [
         {
           "key": "X-Content-Type-Options",

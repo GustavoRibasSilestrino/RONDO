@@ -1,5 +1,4 @@
-/* O aviso de nível novo: aparece quando a conta sobe de nível, com o benefício liberado. O brownie do nível vem logo depois
-   (componentes/AvisoBrownie.tsx). */
+/* O aviso de nível novo: aparece quando a conta sobe de nível, com o benefício liberado. */
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useLoja } from '../estado/loja';
@@ -50,7 +49,7 @@ export function AvisoNivel() {
     const para = mostrar.para;
     commit((e) => {
       e.nivelAvisado = para;
-      adicionar(e, { tipo: 'brownie', texto: `Você chegou ao nível ${para}.${ganhos.length ? ` ${ganhos[ganhos.length - 1].texto}.` : ''}` });
+      adicionar(e, { tipo: 'nivel', texto: `Você chegou ao nível ${para}.${ganhos.length ? ` ${ganhos[ganhos.length - 1].texto}.` : ''}` });
     });
     setMostrar(null);
   };

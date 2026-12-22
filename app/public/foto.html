@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>Foto com o mascote</title>
+    <!-- A câmera com o mascote (desde 2026-12-22, pedido do dono): a pessoa abre pela publicação, põe o mascote no lugar e tira a
+         foto. foto.html?corpo=homem&pecas=<ids>. A imagem é montada aqui, no aparelho, e entregue ao app
+         por mensagem; só vai para o servidor se a pessoa publicar. As poses ficam em POSES, no mascote3d.js. -->
+    <link rel="stylesheet" href="foto.css" />
+    <script type="module" src="foto.js"></script>
+  </head>
+  <body>
+    <main id="palco" data-estado="abrindo">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="tela" tabindex="0" role="img" aria-label="O mascote na foto. Arraste para mover, ou use as setas do teclado."></canvas>
+      <img id="previa" alt="A foto que você tirou" hidden />
+
+      <header>
+        <button id="fechar" class="redondo" type="button" aria-label="Fechar a câmera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+        <p id="dica" role="status">Abrindo a câmera…</p>
+        <button id="virar" class="redondo so-camera" type="button" aria-label="Trocar entre a câmera da frente e a de trás"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5A8.2 8.2 0 0 1 18.6 7M20 14.5A8.2 8.2 0 0 1 5.4 17M18.9 3.6V7h-3.4M5.1 20.4V17h3.4" /></svg></button>
+      </header>
+
+      <div id="ajustes" class="so-camera" role="group" aria-label="Ajustar o mascote">
+        <button data-faz="maior" class="redondo" type="button" aria-label="Aumentar o mascote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+        <button data-faz="menor" class="redondo" type="button" aria-label="Diminuir o mascote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+        <button data-faz="girar" class="redondo" type="button" aria-label="Girar o mascote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M19.8 3.4v3.9h-3.9" /></svg></button>
+      </div>
+
+      <footer>
+        <div id="poses" role="radiogroup" aria-label="Pose do mascote" hidden></div>
+        <div class="so-camera linha"><button id="tirar" type="button" aria-label="Tirar a foto"><span></span></button></div>
+        <div class="so-previa linha">
+          <button id="outra" class="botao" type="button">Tirar outra</button>
+          <button id="usar" class="botao cheio" type="button">Usar a foto</button>
+        </div>
+      </footer>
+
+      <section id="problema" hidden>
+        <h1 id="titulo"></h1>
+        <p id="explica"></p>
+        <button id="tentar" class="botao cheio" type="button">Tentar de novo</button>
+        <button id="ajustar" class="botao" type="button" hidden>Abrir os ajustes do celular</button>
+        <label class="botao">Usar uma foto da galeria<input id="arquivo" type="file" accept="image/*" /></label>
+      </section>
+    </main>
+  </body>
+</html>

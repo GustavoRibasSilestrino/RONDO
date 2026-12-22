@@ -39,7 +39,8 @@ export const estadoVazio = (): Estado => ({
   xpExtra: 0,
   pro: false,
   nivelAvisado: null,
-  recompensasPedidas: null,
+  missoesFeitas: null,
+  personagem: null,
   semeado: false,
 });
 
@@ -52,6 +53,8 @@ type Contexto = {
   puxarDoServidor: () => Promise<void>;
   /* a parte social mora no servidor: traz o resumo (nível, medalhas, avisos) e, com `listas`, manda as telas recarregarem */
   atualizarSocial: (listas?: boolean) => Promise<void>;
+  /* os dados desta conta já vieram do servidor nesta abertura do app: antes disso, "não tem mascote" pode ser só "ainda não chegou" */
+  puxado: boolean;
   versaoSocial: number;   // sobe quando algo social mudou: feeds, clubes e avisos recarregam
   /* grava já no aparelho e sobe para o servidor o que falta: para sair da página logo em seguida sem perder nada
      (ex.: de volta à loja do site depois de entrar, App.tsx) */
@@ -64,6 +67,7 @@ export function LojaProvider({ children }: { children: React.ReactNode }) {
   const [estado, setEstado] = useState<Estado>(estadoVazio);
   const [pronto, setPronto] = useState(false);
   const [versaoSocial, setVersaoSocial] = useState(0);
+  const [puxado, setPuxado] = useState(false);
   const recente = useRef<Estado>(estado);   // sempre o estado mais novo, mesmo com vários commits no mesmo quadro
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -137,9 +141,9 @@ export function LojaProvider({ children }: { children: React.ReactNode }) {
       const copia: Estado = { ...recente.current };
       /* a conta no servidor manda: se a foto, o nome ou o @ mudaram em outro aparelho, este passa a mostrar o mesmo */
       try {
-        const eu = await chamar<{ email?: string; xp_extra?: number; nome: string; arroba: string | null; foto: string | null; capa?: string | null; verificado: boolean; pro: boolean; selo: string | null; papel: string; mascote?: string | null; mascote_nome?: string | null }>('GET', '/auth/eu');
+        const eu = await chamar<{ email?: string; xp_extra?: number; nome: string; arroba: string | null; foto: string | null; capa?: string | null; verificado: boolean; pro: boolean; selo: string | null; papel: string }>('GET', '/auth/eu');
         copia.xpExtra = eu.xp_extra ?? 0;   // o XP extra só vem do servidor (a conta do dono)
-        if (copia.usuario) copia.usuario = { ...copia.usuario, ...(eu.email ? { email: eu.email } : {}), nome: eu.nome, arroba: eu.arroba ?? undefined, foto: eu.foto ?? undefined, capa: eu.capa ?? undefined, verificado: eu.verificado, pro: eu.pro, selo: eu.selo, papel: eu.papel, mascoteNome: eu.mascote_nome ?? null, mascote: eu.mascote ?? null };
+        if (copia.usuario) copia.usuario = { ...copia.usuario, ...(eu.email ? { email: eu.email } : {}), nome: eu.nome, arroba: eu.arroba ?? undefined, foto: eu.foto ?? undefined, capa: eu.capa ?? undefined, verificado: eu.verificado, pro: eu.pro, selo: eu.selo, papel: eu.papel };
       } catch (e) {
         if (e instanceof ErroHttp && e.status === 401) throw e;   // sessão vencida: o tratamento de baixo derruba a sessão
       }
@@ -148,6 +152,7 @@ export function LojaProvider({ children }: { children: React.ReactNode }) {
       }
       recente.current = copia;
       setEstado(copia);
+      setPuxado(true);
       salvar0.current();
       void sincronizar();   // o que só existe neste aparelho sobe agora
       void atualizarSocial(true);
@@ -166,6 +171,9 @@ export function LojaProvider({ children }: { children: React.ReactNode }) {
           let lido: Estado = (guardado.semeado || guardado.semeadoSocial) ? estadoVazio() : { ...estadoVazio(), ...guardado };
           /* a conta guardada só vale com o token junto: se o token sumiu (apagaram os dados do site, ou ele foi limpo), a
              pessoa não está mais logada, mesmo que a cópia dos dados ainda esteja no aparelho (revisão de 2026-11-16) */
+          /* as missões que já tinham sido cumpridas na época dos brownies continuam cumpridas */
+          const antigas = (guardado as { recompensasPedidas?: string[] | null }).recompensasPedidas;
+          if (!lido.missoesFeitas && antigas?.length) lido.missoesFeitas = antigas.filter((c) => c.startsWith('missao:'));
           if (lido.usuario && !(await lerToken())) lido = { ...lido, usuario: null };
           recente.current = lido;
           setEstado(lido);
@@ -226,12 +234,13 @@ export function LojaProvider({ children }: { children: React.ReactNode }) {
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
     recente.current = estadoVazio();
     enviado.current = {};
+    setPuxado(false);
     setEstado(recente.current);
     try { await AsyncStorage.removeItem(CHAVE); } catch { /* nada a limpar */ }
   }, []);
 
   // o mesmo objeto enquanto nada muda: as telas só redesenham quando o estado muda de fato
-  const valor = useMemo(() => ({ estado, pronto, commit, limpar, puxarDoServidor, atualizarSocial, versaoSocial, guardarAgora }), [estado, pronto, commit, limpar, puxarDoServidor, atualizarSocial, versaoSocial, guardarAgora]);
+  const valor = useMemo(() => ({ estado, pronto, commit, limpar, puxarDoServidor, puxado, atualizarSocial, versaoSocial, guardarAgora }), [estado, pronto, commit, limpar, puxarDoServidor, puxado, atualizarSocial, versaoSocial, guardarAgora]);
   return <LojaContexto.Provider value={valor}>{children}</LojaContexto.Provider>;
 }
 

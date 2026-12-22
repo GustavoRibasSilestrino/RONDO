@@ -1,0 +1,59 @@
+/* a câmera com o mascote (foto.html): o vídeo ocupa a tela toda e os botões ficam por cima, em círculos escuros. As mesmas cores e
+   letras do app (src/tema.ts) */
+@font-face { font-family: Poppins; font-weight: 400; font-display: swap; src: url("fontes/poppins-400.ttf") format("truetype"); }
+@font-face { font-family: Poppins; font-weight: 500 600; font-display: swap; src: url("fontes/poppins-500.ttf") format("truetype"); }
+:root { --texto: #f2f2f2; --texto2: #cacaca; --verde: #15803d; --verde-toque: #116432; --foco: #86efac; --circulo: rgba(10, 10, 10, .58); --folga: 16px; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #070707; color: var(--texto); font: 400 15px/1.5 Poppins, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+[hidden] { display: none !important; }
+#palco { position: fixed; inset: 0; overflow: hidden; }
+#video, #tela, #previa { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#video, #previa { object-fit: cover; }
+#video.espelho { transform: scaleX(-1); }
+#tela { touch-action: none; cursor: grab; outline: none; }
+#tela:active { cursor: grabbing; }
+
+header { position: absolute; inset: 0 0 auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: calc(env(safe-area-inset-top) + 12px) var(--folga) 0; pointer-events: none; }
+header button { pointer-events: auto; }
+#dica { max-width: 30ch; margin-top: 4px; padding: 8px 14px; border-radius: 18px; background: var(--circulo); font-size: 13px; line-height: 1.4; text-align: center; text-wrap: balance; }
+#dica:empty { visibility: hidden; }
+
+button, .botao { font: inherit; color: inherit; border: 0; cursor: pointer; }
+.redondo { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--circulo); }
+.redondo svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.redondo:active { background: rgba(60, 60, 60, .8); }
+:is(button, .botao, #tela):focus-visible, .botao:focus-within { outline: 2px solid var(--foco); outline-offset: 2px; }
+@media (hover: hover) { .redondo:hover { background: rgba(48, 48, 48, .82); } .botao:hover { background: rgba(255, 255, 255, .2); } .botao.cheio:hover { background: #178a43; } }
+
+#ajustes { position: absolute; right: var(--folga); top: 50%; translate: 0 -50%; display: grid; gap: 10px; }
+
+footer { position: absolute; inset: auto 0 0; padding: 0 var(--folga) calc(env(safe-area-inset-bottom) + 24px); display: grid; gap: 18px; pointer-events: none; }
+footer button { pointer-events: auto; }
+.linha { display: flex; justify-content: center; gap: 12px; }
+#tirar { width: 78px; height: 78px; border-radius: 50%; padding: 5px; background: transparent; box-shadow: inset 0 0 0 4px #fff, 0 2px 14px rgba(0, 0, 0, .35); }
+#tirar span { display: block; width: 100%; height: 100%; border-radius: 50%; background: #fff; border: 4px solid transparent; background-clip: padding-box; }
+#tirar:active span { background: #cfcfcf; background-clip: padding-box; }
+#tirar:disabled { opacity: .45; }
+
+.botao { min-height: 50px; padding: 12px 22px; border-radius: 25px; background: rgba(255, 255, 255, .13); font-weight: 500; font-size: 15.5px; display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+.botao.cheio { background: var(--verde); color: #fff; }
+.botao.cheio:active { background: var(--verde-toque); }
+.so-previa .botao { flex: 1; max-width: 200px; }
+.so-previa .botao:not(.cheio) { background: var(--circulo); }
+
+#poses { display: flex; justify-content: safe center; gap: 8px; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
+#poses button { flex: none; min-height: 44px; padding: 8px 18px; border-radius: 22px; background: var(--circulo); font-size: 14px; }
+#poses button[aria-checked="true"] { background: #fff; color: #111; font-weight: 500; }
+
+/* o que aparece em cada momento */
+.so-previa { display: none; }
+[data-estado="previa"] .so-camera, [data-estado="previa"] #tela, [data-estado="previa"] #poses, [data-estado="previa"] #ajustes, [data-estado="abrindo"] #ajustes, [data-estado="problema"] :is(.so-camera, footer, #tela, #dica) { display: none; }
+[data-estado="previa"] .so-previa { display: flex; }
+[data-parado] #virar { visibility: hidden; }
+
+#problema { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 96px 28px; text-align: center; }
+#problema h1 { font-size: 20px; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+#problema p { max-width: 38ch; margin-bottom: 10px; color: var(--texto2); }
+#problema .botao { width: min(100%, 320px); }
+#arquivo { position: absolute; width: 1px; height: 1px; opacity: 0; }
+@media (max-height: 460px) { #ajustes { grid-auto-flow: column; top: auto; bottom: calc(env(safe-area-inset-bottom) + 36px); translate: none; } }

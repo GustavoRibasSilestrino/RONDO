@@ -1,4 +1,4 @@
-/* A segunda tela da página inicial (desde 2026-12-21, no lugar da divulgação dos mascotinhos, a pedido do dono): fala da
+/* A segunda tela da página inicial (desde 2026-12-21, a pedido do dono): fala da
    tela de treinos do app. Mantém a formatação da tela anterior (o título em Archivo com a segunda linha em cinza e uma
    palavra à mão em Caveat, a frase e o botão) e o mesmo jeito limpo: fundo preto e uma fileira reta de quatro cartões
    sóbrios, cada um com um número grande, o nome do recurso e uma linha curta. No celular, uma lista, um embaixo do outro. */

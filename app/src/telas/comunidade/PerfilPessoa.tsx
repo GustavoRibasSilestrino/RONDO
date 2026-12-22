@@ -82,7 +82,6 @@ export function PerfilPessoa({ id, aoFechar, aoAbrirMidia, aoAbrirClube }: Props
      continua como etiqueta */
   const selo = tipoDeSelo(perfil?.selo);
   if (perfil?.selo && !selo) etiquetas.push({ icone: 'medalha', texto: perfil.selo });
-  /* o nome do mascote saiu das etiquetas (2026-12-04, pedido do dono): o mascote continua ao lado da foto */
 
   return (
     <Modal visible animationType="none" onRequestClose={voltar} statusBarTranslucent>

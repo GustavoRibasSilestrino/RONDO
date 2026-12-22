@@ -8,10 +8,10 @@ nada de script nem de SVG, as imagens com endereço público (o site) e uma tabe
 O desenho é PIXEL ART desde 2026-11-30 (pedido do dono: "nessa pegada de pixel art igual ao site"; antes, no mesmo dia, era
 preto e branco): o mundo da loja do site (vitrine/src/styles/loja.css), com a noite roxa, o dourado de lanterna, o contorno
 quase preto e as bordas em degraus (luz em cima e à esquerda, sombra embaixo e à direita, sem cantos arredondados). Cada e-mail
-tem: a logo, a imagem do mascote (nos que têm uma: o mago do cadeado em "Esqueci a senha" e o mago do suporte), o quadro roxo
+tem: a logo, o quadro roxo (sem figuras desde 2026-12-22, quando os brownies saíram do RONDO)
 com o título em letra 8-bit, o texto, a assinatura e a faixa "Precisa de ajuda?", e o rodapé com o motivo, os links e o ©.
 
-As imagens (mascotes e títulos) ficam no site, em vitrine/public/assets/email/. Os títulos são imagens porque o Gmail não carrega
+As imagens dos títulos ficam no site, em vitrine/public/assets/email/. Os títulos são imagens porque o Gmail não carrega
 fontes; para criar ou mudar um, edite TITULOS e rode backend/scripts/gerar_titulos_email.py. As letras de pixel do texto
 (Pixelify Sans e Press Start 2P, servidas pelo site) aparecem no Apple Mail e no iPhone; no Gmail ficam as letras de reserva
 (Verdana e Courier), sem estragar o desenho.
@@ -55,13 +55,6 @@ TITULOS: dict[str, tuple[str, str]] = {
     "email-alterado": ("E-MAIL ALTERADO", PX_OURO),
     "suporte": ("NOVA MENSAGEM", PX_TINTA),
     "denuncia": ("NOVA DENUNCIA", PX_TINTA),
-}
-# as imagens dos mascotes (1120 px de largura, mostradas com 536): chave -> texto alternativo
-IMAGENS = {
-    "esqueci-senha": "Um mascote mago do RONDO, de chapéu roxo e cajado, pensando ao lado de um cadeado dourado com uma senha "
-                     "escondida, numa floresta ao pôr do sol.",
-    "suporte": "Um mascote mago do RONDO, de chapéu e fone de ouvido, acenando atrás de um notebook do suporte, numa floresta ao "
-               "pôr do sol.",
 }
 
 
@@ -165,16 +158,11 @@ def _botao(texto: str, link: str) -> str:
     return f'<div style="margin:8px 0 4px;">{_quadro_pixel(a, PX_OURO, PX_OURO_LUZ, PX_OURO_SOMBRA, cheio=False)}</div>'
 
 
-def _pagina(previa: str, corpo: str, rodape: str, ajuda: bool = True, imagem: str | None = None) -> str:
-    """O esqueleto comum: a logo, a imagem do mascote (se houver), o quadro roxo com o conteúdo e a faixa de ajuda, e o rodapé."""
+def _pagina(previa: str, corpo: str, rodape: str, ajuda: bool = True) -> str:
+    """O esqueleto comum: a logo, o quadro roxo com o conteúdo e a faixa de ajuda, e o rodapé."""
     site, contato = _site(), config().email_contato
     ano = datetime.now().year
     link = f"color:{PX_TINTA3};text-decoration:underline;"
-    bloco_imagem = (
-        f"""    <tr><td bgcolor="{PX_CONTORNO}" style="background:{PX_CONTORNO};padding:4px;"><img src="{site}/assets/email/{imagem}.jpg" width="512" alt="{escape(IMAGENS[imagem], quote=True)}" style="display:block;border:0;outline:none;width:100%;max-width:512px;height:auto;"></td></tr>
-    <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>"""
-        if imagem else ""
-    )
     faixa_ajuda = (
         f'<tr><td class="borda" bgcolor="{PX_SOMBRA}" style="background:{PX_SOMBRA};padding:18px 32px;">'
         f'<p style="margin:0;font-family:{PX_LETRA};font-size:15px;line-height:22px;color:{PX_TINTA2};">'
@@ -221,7 +209,6 @@ def _pagina(previa: str, corpo: str, rodape: str, ajuda: bool = True, imagem: st
         <td style="vertical-align:middle;font-family:{PX_8BIT};font-size:14px;line-height:18px;letter-spacing:3px;color:{PX_TINTA};">RONDO</td>
       </tr></table></a>
     </td></tr>
-{bloco_imagem}
     <tr><td>{_quadro_pixel(cartao, PX_PAINEL, PX_LUZ, PX_SOMBRA)}</td></tr>
     <tr><td style="padding:28px 24px 0;font-family:{PX_LETRA};font-size:12px;line-height:19px;color:{PX_TINTA3};" align="center">{rodape}</td></tr>
     <tr><td style="padding:16px 24px 0;font-family:{PX_LETRA};font-size:12px;line-height:19px;color:{PX_TINTA3};" align="center">
@@ -251,13 +238,13 @@ def _span(email: str, cor: str = PX_TINTA2) -> str:
     return f'<a href="mailto:{escape(email, quote=True)}" style="color:{cor};text-decoration:none;">{escape(email)}</a>'
 
 
-# ---------- o código de "Esqueci a senha" (com o mago do cadeado) ----------
+# ---------- o código de "Esqueci a senha" ----------
 def codigo_redefinicao(nome: str, email: str, codigo: str, minutos: int = 15) -> Mensagem:
     """O código de 6 dígitos de "Esqueci a senha"."""
     assunto = "Seu código para redefinir a senha do RONDO"
     texto = _texto(
         _ola(nome),
-        "Esqueceu a senha? Sem problema: até os magos esquecem. Use este código no app ou no site para criar uma senha nova.",
+        "Esqueceu a senha? Sem problema. Use este código no app ou no site para criar uma senha nova.",
         f"Seu código é: {codigo}",
         f"Ele vale por {minutos} minutos e só pode ser usado uma vez. Não compartilhe este código com ninguém: a equipe do RONDO nunca pede o seu código ou a sua senha.",
         "Não foi você? É só ignorar este e-mail: a sua senha continua a mesma.",
@@ -274,7 +261,7 @@ def codigo_redefinicao(nome: str, email: str, codigo: str, minutos: int = 15) ->
     corpo = f"""
           {_titulo("esqueci")}
           {_p(escape(_ola(nome)))}
-          {_p("Sem problema: até os magos esquecem. Use este código no app ou no site para criar uma senha nova:", 22)}
+          {_p("Sem problema. Use este código no app ou no site para criar uma senha nova:", 22)}
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="text-align:center;">{codigo_html}</td></tr></table>
           <div style="height:22px;line-height:22px;font-size:0;">&nbsp;</div>
           {_p("Por segurança, não compartilhe este código com ninguém. A equipe do RONDO nunca pede o seu código ou a sua senha.", 0, fraco=True)}
@@ -284,7 +271,7 @@ def codigo_redefinicao(nome: str, email: str, codigo: str, minutos: int = 15) ->
     rodape = (f"Você recebeu este e-mail porque alguém pediu para redefinir a senha da conta RONDO ligada a {_span(email)}. "
               "Este é um e-mail automático, não é preciso responder.")
     previa = f"Seu código é {codigo}. Ele vale por {minutos} minutos."
-    return Mensagem(assunto, texto, _pagina(previa, corpo, rodape, imagem="esqueci-senha"))
+    return Mensagem(assunto, texto, _pagina(previa, corpo, rodape))
 
 
 # ---------- a troca do e-mail da conta: o código vai para o e-mail novo ----------
@@ -399,7 +386,7 @@ def dois_fatores_mudou(nome: str, email: str, ligou: bool, quando: str, aparelho
     )
 
 
-# ---------- o suporte do site (rotas/suporte.py), com o mago do suporte ----------
+# ---------- o suporte do site (rotas/suporte.py) ----------
 def suporte_recebido(protocolo: int, rotulo: str, email: str, nome: str | None = None, mensagem: str | None = None) -> Mensagem:
     """A confirmação para quem escreveu no suporte, com o protocolo. A cópia da mensagem e o nome só vão para quem estava na
     conta (e-mail confirmado): sem conta, qualquer um poderia digitar o e-mail de outra pessoa e fazer o RONDO mandar a ela um
@@ -427,7 +414,7 @@ def suporte_recebido(protocolo: int, rotulo: str, email: str, nome: str | None =
         f"Você recebeu este e-mail porque uma mensagem foi enviada ao suporte do RONDO informando {email} para a resposta.",
     )
     rodape = f"Você recebeu este e-mail porque uma mensagem foi enviada ao suporte do RONDO informando {_span(email)} para a resposta."
-    return Mensagem(assunto, texto, _pagina(f"Protocolo {numero}: a sua mensagem chegou à equipe do RONDO.", corpo, rodape, imagem="suporte"))
+    return Mensagem(assunto, texto, _pagina(f"Protocolo {numero}: a sua mensagem chegou à equipe do RONDO.", corpo, rodape))
 
 
 def suporte_equipe(protocolo: int, rotulo: str, email: str, nome: str | None, conta: str | None, mensagem: str, quando: str) -> Mensagem:
@@ -454,7 +441,7 @@ def suporte_equipe(protocolo: int, rotulo: str, email: str, nome: str | None, co
         f"Para responder, escreva para {email} (ou use o Responder deste e-mail).",
     )
     rodape = "Aviso interno da equipe RONDO: chegou uma mensagem no suporte do site."
-    return Mensagem(assunto, texto, _pagina(f"{rotulo}: {mensagem[:90]}", corpo, rodape, ajuda=False, imagem="suporte"))
+    return Mensagem(assunto, texto, _pagina(f"{rotulo}: {mensagem[:90]}", corpo, rodape, ajuda=False))
 
 
 # ---------- denúncia nova (rotas/moderacao.py) ----------

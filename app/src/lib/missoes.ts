@@ -1,6 +1,7 @@
 /* As missões do app: um número a alcançar (treinos, dias seguidos, carga, publicações...). Ao chegar na meta, a missão se
-   cumpre e dá um brownie (um mascote para a coleção; desde 2026-11-19, no lugar das medalhas). Cada nível de conta também dá
-   um. O brownie vem do servidor (api/mascotes.ts), uma vez por missão, e a raridade sobe a cada brownie ganho. */
+   cumpre. O prêmio são peças de roupa para o mascote da pessoa (desde 2026-12-22, pedido do dono, no lugar dos brownies).
+   As peças ainda não existem: as telas avisam "em breve" e a missão cumprida fica guardada (estado.missoesFeitas), para a
+   roupa dela ser entregue quando chegar. */
 import type { Estado } from '../tipos';
 import { streakAtual } from './calc';
 
