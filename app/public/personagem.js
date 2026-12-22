@@ -2,19 +2,23 @@
    girar com o dedo, o mouse ou as setas. Parado, não gasta bateria: só desenha quando algo muda. */
 import { THREE, avisarApp, carregarMascote, criarCena, criarRender, criarSombra, pecasDoEndereco } from './mascote3d.js';
 
-/* cada enquadramento: o meio e a altura visível, em partes da altura do mascote (0 é o chão, 1 é o topo da cabeça) */
+/* cada enquadramento: o meio e a altura visível, em partes da altura do mascote (0 é o chão, 1 é o topo da cabeça). `largo` é a
+   largura que tem de caber, em partes da altura visível: os dois tênis lado a lado ocupam mais que o resto do corpo */
 const FOCOS = {
   corpo: { meio: 0.5, alto: 1.1 },
   cabeca: { meio: 0.865, alto: 0.37 },
   tronco: { meio: 0.655, alto: 0.52 },
   pernas: { meio: 0.29, alto: 0.6 },
-  pes: { meio: 0.085, alto: 0.27 },
+  pes: { meio: 0.085, alto: 0.27, largo: 0.86 },
 };
 const GIRO_INICIAL = -0.32;   // de leve para o lado: mostra o volume do rosto e do corpo
 const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const p = new URLSearchParams(location.search);
 const alvo = { foco: p.get('foco') in FOCOS ? p.get('foco') : 'corpo', pecas: pecasDoEndereco(p.get('pecas')), topo: Number(p.get('topo')) || 0, base: Number(p.get('base')) || 0 };
+
+/* no meio de uma página que rola (a tela do mascote no site, ?rolagem=livre), a roda do mouse e o dedo continuam rolando a página */
+if (p.get('rolagem') === 'livre') for (const el of [document.documentElement, document.body]) el.style.overscrollBehavior = 'auto';
 
 iniciar().catch(() => avisarApp({ tipo: 'erro' }));
 
@@ -28,7 +32,7 @@ async function iniciar() {
   m.vestir(alvo.pecas);
 
   /* o que a câmera mostra agora e para onde ela vai: o meio, a altura visível e as folgas de cima e de baixo (px) */
-  const destino = () => ({ meio: FOCOS[alvo.foco].meio * m.altura, alto: FOCOS[alvo.foco].alto * m.altura, topo: alvo.topo, base: alvo.base });
+  const destino = () => ({ meio: FOCOS[alvo.foco].meio * m.altura, alto: FOCOS[alvo.foco].alto * m.altura, largo: FOCOS[alvo.foco].largo ?? 0.62, topo: alvo.topo, base: alvo.base });
   let agora = destino(), de = agora, ate = agora, t0 = 0, giro = GIRO_INICIAL, giroDe = giro, volta = false, impulso = 0, pedido = 0;
   const DURA = 420;
 
@@ -36,7 +40,7 @@ async function iniciar() {
     const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
     const util = Math.max(h * 0.2, h - agora.topo - agora.base);
     /* cabe na altura útil; numa tela estreita, também na largura (o corpo inteiro com os braços) */
-    const largo = Math.min(m.largura * 1.12, agora.alto * 0.62), alto = Math.max(agora.alto, (largo * util) / w);
+    const largo = Math.min(m.largura * 1.12, agora.alto * agora.largo), alto = Math.max(agora.alto, (largo * util) / w);
     const visivel = (alto * h) / util, tan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
     camera.aspect = w / h;
     camera.position.set(0, agora.meio, visivel / 2 / tan);

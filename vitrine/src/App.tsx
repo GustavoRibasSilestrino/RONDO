@@ -4,6 +4,7 @@ import { Compare } from "./components/Compare";
 import { Constancia } from "./components/Constancia";
 import { Day } from "./components/Day";
 import { Hero } from "./components/Hero";
+import { MascotePromo } from "./components/MascotePromo";
 import { Nav } from "./components/Nav";
 import { Recado } from "./components/Recado";
 import { RondinFlutuante } from "./components/RondinFlutuante";
@@ -32,6 +33,7 @@ export default function App() {
       <main id="conteudo">
         <Hero />
         <TreinoPromo />
+        <MascotePromo />
         <Day />
         <Compare />
         <Recado />
