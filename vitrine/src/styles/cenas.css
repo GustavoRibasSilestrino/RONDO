@@ -6,15 +6,21 @@
 /* primeira tela: desde 2026-12-21 (pedido do dono) a foto do rapaz no escuro com os óculos verdes (hero-oculos, imagem do
    dono), sem a passagem de nuvens (antes: a foto hero-rocha, que continua na pasta, e as nuvens subindo com a rolagem).
    O rosto fica no alto e no meio da foto; o título, a frase e os botões ficam embaixo, sobre o peito escuro, sem cobrir
-   os óculos. A foto termina no preto da segunda tela. */
+   os óculos. A foto termina no preto da segunda tela.
+   Desde 2026-12-22 a foto é viva (.hero-cena, lib/heroCena.ts): a do CSS aparece antes de a cena carregar, e no lugar dela
+   onde não há WebGL. O lugar da foto nos dois tem de ser o mesmo (lugarDaFoto, em heroCena.ts). */
 .hero {
-  height: 100svh; min-height: 34rem; padding: var(--nav-h) 0;
+  height: 100svh; min-height: 34rem; padding: var(--nav-h) 0 0;
   background:
     linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, .55) 80%, #000 100%),
     url("../assets/cenas/hero-oculos.webp") 50% 12% / cover no-repeat,
     #000;
 }
-.hero .hero-grade { align-items: flex-end !important; padding-bottom: clamp(2rem, 7svh, 4.5rem) !important; }
+.hero-cena { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; pointer-events: none; opacity: 0; }
+.hero-cena.is-on { opacity: 1; }
+/* o véu: escurece o pé da cena, onde fica o texto, e termina no preto da segunda tela */
+.hero-veu { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 46%, rgba(0, 0, 0, .5) 68%, rgba(0, 0, 0, .82) 86%, #000 100%); }
+.hero .hero-grade { align-items: flex-end !important; padding-bottom: clamp(2rem, 6svh, 4rem) !important; }
 .hero-marca { display: none; }
 .hero .hero-grade { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 0; padding-bottom: 0; }
 .hero .hero-texto { width: 100%; max-width: 46rem; margin-inline: auto; padding: 0; text-align: center; display: flex; flex-direction: column; align-items: center; }
@@ -67,12 +73,26 @@
     url("../assets/cenas/serra-noite.webp") center 55% / cover no-repeat;
 }
 
-/* o título da primeira tela no estilo do título do Fitfolio (pedido do dono, 2026-12-18): Archivo em peso 650, letras bem
-   juntas e linhas apertadas; a primeira linha em creme claro, a segunda num cinza quente (até 2026-12-18 a palavra "ontem" era
-   escrita à mão em Caveat; o dono pediu a mesma letra do resto). Vale em todas as telas (fica no fim do arquivo para passar por cima de hero.css e acabamento.css). */
+/* o título da primeira tela (refeito em 2026-12-22, pedido do dono: "a fonte melhor construída"): a mesma Archivo dos outros
+   títulos, agora na largura CONDENSADA e bem pesada, como letra de cartaz esportivo. No computador é uma linha só, de ombro a
+   ombro, que deixa o rosto livre; em pé, duas linhas de margem a margem. A primeira parte em creme, "de ontem." no verde dos
+   títulos (fica no fim do arquivo para passar por cima de hero.css e acabamento.css). */
 .hero .hero-title, .hero .hero-title .trail {
-  font-family: "Archivo Variable", "Archivo", system-ui, sans-serif; font-weight: 650; font-style: normal;
-  letter-spacing: -.04em; line-height: 1.08;
+  font-family: "Archivo Variable", "Archivo", system-ui, sans-serif; font-weight: 780; font-stretch: 68%; font-style: normal;
+  letter-spacing: -.022em; line-height: .92; text-shadow: none; font-kerning: normal;
 }
-.hero .hero-title { color: #f6f5ef; }
+.hero .hero-title { color: #f6f5ef; text-wrap: nowrap; }
 .hero .hero-title .trail { color: var(--verde-titulo); }
+.hero .hero-texto .lead {
+  font-size: clamp(1.05rem, 1.35vw, 1.3rem); font-weight: 400; line-height: 1.5; letter-spacing: -.005em;
+  color: rgba(246, 245, 239, .86); max-width: 46ch; text-wrap: balance; text-shadow: none;
+}
+@media (min-width: 961px) and (min-aspect-ratio: 4/5) {
+  .hero .hero-texto { max-width: none; }
+  .hero .hero-title { font-size: min(10.4vw, 21svh, 11.5rem); }
+  .hero .hero-title .ln { display: inline; }
+  .hero .hero-texto .lead { margin-top: clamp(1rem, 2.4svh, 1.6rem); }
+}
+@media (max-width: 960px), (max-aspect-ratio: 4/5) {
+  .hero .hero-title { font-size: min(17.6vw, 15svh, 8.5rem); line-height: .9; }
+}

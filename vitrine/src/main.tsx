@@ -6,7 +6,7 @@ import { PAGINAS_LEGAIS } from "./components/Legal";
 import { interceptarLinks, primeiraTela, rolagemGuardada, useRota } from "./lib/navegar";
 /* fontes servidas pelo próprio site (só o alfabeto latino): nenhuma chamada ao Google, nenhum IP de visitante enviado a terceiros */
 import "@fontsource-variable/bricolage-grotesque/opsz.css";
-import "@fontsource-variable/archivo/wght.css";   // o título da primeira tela, no estilo do Fitfolio (2026-12-18)
+import "@fontsource-variable/archivo/wdth.css";   // o título da primeira tela, no estilo do Fitfolio (2026-12-18)
 import "@fontsource/caveat/latin-500.css";          // a palavra escrita à mão no mesmo título
 import "./styles/base.css";
 import "./styles/layout.css";

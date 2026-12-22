@@ -1,37 +1,27 @@
-import { useLayoutEffect, useRef } from "react";
-import { gsap } from "../lib/gsap";
-import { primeiraTela } from "../lib/navegar";
+import { useEffect, useRef } from "react";
+import { ligarCena } from "../lib/heroCena";
 import { APP_CRIAR } from "../lib/rotas";
-import { reduceMotion } from "../lib/util";
 import { Btn } from "./ui";
 
-/* Topo: tela cheia no preto, com o título, a frase e os botões no meio. Desde 2026-12-21 (pedido do dono) sem a foto de fundo
-   e sem a passagem de nuvens para a segunda tela: as fotos e as nuvens continuam em assets/cenas, e o gerador das nuvens em
-   scripts/gerar-nuvens.py. */
+/* Topo: tela cheia, com o rapaz de óculos verdes. Desde 2026-12-22 (pedido do dono) a foto é viva: clarões de luz acendem atrás
+   dele, e onde o cursor (ou o dedo) passa ele se desfaz em pontos verdes e depois volta, como o RONDIN (lib/heroCena.ts).
+   O canvas é só enfeite: sem ele fica a foto parada do CSS (cenas.css). O texto não tem animação de entrada (parado.css). */
 export function Hero() {
-  const raiz = useRef<HTMLElement>(null);
-  /* GSAP: a entrada em sequência (título, frase, botões). Só na primeira vez: depois de uma troca de tela, já está tudo no lugar */
-  useLayoutEffect(() => {
-    if (!raiz.current) return;
-    if (reduceMotion || !primeiraTela()) return;
-    const ctx = gsap.context(() => {
-      gsap.timeline({ defaults: { ease: "power3.out" } })
-        .from(".hero-title .ln", { yPercent: 40, opacity: 0, duration: 1, stagger: 0.14, clearProps: "transform,opacity" }, 0.15)
-        .from(".hero-texto .lead", { y: 24, opacity: 0, duration: 0.9, clearProps: "transform,opacity" }, 0.55)
-        /* os botões já nascem no lugar certo, os dois juntos: só clareiam (antes subiam 20 px um depois do outro, e o
-           "Ver o app" aparecia mais baixo que o vizinho até chegar) */
-        .from(".hero-cta .btn", { opacity: 0, duration: 0.6, clearProps: "opacity" }, 0.7);
-    }, raiz);
-    return () => ctx.revert();
+  const tela = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = tela.current;
+    if (!c) return;
+    return ligarCena(c, () => c.classList.add("is-on"));
   }, []);
   return (
-    <section className="hero" id="inicio" ref={raiz}>
-      <div className="hero-grao" aria-hidden="true" />
+    <section className="hero" id="inicio">
+      <canvas className="hero-cena" ref={tela} aria-hidden="true" />
+      <div className="hero-veu" aria-hidden="true" />
 
       <div className="wrap hero-in hero-grade">
         <div className="hero-texto">
           <h1 className="hero-title" aria-label="Vença o você de ontem.">
-            <span className="ln">Vença o você</span>
+            <span className="ln">Vença o você</span>{" "}
             <span className="ln trail">de ontem.</span>
           </h1>
           <p className="lead">Treino, dieta, constância e comunidade em um só app, e recados de voz para o seu eu do futuro.</p>
