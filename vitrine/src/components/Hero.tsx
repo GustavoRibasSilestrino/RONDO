@@ -3,8 +3,8 @@ import { ligarCena } from "../lib/heroCena";
 import { APP_CRIAR } from "../lib/rotas";
 import { Btn } from "./ui";
 
-/* Topo: tela cheia, com o rapaz de óculos verdes. Desde 2026-12-22 (pedido do dono) a foto é viva: clarões de luz acendem atrás
-   dele, e onde o cursor (ou o dedo) passa ele se desfaz em pontos verdes e depois volta, como o RONDIN (lib/heroCena.ts).
+/* Topo: tela cheia, com o rapaz de óculos verdes. Desde 2026-12-22 (pedido do dono) a foto é viva:
+   o cursor (ou o dedo) é um pincel, e por onde passa aparece a mesma foto no claro, que depois seca e some (lib/heroCena.ts).
    O canvas é só enfeite: sem ele fica a foto parada do CSS (cenas.css). O texto não tem animação de entrada (parado.css). */
 export function Hero() {
   const tela = useRef<HTMLCanvasElement>(null);
