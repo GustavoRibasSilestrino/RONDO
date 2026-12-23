@@ -91,12 +91,12 @@ function Privacidade() {
       <ul>
         <li>Os áudios dos recados de voz, as respostas que você dá ao RONDIN e guarda no diário. Eles não vão para o nosso servidor. O servidor guarda só a lista: a pergunta, a duração, as datas, a ordem da conversa e o caminho do arquivo dentro do seu aparelho.</li>
         <li>Fotos que você escolheu mas não publicou.</li>
-        <li>A imagem da câmera na foto com o seu mascote. A foto é montada no próprio aparelho e só vai para o nosso servidor se você publicar.</li>
+        <li>A imagem da câmera na foto com o seu personal. A foto é montada no próprio aparelho e só vai para o nosso servidor se você publicar.</li>
         <li>A imagem da câmera na análise da execução. O vídeo é analisado no próprio aparelho, quadro a quadro, e não é gravado nem enviado a ninguém. Para a análise funcionar, o aparelho baixa uma vez o programa que reconhece o corpo, do jsDelivr (cdn.jsdelivr.net) e do Google (storage.googleapis.com); esses serviços recebem o seu endereço de internet nesse download, como em qualquer página.</li>
       </ul>
-      <h3>O seu mascote</h3>
+      <h3>O seu personal</h3>
       <p>
-        O servidor guarda, junto com o seu perfil, o nome que você deu ao seu mascote e as roupas que escolheu para ele.
+        O servidor guarda, junto com o seu perfil, o nome que você deu ao seu personal (o personagem em 3D do app) e as roupas que escolheu para ele.
         Até 22 de dezembro de 2026 o app tinha uma coleção de itens ganhos em missões, que foi encerrada: de quem tinha itens,
         o registro antigo (quais, quantos e quando chegaram) continua guardado, sem uso, até a conta ser apagada.
       </p>
@@ -162,7 +162,7 @@ function Privacidade() {
           <tr><td>Avisos, suspensões e banimento</td><td>Enquanto a conta existir. Ao apagar a conta, o histórico sai junto.</td></tr>
           <tr><td>Bloqueios e denúncias que você fez</td><td>Enquanto a conta existir. Denúncias contra uma conta apagada ficam, sem ligação com ela, como histórico da moderação.</td></tr>
           <tr><td>Registro dos aceites</td><td>Enquanto a conta existir.</td></tr>
-          <tr><td>O seu mascote e o registro da coleção antiga</td><td>Enquanto a conta existir. Ao apagar a conta, saem junto.</td></tr>
+          <tr><td>O seu personal e o registro da coleção antiga</td><td>Enquanto a conta existir. Ao apagar a conta, saem junto.</td></tr>
           <tr><td>Mensagens do suporte</td><td>1 ano; depois saem do banco. Ao apagar a conta, as mensagens ligadas a ela saem junto.</td></tr>
           <tr><td>Cadastro de profissional</td><td>Até você pedir a exclusão.</td></tr>
           <tr><td>Recados de voz</td><td>Só no seu aparelho, até você apagar.</td></tr>
@@ -296,15 +296,15 @@ function Termos() {
         só poderá orientar no que a sua profissão permite e responderá pelas próprias orientações.
       </p>
 
-      <h2>7. O seu mascote e planos pagos</h2>
+      <h2>7. O seu personal e planos pagos</h2>
       <p>O app é gratuito.</p>
-      <h3>O seu mascote</h3>
+      <h3>O seu personal</h3>
       <ul>
         <li>
-          <b>Uso:</b> o mascote e as roupas dele são para uso dentro do RONDO. Eles não estão à venda, não têm valor em
+          <b>Uso:</b> o personal (o personagem em 3D do app) e as roupas dele são para uso dentro do RONDO. Eles não estão à venda, não têm valor em
           dinheiro e não podem ser vendidos fora do app. As fotos que você tira com ele são suas.
         </li>
-        <li><b>Se a conta for apagada ou banida:</b> o mascote e as roupas saem junto com a conta.</li>
+        <li><b>Se a conta for apagada ou banida:</b> o personal e as roupas saem junto com a conta.</li>
       </ul>
       <h3>Planos PRO e Profissional</h3>
       <p>
