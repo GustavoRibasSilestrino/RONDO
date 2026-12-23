@@ -4,8 +4,9 @@ import { APP_CRIAR } from "../lib/rotas";
 import { Btn } from "./ui";
 
 /* Topo: tela cheia, com o rapaz de óculos verdes. Desde 2026-12-22 (pedido do dono) a foto é viva:
-   o cursor (ou o dedo) é um pincel, e por onde passa aparece a mesma foto no claro, que depois seca e some (lib/heroCena.ts).
-   O canvas é só enfeite: sem ele fica a foto parada do CSS (cenas.css). O texto não tem animação de entrada (parado.css). */
+   o cursor (ou o dedo) é um pincel, e por onde passa aparece a mesma cena no claro, que depois seca e some (lib/heroCena.ts).
+   Desde 2026-12-23 a cabeça é 3D e segue o ponteiro (lib/heroCabeca.ts).
+   O canvas é só enfeite: sem ele fica a imagem parada do CSS (cenas.css). O texto não tem animação de entrada (parado.css). */
 export function Hero() {
   const tela = useRef<HTMLCanvasElement>(null);
   useEffect(() => {

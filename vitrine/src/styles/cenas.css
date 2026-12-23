@@ -7,16 +7,15 @@
    dono), sem a passagem de nuvens (antes: a foto hero-rocha, que continua na pasta, e as nuvens subindo com a rolagem).
    O rosto fica no alto e no meio da foto; o título, a frase e os botões ficam embaixo, sobre o peito escuro, sem cobrir
    os óculos. A foto termina no preto da segunda tela.
-   Desde 2026-12-22 a foto é viva (.hero-cena, lib/heroCena.ts): a do CSS aparece antes de a cena carregar, e no lugar dela
-   onde não há WebGL. O lugar da foto nos dois tem de ser o mesmo (lugarDaFoto, em heroCena.ts). */
+   Desde 2026-12-22 a foto é viva (.hero-cena, lib/heroCena.ts), e desde 2026-12-23 a cabeça é 3D e segue o ponteiro
+   (lib/heroCabeca.ts). A imagem do CSS (hero-cabeca-parada) é a própria cena, de frente: aparece antes de o 3D carregar, e no
+   lugar dele onde não há WebGL. O lugar da imagem nos dois tem de ser o mesmo (lugarDaFoto, em heroCena.ts); se a luz ou a
+   posição da cabeça mudar, a imagem tem de ser fotografada de novo, senão ela "pula" quando o 3D entra. */
 .hero {
   height: 100svh; min-height: 34rem; padding: var(--nav-h) 0 0;
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, .55) 80%, #000 100%),
-    url("../assets/cenas/hero-oculos.webp") 50% 12% / cover no-repeat,
-    #000;
+  background: url("../assets/cenas/hero-cabeca-parada.webp") 50% 12% / cover no-repeat, #000;
 }
-.hero-cena { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; pointer-events: none; opacity: 0; }
+.hero-cena { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; pointer-events: none; opacity: 0; scroll-margin-top: var(--nav-h); /* lido pela cena: a altura do menu em px */ }
 .hero-cena.is-on { opacity: 1; }
 /* o véu: escurece o pé da cena, onde fica o texto, e termina no preto da segunda tela */
 .hero-veu { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 46%, rgba(0, 0, 0, .5) 68%, rgba(0, 0, 0, .82) 86%, #000 100%); }
@@ -40,8 +39,8 @@
   .hero {
     min-height: 100svh;
     background:
-      linear-gradient(180deg, rgba(0, 0, 0, 0) 30svh, #000 64svh),
-      url("../assets/cenas/hero-oculos.webp") 50% var(--nav-h) / auto 58svh no-repeat,
+      linear-gradient(180deg, rgba(0, 0, 0, 0) calc(var(--nav-h) + 36svh), #000 calc(var(--nav-h) + 56svh)),
+      url("../assets/cenas/hero-cabeca-parada.webp") 50% var(--nav-h) / auto 58svh no-repeat,
       #000;
   }
   .hero .hero-cta { width: 100%; }
