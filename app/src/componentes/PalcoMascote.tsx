@@ -1,6 +1,6 @@
 /* O palco: o mascote em 3D, com as roupas do outfit, enquadrado inteiro ou numa parte do corpo. Enquanto o 3D carrega fica a foto
    dele no mesmo lugar e tamanho, então nada pula quando ele aparece. `topo` e `base` são as faixas (px) cobertas pelo que a tela
-   põe por cima: o mascote fica sempre no espaço livre entre elas. */
+   põe por cima: o mascote fica sempre no espaço livre entre elas. Tocado, ele faz a pose do bíceps e volta (public/emocao.js). */
 import React, { useMemo, useRef, useState } from 'react';
 import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { ParteCorpo } from '../lib/roupas';
@@ -10,9 +10,9 @@ import { Botao, T } from './Ui';
 
 export type Foco = 'corpo' | ParteCorpo;
 
-/* as fotos do mascote com todas as peças, para os lugares sem 3D e para o tempo de carregar */
+/* as fotos do mascote com todas as peças, para os lugares sem 3D e para o tempo de carregar. `biceps` é a da pose, mais larga */
 export const FOTOS_MASCOTE = {
-  homem: { corpo: require('../../assets/mascote/homem-corpo.webp'), rosto: require('../../assets/mascote/homem-rosto.webp') },
+  homem: { corpo: require('../../assets/mascote/homem-corpo.webp'), rosto: require('../../assets/mascote/homem-rosto.webp'), biceps: require('../../assets/mascote/homem-biceps.webp') },
 } as const;
 
 export function PalcoMascote({ corpo = 'homem', pecas, foco = 'corpo', topo = 0, base = 0, girar = 0, style }: {

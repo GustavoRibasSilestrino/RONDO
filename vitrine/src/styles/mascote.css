@@ -20,14 +20,19 @@
 .mascote-palco > img { object-fit: contain; pointer-events: none; }
 .mascote-palco > iframe { border: 0; background: transparent; color-scheme: dark; }
 .mascote-palco > iframe.is-esperando { opacity: 0; pointer-events: none; }
-/* de perto, o corpo some aos poucos onde a câmera corta, em vez de terminar reto: em cima nas pernas e nos pés, embaixo na cabeça e no tronco */
-.mascote-palco > iframe { --em-cima: 0%; --embaixo: 100%; }
+/* de perto, o corpo some aos poucos onde a câmera corta, em vez de terminar reto: em cima nas pernas e nos pés, embaixo na cabeça e no tronco e, na cabeça, também dos lados, onde passam os braços da pose */
+.mascote-palco > iframe { --em-cima: 0%; --embaixo: 100%; --lado: 0%; }
 .mascote-palco:not([data-parte="corpo"]) > iframe {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--em-cima), #000 var(--embaixo), transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 var(--em-cima), #000 var(--embaixo), transparent);
+  --altura: linear-gradient(to bottom, transparent, #000 var(--em-cima), #000 var(--embaixo), transparent);
+  --largura: linear-gradient(to right, transparent, #000 var(--lado), #000 calc(100% - var(--lado)), transparent);
+  -webkit-mask-image: var(--altura), var(--largura);
+  mask-image: var(--altura), var(--largura);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 .mascote-palco:is([data-parte="tronco"], [data-parte="pernas"], [data-parte="pes"]) > iframe { --em-cima: 12%; }
 .mascote-palco:is([data-parte="cabeca"], [data-parte="tronco"]) > iframe { --embaixo: 84%; }
+.mascote-palco[data-parte="cabeca"] > iframe { --lado: 16%; }
 .mascote-piso { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: min(100%, 25rem); height: 4.6rem; border: 1px solid rgba(157, 196, 154, .22); border-radius: 50%; background: radial-gradient(closest-side, rgba(90, 190, 120, .2), transparent); }
 .mascote-piso::after { content: ""; position: absolute; inset: 12% 11%; border: 1.5px solid rgba(157, 196, 154, .55); border-radius: 50%; }
 .mascote-palco:not([data-parte="corpo"]) .mascote-piso { visibility: hidden; }

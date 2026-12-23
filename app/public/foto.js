@@ -56,7 +56,8 @@ el('arquivo').addEventListener('change', async (e) => {
 const render = criarRender(tela, { preserveDrawingBuffer: true }), cena = criarCena(render), camera = new THREE.PerspectiveCamera(26, 1, 0.05, 60);
 const DIST = 6, apoio = new THREE.Group(); cena.add(apoio); apoio.add(criarSombra(0.4, 0.42));
 /* onde o mascote está: o meio dos pés em partes da tela (0 a 1), a altura dele em partes da altura da tela, e o giro */
-const lugar = { x: 0.3, y: 0.86, alto: 0.56, giro: 0.24 };   // começa à esquerda, de leve virado para a pessoa e longe dos botões
+const PE = Math.min(0.86, 1 - 176 / Math.max(1, window.innerHeight));   // os pés acima do seletor de pose e do botão da foto
+const lugar = { x: 0.3, y: PE, alto: Math.min(0.56, PE - 0.12), giro: 0.24 };   // começa à esquerda e de leve virado para a pessoa
 let pedido = 0;
 const desenhar = () => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; pintar(window.innerWidth, window.innerHeight); }); };
 function pintar(w, h) {
@@ -92,11 +93,20 @@ el('ajustes').addEventListener('click', (e) => {
   if (faz) falar('');
 });
 
-/* as poses: aparecem para escolher quando houver mais de uma (POSES, em mascote3d.js) */
+/* as poses: aparecem para escolher quando houver mais de uma (POSES, em mascote3d.js). Troca só o corpo: a roupa continua */
+let primeiro = null;
 async function porMascote() {
-  const novo = await carregarMascote(corpo, pose);
-  if (mascote) apoio.remove(mascote.grupo);
-  mascote = novo; mascote.vestir(pecas); apoio.add(mascote.grupo); ajustar();
+  if (!mascote) {
+    const m = await (primeiro ??= carregarMascote(corpo, pose).catch((e) => { primeiro = null; throw e; }));
+    if (!mascote) { mascote = m; m.vestir(pecas); apoio.add(m.grupo); }
+  }
+  await mascote.trocarPose(pose);
+  caber(); ajustar();
+}
+/* um braço aberto não pode nascer cortado: se ele cabe na tela, anda para o lado até caber inteiro */
+function caber() {
+  const px = (lugar.alto * window.innerHeight) / mascote.altura / window.innerWidth, [e, d] = mascote.corpo.lados.map((l) => l * px + 0.02);
+  if (e + d <= 1) lugar.x = prender(lugar.x, e, 1 - d);
 }
 if (POSES[corpo].length > 1) {
   const caixa = el('poses'); caixa.hidden = false;
@@ -104,8 +114,12 @@ if (POSES[corpo].length > 1) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = q.nome; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(q.id === pose));
     b.addEventListener('click', async () => {
       if (q.id === pose) return;
-      const antes = pose; pose = q.id; for (const x of caixa.children) x.setAttribute('aria-checked', String(x === b));
-      falar('Trocando a pose…'); try { await porMascote(); falar(''); } catch { pose = antes; for (const [i, x] of [...caixa.children].entries()) x.setAttribute('aria-checked', String(POSES[corpo][i].id === antes)); falar('Não foi possível carregar essa pose. Tente de novo.'); }
+      pose = q.id; for (const x of caixa.children) x.setAttribute('aria-checked', String(x === b));
+      falar('Trocando a pose…'); try { await porMascote(); if (pose === q.id) falar(''); } catch {
+        if (pose !== q.id) return;   // já escolheu outra
+        pose = mascote?.corpo.pose ?? POSES[corpo][0].id; for (const [i, x] of [...caixa.children].entries()) x.setAttribute('aria-checked', String(POSES[corpo][i].id === pose));
+        falar('Não foi possível carregar essa pose. Tente de novo.');
+      }
     });
     caixa.append(b);
   }

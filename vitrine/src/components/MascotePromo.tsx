@@ -1,11 +1,12 @@
 /* A tela do mascote (desde 2026-12-22, pedido do dono): no lugar da antiga "Recompensas das missões", com os brownezinhos. O
-   mascote novo em pé, grande, e o que a pessoa faz com ele no app: dar um nome, montar outfits e tirar foto junto.
+   mascote novo em pé, grande, e o que a pessoa faz com ele no app: dar um nome, montar outfits e tirar foto junto. Desde
+   2026-12-23 ele aparece na pose do bíceps, na foto e no 3D; tocado, mostra o músculo.
 
    O 3D é a página do app (app/public/personagem.html) num quadro. Até ele carregar fica a foto do mascote, no mesmo lugar e
    tamanho, então nada pisca nem pula na troca. Ele só começa a carregar quando a tela chega perto; com a economia de dados
    ligada, só quando a pessoa toca numa parte do corpo. Os botões do lado aproximam a câmera, como no provador. */
 import { useEffect, useRef, useState } from "react";
-import corpoInteiro from "../assets/mascote/homem-corpo.webp";
+import naPose from "../assets/mascote/homem-biceps.webp";
 import shorts from "../assets/mascote/shorts-verde.webp";
 import tenis from "../assets/mascote/tenis-branco.webp";
 import { APP_CRIAR, MASCOTE_3D } from "../lib/rotas";
@@ -24,7 +25,7 @@ const PARTES: { id: Parte; nome: string; tem: string; foto?: string; tracos?: st
 const FATOS = [
   { nome: "O nome é você quem dá", info: "O app pergunta logo na primeira vez. Dá para trocar depois." },
   { nome: "Os outfits também", info: "No provador, peça por peça. As próximas roupas chegam em breve, pelas missões." },
-  { nome: "E ele sai na foto", info: "A câmera do app põe o mascote ao seu lado, e a foto vai para a sua publicação." },
+  { nome: "E ele sai na foto", info: "Escolha a pose: a câmera do app põe o mascote ao seu lado, e a foto vai para a sua publicação." },
 ];
 
 const economiaDeDados = () => !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
@@ -63,7 +64,7 @@ export function MascotePromo() {
   const legenda = situacao === "erro" ? "O 3D não carregou. Esta é a foto dele."
     : situacao === "carregando" ? "Carregando o 3D"
     : situacao === "foto" ? "Toque numa parte do corpo para ver em 3D"
-    : parte === "corpo" ? "Arraste para girar" : `${atual.nome}: ${atual.tem.toLowerCase()}`;
+    : parte === "corpo" ? "Arraste para girar ou toque nele" : `${atual.nome}: ${atual.tem.toLowerCase()}`;
 
   return (
     <section className="mascote" id="mascote" aria-labelledby="mascote-titulo">
@@ -78,7 +79,7 @@ export function MascotePromo() {
           <figure className="mascote-figura">
             <div ref={palco} className="mascote-palco" data-parte={situacao === "pronto" ? parte : "corpo"}>
               <span className="mascote-piso" aria-hidden="true" />
-              {situacao !== "pronto" ? <img src={corpoInteiro} width={620} height={1200} alt="O mascote do RONDO: um rapaz forte, de cabelo cacheado, com shorts verde e tênis branco" loading="lazy" decoding="async" /> : null}
+              {situacao !== "pronto" ? <img src={naPose} width={760} height={1200} alt="O mascote do RONDO sorrindo, com um braço mostrando o bíceps e a outra mão na cintura. Ele tem cabelo cacheado e usa shorts verde e tênis branco" loading="lazy" decoding="async" /> : null}
               {situacao === "carregando" || situacao === "pronto"
                 ? <iframe ref={quadro} src={MASCOTE_3D} title="O mascote do RONDO em 3D" className={situacao === "pronto" ? "" : "is-esperando"} tabIndex={situacao === "pronto" ? 0 : -1} aria-hidden={situacao !== "pronto"} />
                 : null}

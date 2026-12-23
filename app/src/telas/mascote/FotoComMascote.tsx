@@ -1,7 +1,7 @@
 /* A câmera com o mascote (pedido do dono, 2026-12-22): abre pela publicação, pelo perfil ou pelo provador. A câmera, o mascote em
    3D e a montagem da foto ficam em public/foto.html; aqui o app pede a permissão, abre a página em tela cheia e guarda a foto
    pronta. Quem ainda não tem mascote cria um antes, e a câmera abre em seguida.
-   As poses entram pela página (POSES, em public/mascote3d.js): o seletor aparece sozinho quando houver mais de uma. */
+   A pessoa escolhe a pose dele na própria página (POSES, em public/mascote3d.js). */
 import * as ImagePicker from 'expo-image-picker';
 import React, { useEffect, useState } from 'react';
 import { Linking, Modal, Platform, StyleSheet, View } from 'react-native';

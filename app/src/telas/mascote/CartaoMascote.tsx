@@ -2,12 +2,12 @@
    bonita; antes era uma caixa preta de cantos retos): o mascote no meio, maior que o painel, com a cabeça saindo por cima e um
    piso iluminado nos pés; dos lados, o que ele veste em cada parte do corpo (tocar abre o provador nela); embaixo, o nome, o outfit
    e os dois caminhos, em pílulas como as do resto do perfil. Acompanha o tema claro e o escuro.
-   É uma foto dele (e não o 3D), para o perfil abrir leve. Quem ainda não tem um mascote vê o convite para criar. */
+   É uma foto dele (e não o 3D), para o perfil abrir leve; tocado, ele faz a pose do bíceps (MascoteVivo.tsx). Quem ainda não tem um
+   mascote vê o convite para criar. */
 import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Defs, Ellipse, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { Icone, type NomeIcone } from '../../componentes/Icone';
-import { FOTOS_MASCOTE } from '../../componentes/PalcoMascote';
 import { T } from '../../componentes/Ui';
 import { useLoja } from '../../estado/loja';
 import { useTema } from '../../estado/tema';
@@ -15,10 +15,10 @@ import { lookAtual, vestidas } from '../../lib/personagem';
 import { PARTES, PECAS, PECAS_INICIAIS, type ParteCorpo } from '../../lib/roupas';
 import { cores, estilos, VERDE } from '../../tema';
 import { foco, NomeDegrade } from './base';
+import { FOTO, MascoteVivo } from './MascoteVivo';
 
 type Estado = { pressed: boolean; hovered?: boolean; focused?: boolean };
 const SAI = 46;              // quanto a cabeça passa da borda de cima do painel
-const FOTO = { l: 620, a: 1200, topo: 58, pes: 1156 };   // a foto do mascote: o tamanho dela e onde começam a cabeça e o chão
 
 export function CartaoMascote({ aoCriar, aoProvador, aoFoto }: { aoCriar: () => void; aoProvador: (parte?: ParteCorpo) => void; aoFoto: () => void }) {
   const p = useLoja().estado.personagem;
@@ -46,12 +46,7 @@ export function CartaoMascote({ aoCriar, aoProvador, aoFoto }: { aoCriar: () => 
       <View style={{ height: alto }}>
         <View pointerEvents="none" style={[st.piso, { top: alto - 44 }]}><Piso claro={claro} /></View>
         {w > 0 ? (
-          <Pressable
-            focusable={false} accessible={false} importantForAccessibility="no" onPress={() => (p ? aoProvador() : aoCriar())}
-            style={{ position: 'absolute', left: (w - corpo) / 2 - 8, width: corpo + 16, top: 0, height: alto }}
-          >
-            <Image source={FOTOS_MASCOTE.homem.corpo} resizeMode="contain" style={{ position: 'absolute', top: -FOTO.topo * escala, left: 8 + corpo / 2 - ((131 + 496) / 2) * escala, width: FOTO.l * escala, height: FOTO.a * escala }} accessibilityIgnoresInvertColors />
-          </Pressable>
+          <MascoteVivo escala={escala} rotulo={p ? `${p.nome}: fazer uma pose` : undefined} aoPressionar={p ? undefined : aoCriar} style={{ left: (w - corpo) / 2 - 8, width: corpo + 16, height: alto }} />
         ) : null}
         {p && w > 0 ? (
           <>

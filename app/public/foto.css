@@ -9,6 +9,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 #palco { position: fixed; inset: 0; overflow: hidden; }
 #video, #tela, #previa { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #video, #previa { object-fit: cover; }
+#previa { z-index: -1; }   /* a foto da galeria fica atrás do mascote, como o vídeo */
 #video.espelho { transform: scaleX(-1); }
 #tela { touch-action: none; cursor: grab; outline: none; }
 #tela:active { cursor: grabbing; }
