@@ -10,30 +10,30 @@ export type Beneficio = { nivel: number; texto: string; efeito: Efeito };
 export const NIVEL_MAX_BENEFICIOS = 25;
 
 export const BENEFICIOS: Beneficio[] = [
-  { nivel: 2, texto: 'Uma peça de roupa para o seu mascote (em breve)', efeito: 'roupa' },
+  { nivel: 2, texto: 'Uma peça de roupa para o seu personal (em breve)', efeito: 'roupa' },
   { nivel: 3, texto: 'Mais um destaque no perfil', efeito: 'destaque' },
   { nivel: 4, texto: 'Mais um título no perfil', efeito: 'titulo' },
-  { nivel: 5, texto: 'Uma peça de roupa para o seu mascote (em breve)', efeito: 'roupa' },
+  { nivel: 5, texto: 'Uma peça de roupa para o seu personal (em breve)', efeito: 'roupa' },
   { nivel: 6, texto: 'Mais um destaque no perfil', efeito: 'destaque' },
   { nivel: 7, texto: 'Mais uma foto ou vídeo por publicação', efeito: 'midia' },
-  { nivel: 8, texto: 'Uma peça de roupa para o seu mascote (em breve)', efeito: 'roupa' },
+  { nivel: 8, texto: 'Uma peça de roupa para o seu personal (em breve)', efeito: 'roupa' },
   { nivel: 9, texto: 'Mais um título no perfil', efeito: 'titulo' },
   { nivel: 10, texto: 'Descrição do perfil 20 letras maior', efeito: 'bio' },
   { nivel: 11, texto: 'Mais um destaque no perfil', efeito: 'destaque' },
-  { nivel: 12, texto: 'Uma peça de roupa para o seu mascote (em breve)', efeito: 'roupa' },
+  { nivel: 12, texto: 'Uma peça de roupa para o seu personal (em breve)', efeito: 'roupa' },
   { nivel: 13, texto: 'Mais uma foto ou vídeo por publicação', efeito: 'midia' },
   { nivel: 14, texto: 'Mais um título no perfil', efeito: 'titulo' },
   { nivel: 15, texto: 'Mais uma foto ou vídeo por publicação e o título Lenda de ontem', efeito: 'midia' },
   { nivel: 16, texto: 'Mais um destaque no perfil', efeito: 'destaque' },
   { nivel: 17, texto: 'Descrição do perfil 20 letras maior', efeito: 'bio' },
-  { nivel: 18, texto: 'Uma peça de roupa para o seu mascote (em breve)', efeito: 'roupa' },
+  { nivel: 18, texto: 'Uma peça de roupa para o seu personal (em breve)', efeito: 'roupa' },
   { nivel: 19, texto: 'Mais um título no perfil', efeito: 'titulo' },
   { nivel: 20, texto: 'Mais uma foto ou vídeo por publicação', efeito: 'midia' },
   { nivel: 21, texto: 'Mais um destaque no perfil', efeito: 'destaque' },
   { nivel: 22, texto: 'Descrição do perfil 20 letras maior', efeito: 'bio' },
   { nivel: 23, texto: 'Mais um título no perfil', efeito: 'titulo' },
   { nivel: 24, texto: 'Descrição do perfil 20 letras maior', efeito: 'bio' },
-  { nivel: 25, texto: 'Uma peça de roupa para o seu mascote (em breve)', efeito: 'roupa' },
+  { nivel: 25, texto: 'Uma peça de roupa para o seu personal (em breve)', efeito: 'roupa' },
 ];
 
 export type Limites = { destaques: number; titulos: number; midias: number; bio: number };

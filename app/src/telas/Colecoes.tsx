@@ -32,7 +32,7 @@ export function Colecoes() {
   return (
     <Tela>
       <T tam={15} peso="400" centro>Missões</T>
-      <T tam={13} centro cor={cores.texto2} style={{ marginTop: 6 }}>Cada missão cumprida vale peças de roupa para o seu mascote. As roupas chegam em breve; o que você cumprir agora já fica guardado.</T>
+      <T tam={13} centro cor={cores.texto2} style={{ marginTop: 6 }}>Cada missão cumprida vale peças de roupa para o seu personal. As roupas chegam em breve; o que você cumprir agora já fica guardado.</T>
 
       <Cartao destaque style={{ marginTop: 20 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
@@ -97,7 +97,7 @@ export function Colecoes() {
             ) : (
               <View style={{ width: '100%', gap: 8 }}>
                 <Barra valor={aberta.atual} max={aberta.meta} cor={cores.destaque} />
-                <T tam={13} cor={cores.texto2} centro>{textoValor(aberta, aberta.atual)} de {textoValor(aberta, aberta.meta)}. Prêmio: roupa para o seu mascote (em breve).</T>
+                <T tam={13} cor={cores.texto2} centro>{textoValor(aberta, aberta.atual)} de {textoValor(aberta, aberta.meta)}. Prêmio: roupa para o seu personal (em breve).</T>
               </View>
             )}
           </View>

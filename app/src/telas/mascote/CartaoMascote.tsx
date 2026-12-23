@@ -57,7 +57,7 @@ export function CartaoMascote({ aoCriar, aoProvador, aoFoto }: { aoCriar: () => 
       </View>
 
       <View style={st.textos}>
-        <T tam={p && p.nome.length > 13 ? 24 : 30} peso="500" centro linhas={p ? 1 : 2} style={st.nome}>{p ? p.nome : 'Crie o seu mascote'}</T>
+        <T tam={p && p.nome.length > 13 ? 24 : 30} peso="500" centro linhas={p ? 1 : 2} style={st.nome}>{p ? p.nome : 'Crie o seu personal'}</T>
         {p ? <NomeDegrade texto={lookAtual(p).nome} claro={claro} /> : (
           <T tam={14.5} cor={cores.texto2} centro style={{ lineHeight: 22, maxWidth: 320 }}>Dê um nome a ele, vista as roupas que ganhar e tire fotos juntos.</T>
         )}
@@ -66,7 +66,7 @@ export function CartaoMascote({ aoCriar, aoProvador, aoFoto }: { aoCriar: () => 
       <View style={st.acoes}>
         <Pressable accessibilityRole="button" onPress={() => (p ? aoProvador() : aoCriar())} style={(e: Estado) => [st.principal, { backgroundColor: e.pressed ? VERDE.toque : e.hovered ? VERDE.sobre : VERDE.botao }, foco(e)]}>
           {p ? <Icone nome="cabide" tamanho={19} cor="#ffffff" /> : null}
-          <T tam={15.5} peso="500" cor="#ffffff" linhas={1}>{!p ? 'Criar mascote' : w < 320 ? 'Provador' : 'Abrir o provador'}</T>
+          <T tam={15.5} peso="500" cor="#ffffff" linhas={1}>{!p ? 'Criar personal' : w < 320 ? 'Provador' : 'Abrir o provador'}</T>
         </Pressable>
         {p ? (
           <Pressable accessibilityRole="button" accessibilityLabel={`Foto com ${p.nome}`} onPress={aoFoto} style={(e: Estado) => [st.segunda, (e.hovered || e.pressed) && { backgroundColor: `rgba(${cores.tinta},0.18)` }, foco(e)]}>

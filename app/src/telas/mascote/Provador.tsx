@@ -111,7 +111,7 @@ export function Provador({ aberto, parteInicial, aoFechar, aoMissoes, aoUsarFoto
           {/* o alto: voltar, o título e a ação da direita */}
           {vista !== 'pecas' ? (
             <View pointerEvents="box-none" style={[st.topo, { paddingTop: insets.top + 12, right: lateral }]}>
-              <BotaoQuadrado icone="voltar" rotulo={vista === 'inicio' ? 'Fechar o provador' : 'Voltar ao mascote'} aoPressionar={voltar} />
+              <BotaoQuadrado icone="voltar" rotulo={vista === 'inicio' ? 'Fechar o provador' : 'Voltar ao personal'} aoPressionar={voltar} />
               <View pointerEvents="none" style={st.titulo}>
                 <T tam={17} peso="500" centro linhas={1}>{vista === 'inicio' ? 'Provador' : look.nome}</T>
                 {vista === 'inicio' ? <NomeDegrade texto={look.nome} /> : null}
@@ -309,7 +309,7 @@ function Grade({ largura, altura, topo, fundo, usando, aoEscolher, aoMissoes, ao
 
       <LinearGradient pointerEvents="none" colors={[PALCO.fundo, 'rgba(18,18,18,0.86)', 'rgba(18,18,18,0)']} locations={[0, 0.55, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: topo + 118 }} />
       <View pointerEvents="box-none" style={[st.topo, { paddingTop: topo + 12 }]}>
-        <BotaoQuadrado icone="voltar" rotulo="Voltar ao mascote" aoPressionar={aoVoltar} />
+        <BotaoQuadrado icone="voltar" rotulo="Voltar ao personal" aoPressionar={aoVoltar} />
         {buscando ? (
           <View style={st.busca}>
             <Icone nome="busca" tamanho={18} cor={CORES.texto2} />
@@ -319,7 +319,7 @@ function Grade({ largura, altura, topo, fundo, usando, aoEscolher, aoMissoes, ao
         ) : (
           <BotaoQuadrado icone="busca" rotulo="Buscar uma peça" aoPressionar={() => setBuscando(true)} />
         )}
-        <BotaoQuadrado icone="cabide" rotulo="Ver no mascote" cheio aoPressionar={aoVoltar} />
+        <BotaoQuadrado icone="cabide" rotulo="Ver no personal" cheio aoPressionar={aoVoltar} />
       </View>
 
       <LinearGradient pointerEvents="none" colors={['rgba(18,18,18,0)', 'rgba(18,18,18,0.9)', PALCO.fundo]} locations={[0, 0.5, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: fundo + 120 }} />

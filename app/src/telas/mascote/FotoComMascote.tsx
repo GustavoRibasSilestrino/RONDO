@@ -36,7 +36,7 @@ export function FotoComMascote({ aberta, aoFechar, aoUsar }: { aberta: boolean; 
   const aoAviso = async (msg: AvisoMascote) => {
     if (msg.tipo === 'fechar') aoFechar();
     if (msg.tipo === 'ajustes') Linking.openSettings().catch(() => {});
-    if (msg.tipo === 'erro') setErro('A câmera do mascote não abriu. Confira a internet e tente de novo.');
+    if (msg.tipo === 'erro') setErro('A câmera do personal não abriu. Confira a internet e tente de novo.');
     if (msg.tipo === 'foto') {
       try { aoUsar(await guardarFotoPronta(msg.uri, msg.largura, msg.altura)); } catch { setErro('Não foi possível guardar a foto. Tente de novo.'); }
     }

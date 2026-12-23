@@ -244,7 +244,7 @@ export function Perfil({ ir, aoMascote }: { ir: (tela: string) => void; aoMascot
 
       {/* abas */}
       <View style={st.abas}>
-        {([['posts', 'grade', 'Publicações'], ['provador', 'cabide', 'Provador do mascote']] as const).map(([id, icone, rotulo]) => {
+        {([['posts', 'grade', 'Publicações'], ['provador', 'cabide', 'Provador do personal']] as const).map(([id, icone, rotulo]) => {
           const ativa = aba === id;
           return (
             <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: ativa }} accessibilityLabel={rotulo} onPress={() => setAba(id)} style={[st.aba, ativa && st.abaAtiva]}>

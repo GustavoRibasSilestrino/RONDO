@@ -40,11 +40,11 @@ export function PalcoMascote({ corpo = 'homem', pecas, foco = 'corpo', topo = 0,
       ) : null}
       {situacao !== 'erro' ? (
         <View style={[StyleSheet.absoluteFill, situacao === 'carregando' && { opacity: 0 }]}>
-          <QuadroMascote key={vez} pagina={inicio} titulo="O seu mascote em 3D" comando={comando} aoAviso={aoAviso} />
+          <QuadroMascote key={vez} pagina={inicio} titulo="O seu personal em 3D" comando={comando} aoAviso={aoAviso} />
         </View>
       ) : (
         <View style={[st.erro, { top: topo, bottom: base }]}>
-          <T tam={15} centro style={{ lineHeight: 22 }}>O mascote em 3D não carregou. Confira a internet.</T>
+          <T tam={15} centro style={{ lineHeight: 22 }}>O personal em 3D não carregou. Confira a internet.</T>
           <Botao pequeno tipo="fantasma" titulo="Tentar de novo" aoPressionar={() => { setSituacao('carregando'); setVez((n) => n + 1); }} />
         </View>
       )}

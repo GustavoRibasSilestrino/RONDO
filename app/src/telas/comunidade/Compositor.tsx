@@ -210,11 +210,11 @@ export function Compositor({ aberto, aoFechar, grupoInicial, midiaInicial }: { a
 
               {!cheio ? (
                 <Pressable
-                  accessibilityRole="button" accessibilityLabel={estado.personagem ? `Tirar foto com ${estado.personagem.nome}` : 'Tirar foto com o mascote'} onPress={() => setComMascote(true)}
+                  accessibilityRole="button" accessibilityLabel={estado.personagem ? `Tirar foto com ${estado.personagem.nome}` : 'Tirar foto com o personal'} onPress={() => setComMascote(true)}
                   style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.comMascote, (pressed || hovered) && { backgroundColor: `rgba(${cores.tinta},0.12)` }]}
                 >
                   <View style={st.rosto}><Image source={FOTOS_MASCOTE.homem.rosto} resizeMode="cover" style={{ width: 44, height: 44 }} accessibilityIgnoresInvertColors /></View>
-                  <T tam={14.5} peso="400" linhas={1} style={{ flex: 1 }}>{estado.personagem ? `Tirar foto com ${estado.personagem.nome}` : 'Tirar foto com o mascote'}</T>
+                  <T tam={14.5} peso="400" linhas={1} style={{ flex: 1 }}>{estado.personagem ? `Tirar foto com ${estado.personagem.nome}` : 'Tirar foto com o personal'}</T>
                   <Icone nome="camera" tamanho={20} cor={cores.texto} />
                 </Pressable>
               ) : null}

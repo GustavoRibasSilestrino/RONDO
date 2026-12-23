@@ -5,7 +5,7 @@ import { POSES, THREE, avisarApp, carregarMascote, criarCena, criarRender, criar
 
 const p = new URLSearchParams(location.search);
 const corpo = p.get('corpo') in POSES ? p.get('corpo') : 'homem', pecas = pecasDoEndereco(p.get('pecas'));
-let nome = 'o mascote';   // o app manda o nome dado a ele por mensagem (não vai no endereço)
+let nome = 'o personal';   // o app manda o nome dado a ele por mensagem (não vai no endereço)
 const el = (id) => document.getElementById(id);
 const palco = el('palco'), video = el('video'), tela = el('tela'), dica = el('dica'), previa = el('previa');
 const LADO_MAX = 1920;   // o lado maior da foto pronta, em px
@@ -34,9 +34,9 @@ function problema(motivo) {
   parar(); estado('problema');
   const negada = motivo === 'NotAllowedError' || motivo === 'SecurityError';
   el('titulo').textContent = negada ? 'A câmera está bloqueada' : motivo === 'NotReadableError' ? 'A câmera está em uso' : 'Nenhuma câmera encontrada';
-  el('explica').textContent = negada ? 'Libere a câmera para o RONDO nos ajustes do aparelho ou do navegador e tente de novo. Você também pode pôr o mascote numa foto que já tem.'
-    : motivo === 'NotReadableError' ? 'Outro aplicativo está usando a câmera. Feche ele e tente de novo, ou ponha o mascote numa foto que já tem.'
-      : 'Conecte uma câmera e tente de novo, ou ponha o mascote numa foto que já tem.';
+  el('explica').textContent = negada ? 'Libere a câmera para o RONDO nos ajustes do aparelho ou do navegador e tente de novo. Você também pode pôr o personal numa foto que já tem.'
+    : motivo === 'NotReadableError' ? 'Outro aplicativo está usando a câmera. Feche ele e tente de novo, ou ponha o personal numa foto que já tem.'
+      : 'Conecte uma câmera e tente de novo, ou ponha o personal numa foto que já tem.';
   el('ajustar').hidden = !(negada && window.ReactNativeWebView);
   el('problema').hidden = false;
 }
@@ -161,7 +161,7 @@ avisarApp({ tipo: 'pronto' });
 async function iniciar() {
   const camera3d = abrirCamera();
   try { await porMascote(); } catch {
-    await camera3d; parar(); estado('problema'); el('titulo').textContent = 'O mascote não carregou'; el('explica').textContent = 'Confira a internet e tente de novo.'; el('problema').hidden = false; return;
+    await camera3d; parar(); estado('problema'); el('titulo').textContent = 'O personal não carregou'; el('explica').textContent = 'Confira a internet e tente de novo.'; el('problema').hidden = false; return;
   }
   await camera3d;
   if (palco.dataset.estado === 'abrindo') pronta();
