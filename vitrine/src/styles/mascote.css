@@ -1,80 +1,80 @@
-/* A tela do mascote (MascotePromo.tsx, desde 2026-12-22), logo depois da dos treinos. O mesmo fundo preto e as mesmas letras;
-   o mascote em pé no meio, com uma luz verde de palco atrás e dois anéis finos no chão. Computador: texto, mascote e as partes do
-   corpo lado a lado. Celular: um embaixo do outro, com as partes numa fileira. */
-.mascote { position: relative; overflow: clip; background: #000; color: #f6f5ef; padding-block: clamp(3.5rem, 6vw, 5.5rem) clamp(4rem, 8vw, 7rem); }
-.mascote::before {   /* o fio que separa da tela dos treinos */
-  content: ""; position: absolute; top: 0; left: 50%; translate: -50% 0; width: min(100% - var(--gutter) * 2, 60rem);
-  height: 1px; background: rgba(255, 255, 255, .08);
+/* A tela do mascote (MascotePromo.tsx), logo depois da dos treinos: um quadro com a imagem do dono, flutuando sobre o mesmo preto do
+   site. As margens são as do contorno que ele desenhou (5% dos lados, e a altura de pouco mais de três quartos da janela). */
+/* a letra da foto que o dono mandou: a Helvetica, na versão livre dela (assets/fontes/LEIA-ME.md) */
+@font-face { font-family: "Heros"; font-weight: 400; font-display: swap; src: url("../assets/fontes/heros-regular.woff") format("woff"); }
+@font-face { font-family: "Heros"; font-weight: 700; font-display: swap; src: url("../assets/fontes/heros-bold.woff") format("woff"); }
+.mascote {
+  --letra: "Heros", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  position: relative; overflow: clip; background: #000; color: #f7f4ea; font-family: var(--letra);
+  padding-block: clamp(3rem, 7.6svh, 5.5rem) clamp(4rem, 8vw, 7rem);
 }
-.mascote-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) 13.5rem; align-items: center; gap: clamp(1.2rem, 3vw, 3.2rem); }
-.mascote-texto > p { max-width: 38ch; margin: 0 0 1.8rem; font: 300 clamp(.98rem, 1.2vw, 1.1rem)/1.65 var(--font-body); color: rgba(255, 255, 255, .8); text-wrap: pretty; }
 
-/* o palco: a foto e o 3D ocupam exatamente o mesmo lugar */
-.mascote-figura { margin: 0; min-width: 0; }
-.mascote-palco { position: relative; height: clamp(31rem, min(50vw, 78svh), 44rem); }
-.mascote-palco::before {   /* a luz atrás dele */
-  content: ""; position: absolute; inset: -4% -12% 0; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(38, 116, 66, .42), rgba(24, 76, 43, .2) 52%, transparent);
+/* flutuar: o quadro sobe e desce bem devagar, e a luz dele no chão preto abre e fecha junto. O parado.css desliga as animações do
+   site; esta é a exceção que o dono pediu. Quem prefere menos movimento no aparelho vê o quadro quieto. */
+.mascote-flutua { position: relative; width: 90.5%; max-width: 150rem; margin-inline: auto; }
+.mascote-flutua::after {
+  content: ""; position: absolute; z-index: 0; left: 9%; right: 9%; bottom: -3.4rem; height: 3.6rem; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(203, 170, 126, .3), rgba(203, 170, 126, .09) 55%, transparent);
 }
-.mascote-palco > img, .mascote-palco > iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
-.mascote-palco > img { object-fit: contain; pointer-events: none; }
-.mascote-palco > iframe { border: 0; background: transparent; color-scheme: dark; }
-.mascote-palco > iframe.is-esperando { opacity: 0; pointer-events: none; }
-/* de perto, o corpo some aos poucos onde a câmera corta, em vez de terminar reto: em cima nas pernas e nos pés, embaixo na cabeça e no tronco e, na cabeça, também dos lados, onde passam os braços da pose */
-.mascote-palco > iframe { --em-cima: 0%; --embaixo: 100%; --lado: 0%; }
-.mascote-palco:not([data-parte="corpo"]) > iframe {
-  --altura: linear-gradient(to bottom, transparent, #000 var(--em-cima), #000 var(--embaixo), transparent);
-  --largura: linear-gradient(to right, transparent, #000 var(--lado), #000 calc(100% - var(--lado)), transparent);
-  -webkit-mask-image: var(--altura), var(--largura);
-  mask-image: var(--altura), var(--largura);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
+.mascote-quadro {
+  position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; container-type: inline-size;
+  min-height: max(76svh, 38.5vw); overflow: hidden; border-radius: clamp(1.4rem, 2vw, 2.2rem); background: #235a94;
 }
-.mascote-palco:is([data-parte="tronco"], [data-parte="pernas"], [data-parte="pes"]) > iframe { --em-cima: 12%; }
-.mascote-palco:is([data-parte="cabeca"], [data-parte="tronco"]) > iframe { --embaixo: 84%; }
-.mascote-palco[data-parte="cabeca"] > iframe { --lado: 16%; }
-.mascote-piso { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: min(100%, 25rem); height: 4.6rem; border: 1px solid rgba(157, 196, 154, .22); border-radius: 50%; background: radial-gradient(closest-side, rgba(90, 190, 120, .2), transparent); }
-.mascote-piso::after { content: ""; position: absolute; inset: 12% 11%; border: 1.5px solid rgba(157, 196, 154, .55); border-radius: 50%; }
-.mascote-palco:not([data-parte="corpo"]) .mascote-piso { visibility: hidden; }
-.mascote-figura figcaption { min-height: 1.4em; margin-top: 1rem; text-align: center; font: 400 .88rem/1.4 var(--font-body); color: rgba(255, 255, 255, .66); }
-
-/* as partes do corpo: tocar aproxima a câmera */
-.mascote-partes { display: flex; flex-direction: column; gap: .5rem; }
-.mascote-partes button {
-  display: flex; align-items: center; gap: .85rem; width: 100%; min-height: 4rem; padding: .5rem .8rem .5rem .5rem; text-align: left;
-  border: 1px solid rgba(255, 255, 255, .08); border-radius: 18px; background: rgba(255, 255, 255, .025); color: #f6f5ef; cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+.mascote-quadro::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .mascote-quadro { animation: mascote-sobe 5s ease-in-out infinite alternate !important; will-change: transform; }
+  .mascote-flutua::after { animation: mascote-luz 5s ease-in-out infinite alternate !important; }
 }
-.mascote-partes button:hover { background: rgba(255, 255, 255, .06); }
-.mascote-partes button[aria-pressed="true"] { border-color: var(--verde-titulo); background: rgba(157, 196, 154, .12); }
-.mascote-partes button:focus-visible { outline: 2px solid var(--verde-mao); outline-offset: 2px; }
-.mascote-partes button:disabled { opacity: .5; cursor: default; }
-.mascote-peca { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border-radius: 12px; background: rgba(255, 255, 255, .05); }
-.mascote-peca img { width: 2.5rem; height: 2.5rem; object-fit: contain; }
-.mascote-peca svg { width: 1.55rem; height: 1.55rem; fill: none; stroke: rgba(255, 255, 255, .72); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.mascote-nome { display: grid; gap: .1rem; min-width: 0; }
-.mascote-nome b { font: 600 .98rem/1.25 var(--font-body); }
-.mascote-nome small { font: 400 .8rem/1.3 var(--font-body); color: rgba(255, 255, 255, .62); }
+@keyframes mascote-sobe { from { transform: translateY(6px); } to { transform: translateY(-6px); } }
+@keyframes mascote-luz { from { transform: scaleX(1); opacity: 1; } to { transform: scaleX(.93); opacity: .62; } }
 
-/* o que se faz com ele no app: três frases sobre um fio, sem cartão */
-.mascote-fatos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.4rem, 4vw, 3.5rem); margin: clamp(2.6rem, 5vw, 4rem) 0 0; padding-top: clamp(1.6rem, 3vw, 2.2rem); border-top: 1px solid rgba(255, 255, 255, .1); }
-.mascote-fatos dt { font: 600 1.05rem/1.3 var(--font-body); color: #f6f5ef; }
-.mascote-fatos dd { max-width: 40ch; margin: .4rem 0 0; font: 300 .96rem/1.6 var(--font-body); color: rgba(255, 255, 255, .72); text-wrap: pretty; }
+/* a imagem: numa janela mais estreita ela corta os lados, e o mascote vai para a direita, longe do texto */
+.mascote-quadro picture { position: absolute; inset: 0; }
+.mascote-quadro picture::after {   /* o céu mais fundo atrás das letras; acaba antes do mascote, para não mudar a cor dele */
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(11, 38, 74, .66), rgba(11, 38, 74, .62) 20%, rgba(11, 38, 74, .36) 32%, rgba(11, 38, 74, .1) 40%, transparent 46%), radial-gradient(34% 58% at 100% 0%, rgba(11, 38, 74, .74), rgba(11, 38, 74, .5) 52%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 92%); mask-image: linear-gradient(180deg, #000 58%, transparent 92%);
+}
+.mascote-quadro img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 35% 60%; }
 
-@media (max-width: 1080px) {
-  .mascote-grade { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1.6rem; }
-  .mascote-texto { text-align: center; }
-  .mascote-texto > p { margin-inline: auto; }
-  .mascote-figura { width: 100%; }
-  .mascote-palco { height: clamp(27rem, 68vw, 36rem); }
-  /* as cinco partes numa fileira: a peça em cima, o nome embaixo; o que ele veste ali aparece na legenda do palco */
-  .mascote-partes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .45rem; width: 100%; max-width: 34rem; }
-  .mascote-partes button { flex-direction: column; justify-content: center; gap: .4rem; padding: .55rem .2rem .6rem; border-radius: 16px; text-align: center; }
-  .mascote-peca { width: 2.6rem; height: 2.6rem; background: none; }
-  .mascote-peca img { width: 2.3rem; height: 2.3rem; }
-  .mascote-nome b { font-size: .8rem; }
-  .mascote-nome small { display: none; }
+@media (max-width: 1240px) and (min-aspect-ratio: 6/5) {   /* janela menor: as letras ocupam mais do céu */
+  .mascote-quadro picture::after { background: linear-gradient(90deg, rgba(11, 38, 74, .7), rgba(11, 38, 74, .66) 22%, rgba(11, 38, 74, .5) 32%, rgba(11, 38, 74, .24) 41%, rgba(11, 38, 74, .06) 47%, transparent 52%), radial-gradient(38% 62% at 100% 0%, rgba(11, 38, 74, .84), rgba(11, 38, 74, .64) 58%, transparent); }
+}
+
+/* as letras */
+.mascote-texto { position: relative; width: 36cqw; padding: 4.6cqw 0 3cqw 4.6cqw; }
+.mascote h2 { margin: 0; font-family: inherit; color: inherit; text-wrap: nowrap; }
+.mascote h2 span { display: block; font-weight: 700; font-size: clamp(2.1rem, 4.55cqw, 6rem); line-height: 1; letter-spacing: -.012em; }
+.mascote h2 .mascote-espacado { margin-top: .95em; font-size: clamp(.95rem, 1.72cqw, 2.3rem); letter-spacing: .8em; word-spacing: -.3em; text-transform: uppercase; }
+.mascote-texto p, .mascote-breve p { max-width: 27em; margin: 0; font: 700 clamp(.82rem, 1.02cqw, 1.3rem)/1.36 var(--letra); letter-spacing: .005em; text-transform: uppercase; color: inherit; text-wrap: balance; }
+.mascote-texto p { margin-top: 1.25em; }
+.mascote-texto h2 + p { margin-top: 2.5em; }
+.mascote-texto .btn { margin-top: 2.2rem; font-family: var(--letra); font-weight: 700; letter-spacing: 0; }
+.mascote-breve { position: relative; flex: none; white-space: nowrap; padding: 4.8cqw 4.6cqw 0 0; box-sizing: content-box; text-align: right; }
+.mascote-breve span { display: flex; justify-content: flex-end; gap: 1.5cqw; margin-bottom: 1.1rem; }
+.mascote-breve svg { width: clamp(1.8rem, 2.7cqw, 3.2rem); height: auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* o que se faz com ele no app: três frases, de volta ao preto */
+.mascote-fatos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.4rem, 4vw, 3.5rem); margin-top: clamp(4.6rem, 7vw, 6.4rem); }
+.mascote-fatos dt { font: 700 1.08rem/1.3 var(--letra); letter-spacing: -.01em; }
+.mascote-fatos dd { max-width: 40ch; margin: .45rem 0 0; font: 400 .96rem/1.55 var(--letra); color: rgba(247, 244, 234, .74); text-wrap: pretty; }
+
+/* janela em pé (celular e tablet): o texto no céu, em cima, e o mascote embaixo dele */
+@media (max-aspect-ratio: 6/5) {
+  .mascote-quadro { display: block; min-height: 0; }
+  .mascote-quadro picture::after { -webkit-mask-image: none; mask-image: none; background: linear-gradient(180deg, rgba(11, 38, 74, .5), rgba(11, 38, 74, .54) 34%, transparent 48%); }
+  .mascote-quadro img { object-position: 50% 100%; }
+  .mascote-texto { width: auto; padding: 8cqw 7cqw 98cqw; }
+  .mascote h2 span { font-size: clamp(2.2rem, 11.6cqw, 5.6rem); }
+  .mascote h2 .mascote-espacado { font-size: clamp(.9rem, 4.3cqw, 2.1rem); letter-spacing: .8em; }
+  .mascote-texto p { font-size: clamp(.84rem, 2.5cqw, 1.3rem); }
+  .mascote-texto h2 + p { margin-top: 1.9em; }
+  .mascote-texto .btn { margin-top: 1.5rem; }
+  .mascote-breve { display: none; }   /* a frase das próximas roupas já está logo abaixo do quadro */
+}
+@media (min-width: 600px) and (max-aspect-ratio: 6/5) {
+  .mascote-texto { padding-bottom: 93cqw; }
 }
 @media (max-width: 720px) {
-  .mascote-fatos { grid-template-columns: minmax(0, 1fr); gap: 1.3rem; }
+  .mascote-fatos { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
 }
