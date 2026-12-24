@@ -22,8 +22,8 @@
 .nav-end { justify-self: end; display: flex; align-items: center; gap: .6rem; }
 
 /* ===== Hero: o seu ontem logo atrás ===== */
-.hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; padding: calc(var(--nav-h) + clamp(1rem, 4vh, 3rem)) 0 clamp(2rem, 5vh, 3.5rem); }
-.hero-in { width: 100%; display: grid; grid-template-rows: 1fr auto; gap: clamp(1.5rem, 4vh, 3rem); }
+.hero { position: relative; min-height: calc(100 * var(--vh)); display: flex; padding: calc(var(--nav-h) + clamp(1rem, calc(4 * var(--vh)), 3rem)) 0 clamp(2rem, calc(5 * var(--vh)), 3.5rem); }
+.hero-in { width: 100%; display: grid; grid-template-rows: 1fr auto; gap: clamp(1.5rem, calc(4 * var(--vh)), 3rem); }
 .hero-top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); align-items: center; gap: 2rem; }
 .hero-title .ln { display: block; }
 .hero-art { justify-self: end; width: min(100%, 560px); }
@@ -70,7 +70,7 @@
 /* ===== Responsivo ===== */
 @media (max-width: 980px) {
   .hero {
-    min-height: 100vh; min-height: 100svh;
+    min-height: calc(100 * var(--vh));
     /* barra fina no topo com o logo e o botão do menu */
     padding: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 1.2rem) 0 calc(env(safe-area-inset-bottom, 0px) + 2rem);
   }

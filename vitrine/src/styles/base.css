@@ -1,5 +1,8 @@
 /* ===== Tokens ===== */
 :root {
+  /* 1% da altura da tela. No celular vira px medidos uma vez (lib/alturaTela.ts), para a barra do navegador que some
+     e volta ao descer a página não mexer no tamanho das telas (2026-12-24) */
+  --vh: 1vh;
   --bg: #050505;
   --bg-2: #0a0a0a;
   --card: rgba(255, 255, 255, .025);
@@ -169,3 +172,5 @@ h2.display { font-size: clamp(2.1rem, 4.6vw, 3.8rem); }
 
 /* o RONDIN em 3D (components/RondinVideo.tsx): o fundo preto do vídeo some sobre o fundo escuro */
 .rondin-video { display: block; flex: none; object-fit: cover; mix-blend-mode: screen; pointer-events: none; filter: hue-rotate(235deg) saturate(1.1); }   /* o vídeo é roxo: o RONDIN é verde desde 2026-11-26 (gira o matiz do roxo até o verde) */
+
+@supports (height: 1svh) { :root { --vh: 1svh; } }

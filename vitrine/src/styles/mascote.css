@@ -6,7 +6,7 @@
 .mascote {
   --letra: "Heros", "Helvetica Neue", Helvetica, Arial, sans-serif;
   position: relative; overflow: clip; background: #000; color: #f7f4ea; font-family: var(--letra);
-  padding-block: clamp(3rem, 7.6svh, 5.5rem) clamp(4rem, 8vw, 7rem);
+  padding-block: clamp(3rem, calc(7.6 * var(--vh)), 5.5rem) clamp(4rem, 8vw, 7rem);
 }
 
 /* flutuar: o quadro sobe e desce bem devagar, e a luz dele no chão preto abre e fecha junto. O parado.css desliga as animações do
@@ -18,7 +18,7 @@
 }
 .mascote-quadro {
   position: relative; z-index: 1; container-type: inline-size;
-  min-height: max(76svh, 38.5vw); overflow: hidden; border-radius: clamp(1.4rem, 2vw, 2.2rem); background: #235a94;
+  min-height: max(calc(76 * var(--vh)), 38.5vw); overflow: hidden; border-radius: clamp(1.4rem, 2vw, 2.2rem); background: #235a94;
 }
 .mascote-quadro::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {

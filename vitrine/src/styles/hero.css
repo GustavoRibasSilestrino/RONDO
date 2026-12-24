@@ -1,8 +1,8 @@
 /* ===== Topo: tela inteira de um violeta saturado que escurece até o preto embaixo, o RONDO gigante ao fundo,
    o título e os botões à esquerda. Letra Bricolage Grotesque, cantos quase retos. ===== */
 .hero {
-  position: relative; isolation: isolate; overflow: hidden; display: block; min-height: 100vh; min-height: 100svh;
-  padding: calc(var(--nav-h) + clamp(1rem, 5vh, 3rem)) 0 clamp(4.5rem, 10vh, 6.5rem);
+  position: relative; isolation: isolate; overflow: hidden; display: block; min-height: calc(100 * var(--vh));
+  padding: calc(var(--nav-h) + clamp(1rem, calc(5 * var(--vh)), 3rem)) 0 clamp(4.5rem, calc(10 * var(--vh)), 6.5rem);
   background:
     linear-gradient(180deg, rgba(0, 0, 0, 0) 52%, rgba(2, 2, 2, .78) 82%, #020202 100%),
     radial-gradient(ellipse 62% 78% at 68% 36%, #838383 0%, #585858 38%, #313131 68%, #141414 100%);
@@ -14,22 +14,22 @@
   font-size: 28.2vw;   /* de margem a margem em qualquer largura */
 }
 
-.hero-grade { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; min-height: calc(100svh - var(--nav-h) - 8rem); grid-template-rows: none; }
+.hero-grade { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; min-height: calc(calc(100 * var(--vh)) - var(--nav-h) - 8rem); grid-template-rows: none; }
 .hero-texto { max-width: 36rem; }
 .hero-title { font-size: clamp(2.6rem, 5.8vw, 5.2rem); line-height: 1.04; color: #fff; }
 .hero-title .ln { display: block; }
 /* "de ontem.": a mesma fonte em peso leve, para contrastar com a primeira linha */
 .hero-title .trail { font-family: var(--font-display); font-weight: 300; letter-spacing: -.02em; font-size: 1em; color: rgba(255, 255, 255, .85); text-shadow: none; }
-.hero-texto .lead { margin-top: clamp(1rem, 2.4vh, 1.5rem); max-width: 38ch; font-size: clamp(.92rem, 1.1vw, 1.02rem); font-weight: 300; color: rgba(255, 255, 255, .86); line-height: 1.65; }
-.hero-cta { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: clamp(1.6rem, 4vh, 2.4rem); }
+.hero-texto .lead { margin-top: clamp(1rem, calc(2.4 * var(--vh)), 1.5rem); max-width: 38ch; font-size: clamp(.92rem, 1.1vw, 1.02rem); font-weight: 300; color: rgba(255, 255, 255, .86); line-height: 1.65; }
+.hero-cta { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: clamp(1.6rem, calc(4 * var(--vh)), 2.4rem); }
 .hero-cta .btn { padding: 1rem 1.9rem; border-radius: 4px; font-size: 1rem; font-weight: 500; }
 .hero-cta .btn-primary { background: transparent; border: 1px solid rgba(255, 255, 255, .7); box-shadow: none; color: #fff; }
 .hero-cta .btn-ghost { border-color: transparent; background: rgba(0, 0, 0, .28); }
 
 @media (max-width: 960px) {
-  .hero { padding: calc(var(--nav-h) + clamp(1.4rem, 6vh, 2.6rem)) 0 clamp(3rem, 8vh, 4.5rem); }
+  .hero { padding: calc(var(--nav-h) + clamp(1.4rem, calc(6 * var(--vh)), 2.6rem)) 0 clamp(3rem, calc(8 * var(--vh)), 4.5rem); }
   /* o título e a frase ficam no alto; os botões descem para perto da margem de baixo da primeira tela */
-  .hero-grade { align-items: stretch; grid-template-rows: minmax(0, 1fr); min-height: calc(100svh - var(--nav-h) - clamp(1.4rem, 6vh, 2.6rem) - clamp(3rem, 8vh, 4.5rem)); }
+  .hero-grade { align-items: stretch; grid-template-rows: minmax(0, 1fr); min-height: calc(calc(100 * var(--vh)) - var(--nav-h) - clamp(1.4rem, calc(6 * var(--vh)), 2.6rem) - clamp(3rem, calc(8 * var(--vh)), 4.5rem)); }
   .hero-texto { max-width: 22rem; margin-inline: auto; text-align: center; display: flex; flex-direction: column; width: 100%; }
   /* os botões vêm depois do texto, no fluxo: com altura sobrando, a frase empurra os botões para o fundo da tela; em celular
      baixo (ou com as barras do navegador à mostra) eles só descem até onde o texto acaba, sem nunca cobrir a frase.

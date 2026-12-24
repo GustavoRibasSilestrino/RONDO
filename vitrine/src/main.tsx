@@ -35,10 +35,14 @@ import "./styles/nav-vidro.css";   // a barra de cima em vidro líquido (2026-12
 import "./styles/limpo.css";   // o site limpo (2026-12-21): por último, por cima de tudo
 import "./styles/parado.css";   // sem movimento de entrada nem efeitos nos botões (2026-12-21): o último de todos
 import { acordarServidor } from "./lib/api";
+import { pararAlturaDaTela } from "./lib/alturaTela";
 
 /* sem zoom de pinça: o Safari do iPhone ignora o user-scalable=no do index.html, mas respeita cancelar o gesto
    (esses eventos só existem no Safari) */
 for (const ev of ["gesturestart", "gesturechange"]) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+
+/* a altura da tela parada no celular: a barra do navegador que some ao descer não dá mais zoom nas telas */
+pararAlturaDaTela();
 
 /* não existe mais loja no site (saiu em 2026-12-21, pedido do dono): quem abrir um link antigo de /loja cai na página principal */
 const naLoja = /^\/loja\/?$/.test(location.pathname);
