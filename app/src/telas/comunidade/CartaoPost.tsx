@@ -127,6 +127,7 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
   );
 
   /* a curtida: o lança-confete e o número ao lado; verde quando é sua */
+  const verde = cores.tinta === '255,255,255' ? '#22c55e' : cores.acao;
   const curtir = (
     <View style={{ zIndex: 2 }}>
       <Pressable
@@ -134,10 +135,10 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
         onPress={alternarCheers} style={st.acao}
       >
         <Animated.View style={{ transform: [{ scale: pop }] }}>
-          <Icone nome="confete" tamanho={20} cor={curtiu ? cores.destaque : cores.texto2} espessura={curtiu ? 2 : 1.7} />
+          <Icone nome={curtiu ? 'confeteSolto' : 'confete'} tamanho={20} cor={curtiu ? verde : cores.texto2} espessura={curtiu ? 2 : 1.7} />
           <Confete disparo={disparo} />
         </Animated.View>
-        {cheers > 0 ? <T tam={13} peso={curtiu ? '500' : '300'} cor={curtiu ? cores.destaque : cores.texto2}>{cheers}</T> : null}
+        {cheers > 0 ? <T tam={13} peso={curtiu ? '500' : '300'} cor={curtiu ? verde : cores.texto2}>{cheers}</T> : null}
       </Pressable>
     </View>
   );

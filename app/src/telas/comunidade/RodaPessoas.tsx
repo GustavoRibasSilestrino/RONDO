@@ -5,12 +5,11 @@
    - a lupa à direita procura (no servidor, em toda a lista), e só os discos de quem foi achado aparecem;
    - no pé, o @, o Seguir e uma régua de traços que mostra em que ponto da lista a pessoa está (tocar nela pula para lá).
    Tudo anda só com o dedo: nada se mexe sozinho. Para quem pede menos movimento no aparelho, os discos não giram. */
-import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type GestureResponderEvent } from 'react-native';
+import { Animated, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type GestureResponderEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { lerSeguidores, lerSeguindo, type Pessoa } from '../../api/social';
-import { FundoVidro, temaEscuro } from '../../componentes/FundoVidro';
+import { FundoTela, temaEscuro } from '../../componentes/FundoTela';
 import { BotaoFechar } from '../../componentes/Janela';
 import { Botao, T } from '../../componentes/Ui';
 import { useLista } from '../../estado/lista';
@@ -102,14 +101,7 @@ function Conteudo({ alvo, aoFechar, aoAbrir }: { alvo: Alvo; aoFechar: () => voi
 
   return (
     <View accessibilityViewIsModal style={StyleSheet.absoluteFill}>
-      <FundoVidro />
-      {/* a cor da foto do meio, bem borrada, tingindo a tela: troca aos poucos, junto com a rolagem */}
-      {[i0 - 1, i0, i0 + 1].map((i) => (gente[i]?.foto ? (
-        <Animated.View key={gente[i].id} pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden', opacity: y.interpolate({ inputRange: [(i - 1) * PASSO, i * PASSO, (i + 1) * PASSO], outputRange: [0, temaEscuro() ? 0.24 : 0.26, 0], extrapolate: 'clamp' }) }]}>
-          <Image source={{ uri: gente[i].foto! }} blurRadius={web ? 14 : 30} resizeMode="cover" accessibilityIgnoresInvertColors style={{ position: 'absolute', left: '37.5%', top: '37.5%', width: '25%', height: '25%', transform: [{ scale: 5 }] }} />
-        </Animated.View>
-      ) : null))}
-      <LinearGradient pointerEvents="none" colors={temaEscuro() ? ['rgba(4,5,4,0.75)', 'rgba(4,5,4,0.12)', 'rgba(4,5,4,0.12)', 'rgba(4,5,4,0.86)'] : ['rgba(246,248,246,0.75)', 'rgba(246,248,246,0.2)', 'rgba(246,248,246,0.2)', 'rgba(246,248,246,0.9)']} locations={[0, 0.3, 0.6, 1]} style={StyleSheet.absoluteFill} />
+      <FundoTela />
 
       <View style={[st.topo, { marginTop: insets.top }]}>
         <BotaoFechar icone="voltar" rotulo="Voltar para o perfil" aoPressionar={aoFechar} />
@@ -133,7 +125,7 @@ function Conteudo({ alvo, aoFechar, aoAbrir }: { alvo: Alvo; aoFechar: () => voi
                     }}>
                       <View style={[st.disco, { borderRadius: disco / 2 }]}>
                         <Avatar nome={p.nome} voce={p.voce} tamanho={disco} foto={p.foto ?? undefined} />
-                        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: temaEscuro() ? '#050805' : '#eef2ee', opacity: quando(i, SOMBRA) }]} />
+                        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: temaEscuro() ? '#000000' : '#ffffff', opacity: quando(i, SOMBRA) }]} />
                       </View>
                     </Animated.View>
                   );

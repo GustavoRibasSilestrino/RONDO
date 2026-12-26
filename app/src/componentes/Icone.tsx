@@ -5,11 +5,11 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { ChamaJoia } from './ChamaJoia';
 
 type Primitiva =
-  | { t: 'p'; d: string }
+  | { t: 'p'; d: string; cheio?: boolean }
   | { t: 'c'; cx: number; cy: number; r: number }
   | { t: 'r'; x: number; y: number; w: number; h: number; rx?: number };
 
-const p = (d: string): Primitiva => ({ t: 'p', d });
+const p = (d: string, cheio?: boolean): Primitiva => ({ t: 'p', d, cheio });
 const c = (cx: number, cy: number, r: number): Primitiva => ({ t: 'c', cx, cy, r });
 const r = (x: number, y: number, w: number, h: number, rx?: number): Primitiva => ({ t: 'r', x, y, w, h, rx });
 
@@ -59,8 +59,10 @@ const ICONES = {
   calca: [p('M7 4h10l1.2 16h-4.4L12 10.5 10.2 20H5.8z'), p('M6.7 7.5h10.6')],
   tenis: [p('M3.5 8.5c1.6 1 3.3.9 4.8-.3l1-.8 3.6 3.9c.7.8 1.6 1.2 2.6 1.4l2.7.5c1.6.3 2.8 1.6 2.8 3.2V17H3.5z'), p('M3.5 14.4H21M11 9.8l-1.5 1.3M12.9 11.8l-1.4 1.2')],
   trofeu: [p('M8 4h8v5a4 4 0 0 1-8 0z'), p('M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7')],
-  /* a curtida: o lança-confete (2026-12-26) */
+  /* a curtida: o lança-confete (2026-12-26). Depois de curtir é o confeteSolto, só o cone, cheio e maior: os papeizinhos voaram
+     (Confete.tsx) e não ficam parados em volta do símbolo (pedido do dono) */
   confete: [p('M5.8 11.3 2 22l10.7-3.8'), p('M11 13c1.9 1.9 2.8 4.2 2 5s-3.1-.1-5-2-2.8-4.2-2-5 3.1.1 5 2z'), p('M14 10l.2-1.1c.2-.8.9-1.4 1.8-1.4h.4c.9 0 1.5-.8 1.4-1.6A2.9 2.9 0 0 1 19.8 2.8L22 2'), p('M17 15h.4c.7 0 1.3-.5 1.4-1.2.2-.9 1.1-1.5 2-1.1l.8.3'), p('M9 7v-.8c0-.7.5-1.3 1.2-1.4.9-.2 1.5-1.1 1.1-2L11 2'), p('M4 3h.01M22 8h.01M15 2h.01M22 20h.01')],
+  confeteSolto: [p('M8 6.3 3 20.5l14.1-5.1c-4.3-1-8.1-4.8-9.1-9.1z', true), p('M15.6 7.9c2.7 2.7 3.9 5.9 2.8 7s-4.3-.1-7-2.8-3.9-5.9-2.8-7 4.3.1 7 2.8z')],
   divulgar: [p('M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z'), p('M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14'), p('M8 6v8')],
   calendario: [r(4, 5, 16, 15, 3), p('M8 3v4M16 3v4M4 10h16')],
   upload: [p('M12 16V4M7.5 8.5 12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15')],
@@ -100,7 +102,7 @@ export function Icone({ nome, tamanho = 22, cor = '#ffffff', espessura = 1.7 }: 
   return (
     <Svg width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="none" stroke={cor} strokeWidth={espessura} strokeLinecap="round" strokeLinejoin="round">
       {ICONES[nome].map((it, i) => {
-        if (it.t === 'p') return <Path key={i} d={it.d} />;
+        if (it.t === 'p') return <Path key={i} d={it.d} fill={it.cheio ? cor : 'none'} />;
         if (it.t === 'c') return <Circle key={i} cx={it.cx} cy={it.cy} r={it.r} />;
         return <Rect key={i} x={it.x} y={it.y} width={it.w} height={it.h} rx={it.rx} />;
       })}

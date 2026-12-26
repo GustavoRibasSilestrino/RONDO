@@ -1,4 +1,4 @@
-/* O aviso de nível novo: aparece quando a conta sobe de nível, em tela inteira sobre a aba (o vidro preto de FundoVidro.tsx), com o
+/* O aviso de nível novo: aparece quando a conta sobe de nível, em tela inteira sobre a aba (o preto de FundoTela.tsx), com o
    número grande e fino e o que ele liberou. Se houver uma janela aberta (o resumo do treino que acabou de dar o nível), espera ela
    fechar; por isso não usa a Janela, que se contaria como aberta. */
 import React, { useEffect, useState } from 'react';
@@ -11,7 +11,7 @@ import { nivelDe, xpTotal } from '../lib/nivel';
 import { adicionar } from '../lib/notificacoes';
 import { cores, estilos } from '../tema';
 import { BotaoLargo } from './BotaoLargo';
-import { FundoVidro } from './FundoVidro';
+import { FundoTela } from './FundoTela';
 import { T } from './Ui';
 
 export function AvisoNivel() {
@@ -44,7 +44,7 @@ export function AvisoNivel() {
 
   return (
     <View style={st.tela} accessibilityViewIsModal>
-      <FundoVidro />
+      <FundoTela />
       <ScrollView contentContainerStyle={[st.miolo, { paddingTop: insets.top + 32 }]} showsVerticalScrollIndicator={false}>
         <T tam={17} centro cor={cores.texto2}>Você subiu de nível</T>
         <T tam={148} peso="200" centro style={{ lineHeight: 168 }}>{mostrar.para}</T>

@@ -208,6 +208,9 @@ export const FONTE: Record<PesoFonte, string> = {
   '500': 'Poppins_600SemiBold',
 };
 
+/* a letra escrita à mão, de caneta marcador: só na tela do plano PRO (2026-12-26, pedido do dono). Um peso só, sem o sinal de % */
+export const FONTE_MAO = 'CoveredByYourGrace_400Regular';
+
 /* o cursor em cima de um botão (pedido do dono, 2026-11-16): ele só fica cinza, na hora, sem zoom nem animação.
    O mesmo cinza dos botões do site (vitrine/src/styles/botoes.css). */
 export const CINZA_SOBRE: { backgroundColor: string; borderColor: string } = { backgroundColor: '#393939', borderColor: '#5a5a5a' };

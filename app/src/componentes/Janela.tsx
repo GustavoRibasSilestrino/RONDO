@@ -1,5 +1,5 @@
 /* A tela que abre POR CIMA da aba em que a pessoa está (desde 2026-12-26, pedido do dono: nada de pop-up no meio da tela). Ocupa a
-   tela inteira com o vidro preto embaçado e a luz verde nas laterais (FundoVidro.tsx), sem trocar de aba: o X (ou o voltar do
+   tela inteira em preto sólido (FundoTela.tsx), sem trocar de aba: o X (ou o voltar do
    Android, ou o Esc no computador) devolve a pessoa ao mesmo lugar.
    Serve para tudo o que antes era uma janelinha: editar o perfil, montar e abrir um treino, criar clube e desafio, marcar alguém,
    o calendário, as confirmações.
@@ -16,7 +16,7 @@ import { contarJanela } from '../lib/janelas';
 import { useMovimentoReduzido } from '../lib/movimento';
 import { useTecladoWeb } from '../lib/teclado';
 import { cores, estilos } from '../tema';
-import { FundoVidro } from './FundoVidro';
+import { FundoTela } from './FundoTela';
 import { Icone, type NomeIcone } from './Icone';
 import { T } from './Ui';
 
@@ -49,7 +49,7 @@ export function Janela({ aberta, aoFechar, titulo, subtitulo, rodape, centro, ac
   return (
     <Modal visible={visivel} transparent animationType="none" onRequestClose={aoFechar} statusBarTranslucent>
       <Animated.View accessibilityViewIsModal style={[StyleSheet.absoluteFill, { opacity: v }]}>
-        <FundoVidro />
+        <FundoTela />
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[st.area, { paddingTop: insets.top }, comTeclado ? { top: vista.topo, bottom: vista.base } : null]}>
           <View style={[st.coluna, st.topo]}>
             <View style={st.lado}>{acao ? fechar : null}</View>

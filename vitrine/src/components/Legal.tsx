@@ -139,6 +139,7 @@ function Privacidade() {
       </p>
 
       <h3>Pagamentos e divulgação</h3>
+      <p>A divulgação paga ainda não está à venda, e nenhum pagamento é feito no RONDO hoje. Quando ela abrir, vai valer o seguinte:</p>
       <ul>
         <li>
           <b>Pagamento da divulgação:</b> quem cobra é a <b>Stripe</b>. O número do cartão vai direto para ela e nunca passa pelo nosso
@@ -320,7 +321,7 @@ function Termos() {
       </p>
 
       <h2>7. O seu personal e planos pagos</h2>
-      <p>O app é gratuito. A única coisa à venda hoje é a divulgação de uma publicação, explicada abaixo.</p>
+      <p>O app é gratuito, e hoje não há nada à venda nele.</p>
       <h3>O seu personal</h3>
       <ul>
         <li>
@@ -330,6 +331,9 @@ function Termos() {
         <li><b>Se a conta for apagada ou banida:</b> o personal e as roupas saem junto com a conta.</li>
       </ul>
       <h3 id="divulgacao">Divulgação paga de uma publicação</h3>
+      <p className="legal-destaque">
+        Ainda não está à venda. O app já mostra como vai ser, e estas são as regras que vão valer quando ela abrir.
+      </p>
       <ul>
         <li>
           <b>O que é:</b> você paga para uma publicação sua aparecer no Explorar de quem usa o RONDO, pelo número de dias escolhido.
@@ -401,6 +405,9 @@ function Reembolso() {
   return (
     <Pagina titulo="Cancelamento e reembolso">
       <h2>Divulgação paga de uma publicação</h2>
+      <p className="legal-destaque">
+        Ainda não está à venda. Estas são as regras que vão valer quando ela abrir.
+      </p>
       <p>O preço mostrado antes de pagar é o preço final. É cobrado uma vez só, sem renovação.</p>
       <ul>
         <li><b>Desistência:</b> em até 7 dias da compra, com a divulgação ainda no ar, você recebe o valor total de volta, e ela sai do Explorar na hora.</li>
@@ -437,7 +444,7 @@ const SUBOPERADORES = [
   { nome: "Render", faz: "Servidor da API (processa as requisições do app e do site)", onde: "Estados Unidos (Oregon)", dpa: "https://render.com/dpa" },
   { nome: "Vercel", faz: "Hospedagem do site e da versão web do app", onde: "Estados Unidos e rede global de entrega", dpa: "https://vercel.com/legal/dpa" },
   { nome: "Brevo", faz: "Envia os e-mails automáticos do RONDO, como o código de recuperação de senha e o aviso das mensagens do suporte", onde: "França e Bélgica (União Europeia)", dpa: "https://www.brevo.com/legal/termsofuse/#appendix-3-data-processing-agreement-dpa" },
-  { nome: "Stripe", faz: "Cobra a divulgação paga: recebe os dados do cartão ou do Pix e o e-mail da compra", onde: "Estados Unidos e outros países", dpa: "https://stripe.com/legal/dpa" },
+  { nome: "Stripe", faz: "Ainda não recebe nenhum dado. Quando a divulgação paga abrir, vai cobrar por ela: recebe os dados do cartão ou do Pix e o e-mail da compra", onde: "Estados Unidos e outros países", dpa: "https://stripe.com/legal/dpa" },
   { nome: "Google (Gmail)", faz: "Recebe os e-mails que você manda para o nosso contato e as mensagens do suporte do site", onde: "Estados Unidos e outros países", dpa: "https://policies.google.com/privacy" },
 ];
 
@@ -479,6 +486,7 @@ function Licencas() {
       <ul>
         <li>Bricolage Grotesque, de Mathieu Triay: SIL Open Font License 1.1.</li>
         <li>Poppins, da Indian Type Foundry (no app): SIL Open Font License 1.1.</li>
+        <li>Covered By Your Grace, de Kimberly Geswein (no app): SIL Open Font License 1.1.</li>
       </ul>
       <h2>Bibliotecas do site e do app</h2>
       <ul>

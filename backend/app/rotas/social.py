@@ -2,7 +2,7 @@
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import case, delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.banco import obter_sessao
@@ -12,7 +12,7 @@ from app.esquemas_social import (
     ComentarioIn, ComentarioOut, NotificacaoOut, PaginaComentarios, PaginaNotificacoes, PaginaPosts, PostIn,
     PostOut, RankingItem, RankingOut, ResumoOut,
 )
-from app.modelos import Clube, Comentario, Curtida, Divulgacao, Membro, Notificacao, PontosSemana, Post, Seguidor, Usuario
+from app.modelos import Clube, Comentario, Curtida, DadoUsuario, Divulgacao, Membro, Notificacao, PontosSemana, Post, Seguidor, Usuario
 from app.servicos import conta as servico_conta
 from app.servicos import divulgacao as servico_divulgacao
 from app.servicos import penalidades
@@ -224,20 +224,25 @@ def listar_notificacoes(
 
 @router.get("/ranking", response_model=RankingOut)
 def ranking(usuario: Usuario = Depends(usuario_atual), sessao: Session = Depends(obter_sessao)):
-    """O ranking da semana: a pessoa e quem ela segue, por pontos de constância. Só entra quem já pontuou (ninguém aparece com zero)."""
+    """O ranking da semana: a pessoa e todo mundo que ela segue, por pontos de constância. Quem ainda não pontuou entra com zero, para a
+    comparação aparecer sozinha (2026-12-26, pedido do dono). Só fica de fora quem desligou "Aparecer no ranking"."""
     sigo = select(Seguidor.seguido_id).where(Seguidor.seguidor_id == usuario.id)
-    linhas = list(sessao.scalars(
-        select(PontosSemana)
-        .join(Usuario, Usuario.id == PontosSemana.usuario_id)
-        .where(
-            PontosSemana.semana == segunda_feira(), PontosSemana.pontos > 0, Usuario.banido.is_(False),
-            or_(PontosSemana.usuario_id == usuario.id, PontosSemana.usuario_id.in_(sigo)), PontosSemana.usuario_id.not_in(bloqueados(usuario.id)),
-        )
-        .order_by(PontosSemana.pontos.desc(), PontosSemana.usuario_id)
+    dela = or_(Usuario.id == usuario.id, Usuario.id.in_(sigo))
+    # a escolha fica nos dados do app de cada um, e daqui sai só ela (o Postgres devolve True; o SQLite dos testes, 1)
+    escolhas = sessao.execute(
+        select(DadoUsuario.usuario_id, DadoUsuario.valor["foraDoRanking"]).join(Usuario, Usuario.id == DadoUsuario.usuario_id).where(DadoUsuario.chave == "perfil", dela)
+    )
+    fora = [uid for uid, saiu in escolhas if saiu in (True, 1)]
+    pontos = case((PontosSemana.semana == segunda_feira(), PontosSemana.pontos), else_=0)
+    linhas = sessao.execute(
+        select(Usuario.id, pontos)
+        .outerjoin(PontosSemana, PontosSemana.usuario_id == Usuario.id)
+        .where(Usuario.banido.is_(False), dela, Usuario.id.not_in(bloqueados(usuario.id)), Usuario.id.not_in(fora))
+        .order_by(pontos.desc(), Usuario.id)
         .limit(50)
-    ))
-    pessoas = pessoas_out(sessao, usuario.id, {x.usuario_id for x in linhas})
-    return RankingOut(itens=[RankingItem(pessoa=pessoas[x.usuario_id], pontos=x.pontos) for x in linhas])
+    ).all()
+    pessoas = pessoas_out(sessao, usuario.id, {uid for uid, _ in linhas})
+    return RankingOut(itens=[RankingItem(pessoa=pessoas[uid], pontos=n) for uid, n in linhas])
 
 
 @router.post("/notificacoes/lidas", response_model=StatusOut)

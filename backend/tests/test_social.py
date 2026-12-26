@@ -2,11 +2,15 @@ import os
 
 os.environ["DATABASE_URL"] = "sqlite://"  # memória; precisa vir antes de importar o app
 
+from datetime import date
+
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import update
 
-from app.banco import Base, engine
+from app.banco import Base, Sessao, engine
 from app.main import app
+from app.modelos import PontosSemana
 
 
 @pytest.fixture()
@@ -144,17 +148,28 @@ def test_ranking_da_semana(cliente):
     ib = id_de(cliente, a, "Bia")
     pontuar = lambda h, n: cliente.put("/me/dados", json={"itens": {"agua": {}}, "pontos_semana": n}, headers=h).status_code
     ver = lambda h: [(x["pessoa"]["nome"], x["pontos"]) for x in cliente.get("/social/ranking", headers=h).json()["itens"]]
-    assert ver(a) == []
+    assert ver(a) == [("Ana", 0)]
     assert pontuar(a, 20) == 200 and pontuar(b, 45) == 200 and pontuar(c, 60) == 200
     assert ver(a) == [("Ana", 20)]                                  # só quem a pessoa segue entra
     cliente.put(f"/pessoas/{ib}/seguir", headers=a)
     assert ver(a) == [("Bia", 45), ("Ana", 20)] and ver(b) == [("Bia", 45)]
-    # sem o campo não muda; com zero não aparece; nulo tira do ranking; e ninguém passa do que dá para somar na semana
+    # quem a pessoa segue entra sozinho, mesmo sem ter pontuado, e os pontos de outra semana não valem nesta
+    cliente.put(f"/pessoas/{id_de(cliente, a, 'Caio')}/seguir", headers=a)
+    with Sessao() as s:
+        s.execute(update(PontosSemana).where(PontosSemana.pontos == 60).values(semana=date(2026, 1, 5)))
+        s.commit()
+    assert ver(a) == [("Bia", 45), ("Ana", 20), ("Caio", 0)]
+    cliente.delete(f"/pessoas/{id_de(cliente, a, 'Caio')}/seguir", headers=a)
+    # sem o campo não muda; com zero fica no fim; e ninguém passa do que dá para somar na semana
     assert cliente.put("/me/dados", json={"itens": {"agua": {}}}, headers=b).status_code == 200 and ver(b) == [("Bia", 45)]
-    assert pontuar(b, 0) == 200 and ver(a) == [("Ana", 20)]
+    assert pontuar(b, 0) == 200 and ver(a) == [("Ana", 20), ("Bia", 0)]
     assert pontuar(b, 1000) == 200 and ver(b)[0][1] <= 455
     assert [x["pontos"] for x in cliente.get("/me/exportar", headers=a).json()["pontos_da_semana"]] == [20]
-    assert pontuar(b, None) == 200 and ver(b) == [] and ver(a) == [("Ana", 20)]
+    # quem desligou "Aparecer no ranking" some da lista dos outros, e um valor estranho no lugar da escolha não quebra nada
+    sair = lambda v, n: cliente.put("/me/dados", json={"itens": {"perfil": {"foraDoRanking": v}}, "pontos_semana": n}, headers=b).status_code
+    assert sair(True, None) == 200 and ver(b) == [] and ver(a) == [("Ana", 20)]
+    assert sair("abc", 10) == 200 and ver(a) == [("Ana", 20), ("Bia", 10)]
+    assert sair(False, 30) == 200 and ver(a) == [("Bia", 30), ("Ana", 20)]
 
 
 def test_paginacao_do_feed(cliente):

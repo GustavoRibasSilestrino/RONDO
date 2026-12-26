@@ -41,11 +41,17 @@ def test_fechada_so_o_dono_testa(cliente, stripe, monkeypatch):
     ana, dono = _conta(cliente), _conta(cliente, "dono@x.com", dono=True)
     da_ana, do_dono = _publicar(cliente, ana), _publicar(cliente, dono)
     e = cliente.get("/divulgacao", headers=ana).json()
-    assert (e["aparece"], e["pode"]) == (False, False)
+    assert (e["aparece"], e["pode"]) == (True, False)   # vê a tela, mas não paga
     assert cliente.post("/divulgacao/checkout", json={"post_id": da_ana, "dias": 7}, headers=ana).status_code == 403
     e = cliente.get("/divulgacao", headers=dono).json()
     assert (e["aparece"], e["pode"], e["teste"]) == (True, True, True)
     assert cliente.post("/divulgacao/checkout", json={"post_id": do_dono, "dias": 7}, headers=dono).status_code == 201
+    # com a chave de verdade e ainda fechada, ninguém paga, nem o dono
+    with monkeypatch.context() as m:
+        m.setattr(config(), "stripe_secret_key", "sk_live_simulada")
+        for quem, post in ((ana, da_ana), (dono, do_dono)):
+            assert cliente.get("/divulgacao", headers=quem).json()["pode"] is False
+            assert cliente.post("/divulgacao/checkout", json={"post_id": post, "dias": 7}, headers=quem).status_code == 403
     # aberta com a chave de TESTE: cartão de teste não pode pôr anúncio de graça no ar, então segue só o dono
     monkeypatch.setattr(servico, "ABERTA", True)
     assert cliente.post("/divulgacao/checkout", json={"post_id": da_ana, "dias": 7}, headers=ana).status_code == 403

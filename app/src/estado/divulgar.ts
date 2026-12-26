@@ -1,5 +1,5 @@
 /* A tela de divulgar é uma só, montada no App.tsx, e abre de qualquer lugar: dos três pontinhos de uma publicação sua ou do menu do
-   perfil. Aqui fica o que está aberto e se esta conta vê a opção (o servidor decide).
+   perfil. Aqui fica o que está aberto e se a opção aparece (o servidor decide).
    Só no navegador: as lojas de aplicativos exigem que anúncio dentro do app instalado seja vendido pela compra delas. */
 import { useEffect, useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';

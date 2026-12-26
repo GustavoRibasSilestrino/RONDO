@@ -34,8 +34,8 @@ class DivulgacaoOut(BaseModel):
 
 
 class EstadoOut(BaseModel):
-    aparece: bool       # o app mostra a opção de divulgar para esta conta
-    pode: bool          # dá para pagar agora
+    aparece: bool       # o app mostra a opção de divulgar. Todo mundo vê (2026-12-26, pedido do dono: por enquanto só o visual)
+    pode: bool          # dá para pagar agora; sem isso, o botão diz "Em breve"
     teste: bool         # com a chave de teste da Stripe: nada é cobrado
     planos: list[PlanoOut]
     minhas: list[DivulgacaoOut]
@@ -65,7 +65,7 @@ def estado(usuario: Usuario = Depends(usuario_atual), sessao: Session = Depends(
     ).all()
     posts = {p.id: p for p in montar_posts(sessao, usuario.id, list({p.id: p for _, p in validas}.values()))}
     return EstadoOut(
-        aparece=servico.ABERTA or usuario.papel == "dono", pode=pagamento.pode_divulgar(usuario.papel), teste=pagamento.modo_teste(),
+        aparece=True, pode=pagamento.pode_divulgar(usuario.papel), teste=pagamento.modo_teste(),
         planos=[PlanoOut(dias=d, valor=v) for d, v in servico.PLANOS.items()],
         minhas=[DivulgacaoOut(
             id=d.id, pedido=d.pedido_id, post=posts[p.id], dias=d.dias, situacao=_situacao(d),

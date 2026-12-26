@@ -152,7 +152,6 @@ export function Social({ modo, ir, buscaAberta, aoFecharBusca, cabecalho, aoOpco
     }
   };
 
-  const [buscaPessoas, setBuscaPessoas] = useState(false);   // a busca aberta pelo pódio do ranking
   const abrirCompositor = (grupo: number | null) => setCompor({ aberto: true, grupo });
   const criarClube = (cat?: CategoriaClube) => { setTipoNovo(cat ?? 'treino'); setCriando(true); };
   /* o alto da Comunidade: as opções, a lupa e o filtro à esquerda e a sua foto à direita; por cima da capa do clube ou na tela */
@@ -224,7 +223,7 @@ export function Social({ modo, ir, buscaAberta, aoFecharBusca, cabecalho, aoOpco
               <Desafios criando={criandoDesafio} aoCriando={setCriandoDesafio} buscando={buscandoPasta && aba === 'desafios'} filtro={filtro} />
             </View>
             {aba === 'ranking' ? (
-              <View style={{ marginTop: 14 }}><Ranking aoAbrirPerfil={abrirPerfil} aoBuscar={() => setBuscaPessoas(true)} /></View>
+              <View style={{ marginTop: 14 }}><Ranking aoAbrirPerfil={abrirPerfil} /></View>
             ) : null}
             {/* o espaço da pílula das seções, para ela não cobrir o fim da lista */}
             <View style={{ height: 84 }} />
@@ -233,7 +232,7 @@ export function Social({ modo, ir, buscaAberta, aoFecharBusca, cabecalho, aoOpco
 
         <Compositor aberto={compor.aberto} aoFechar={() => setCompor((c) => ({ ...c, aberto: false }))} grupoInicial={compor.grupo} />
         <CriarGrupo categoriaInicial={tipoNovo} aberto={criando} aoFechar={() => setCriando(false)} aoCriar={(id) => { setCriando(false); setAba('grupos'); setGrupoAberto(id); }} />
-        <BuscaUsuarios aberto={buscaAberta || buscaPessoas} aoFechar={() => { setBuscaPessoas(false); aoFecharBusca(); }} aoAbrirPerfil={(id) => setPerfilAberto(id)} />
+        <BuscaUsuarios aberto={buscaAberta} aoFechar={aoFecharBusca} aoAbrirPerfil={(id) => setPerfilAberto(id)} />
         <PerfilPessoa id={perfilAberto} aoFechar={() => setPerfilAberto(null)} aoAbrirMidia={abrirMidia} aoAbrirClube={(cid) => { setPerfilAberto(null); setGrupoAberto(cid); }} />
         <VisorMidia itens={visor?.itens ?? []} inicio={visor ? visor.indice : null} aoFechar={() => setVisor(null)} />
       </Tela>

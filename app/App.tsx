@@ -1,6 +1,7 @@
 /* RONDO: o app. Duas coisas: entrar com a conta e a parte funcional (treino, dieta, evolução...).
    No alto, a barra transparente com o nome RONDO só no Feed (nas outras abas, a sua foto e as funções de cada uma); no pé, uma barra
    de vidro escuro com todas as abas à vista. */
+import { CoveredByYourGrace_400Regular } from '@expo-google-fonts/covered-by-your-grace';
 import { Poppins_300Light, Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, useFonts } from '@expo-google-fonts/poppins';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useRef, useState } from 'react';
@@ -77,6 +78,7 @@ function Raiz() {
   const [voltandoALoja, setVoltandoALoja] = useState(false);
   const [fontes] = useFonts({ Poppins_300Light, Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold });
   const pronto = dadosProntos && fontes;   // espera a fonte, para o texto não aparecer trocado
+  useFonts({ CoveredByYourGrace_400Regular });   // a letra à mão do plano PRO vem junto, mas ninguém espera por ela
   /* no navegador, a tela de carregamento (preta, com o RONDIN, de public/index.html) some quando a primeira tela está pronta */
   useEffect(() => { if (pronto) tirarCarregando(); }, [pronto]);
   const [tela, setTela] = useState(INICIO);

@@ -6,7 +6,7 @@ marcada como "Patrocinado". O dinheiro vai para a conta da Stripe do dono, como 
 - Aparece uma por vez, na primeira página do Explorar, sorteada entre as que estão no ar. Não usa nenhum dado de quem vê
   para escolher (a política de privacidade promete isso), e quem vê pode denunciar e bloquear, como em qualquer publicação.
 - Não fura as regras de quem vê o quê: clube privado, bloqueio e denúncia valem do mesmo jeito (condicao_post_visivel).
-- Fica FECHADA até o dono abrir: DIVULGACAO_ABERTA=true no painel do Render, com a chave de verdade da Stripe. Com a chave de
+- Fica FECHADA até o dono abrir: todo mundo vê a tela, com o botão em "Em breve", e ninguém paga. Para abrir, DIVULGACAO_ABERTA=true no painel do Render, com a chave de verdade da Stripe. Com a chave de
   teste, só a conta do dono compra, para testar o caminho todo sem cobrar."""
 import os
 from datetime import datetime, timedelta, timezone

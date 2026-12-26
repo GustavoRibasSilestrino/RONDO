@@ -1,5 +1,4 @@
 """As luzes do app (assets/luzes), todas no verde da marca:
-- borda.webp: a luz embaçada que entra pelas bordas das telas de vidro preto (componentes/FundoVidro.tsx). Transparente no meio;
 - cartao-1..8.webp: o cartão de cada treino na pilha da aba Treinos (componentes/PilhaTreinos.tsx): a cor no alto e nas bordas, o
   escuro no meio, onde fica o número;
 - concluido.webp: o horizonte de luz da imagem de "treino concluído".
@@ -62,22 +61,6 @@ def cartao(W, H, cor, luz, semente):
     return Image.fromarray((np.clip(cheio ** (1 / 2.2) + g, 0, 1) * 255).round().astype('uint8'))
 
 
-def borda(W, H):
-    """Duas colunas de luz encostadas nas laterais, com a largura variando, e mais nada: o meio fica livre para o texto."""
-    y, x = np.mgrid[0:H, 0:W].astype(float)
-    x, y = x / W, y / H
-    a = np.zeros((H, W))
-    for cx, cy, rx, ry, f in [
-        (-.05, .10, .20, .20, .95), (1.05, .06, .24, .22, 1.0), (.98, -.03, .40, .07, .55), (-.05, .52, .16, .15, .95),
-        (1.05, .55, .19, .17, .95), (-.06, .93, .20, .13, .80), (1.06, .95, .18, .12, .75), (-.05, .30, .10, .30, .55), (1.05, .32, .10, .30, .55),
-    ]:
-        a = 1 - (1 - a) * (1 - f * mancha(x, y, cx, cy, rx, ry, 1.9))
-    # escura e misturada ao preto, para não chamar atenção (pedido do dono): quem aparece é o conteúdo
-    cor = linear('#0d5229') + (linear('#177a3e') - linear('#0d5229')) * np.clip(a - .3, 0, 1)[..., None]
-    rgb = (cor ** (1 / 2.2) * 255).round().astype('uint8')
-    return Image.fromarray(np.dstack([rgb, (a ** 1.25 * 128).round().astype('uint8')]), 'RGBA')
-
-
 # a cor da faixa e a luz das bordas de cada cartão: verdes vizinhos, do musgo ao jade, e um grafite
 CARTOES = [
     ('#137538', '#4ade80'), ('#0e6b63', '#2dd4bf'), ('#466f10', '#a3d94a'), ('#3a4a42', '#9fb8aa'),
@@ -88,6 +71,5 @@ if __name__ == '__main__':
     os.makedirs(SAIDA, exist_ok=True)
     for i, (cor, luz) in enumerate(CARTOES):
         cartao(760, 500, cor, luz, i).save(os.path.join(SAIDA, f'cartao-{i + 1}.webp'), quality=86, method=6)
-    borda(210, 450).save(os.path.join(SAIDA, 'borda.webp'), quality=88, method=6, alpha_quality=92)
     horizonte(840, 528, cx=.5, topo=.50, raio=1.15, cores=VERDE, alcance=.34, foco=.42).save(os.path.join(SAIDA, 'concluido.webp'), quality=90, method=6)
     print({f: os.path.getsize(os.path.join(SAIDA, f)) for f in sorted(os.listdir(SAIDA))})

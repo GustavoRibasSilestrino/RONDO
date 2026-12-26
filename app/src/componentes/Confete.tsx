@@ -1,5 +1,5 @@
 /* A curtida (2026-12-26, pedido do dono: "somente por um confetinho saindo assim, como se fosse o like"): ao curtir, uns papeizinhos
-   saem do lança-confete, abrem, caem um pouco e somem (0,8 s, uma vez só). Quem pede menos movimento no aparelho não vê. */
+   saem do lança-confete, abrem, caem um pouco e SOMEM (0,8 s, uma vez só): nada fica parado em volta do ícone. Quem pede menos movimento no aparelho não vê. */
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import { useMovimentoDoAparelho } from '../lib/movimento';
@@ -23,11 +23,14 @@ export function Confete({ disparo }: { disparo: number }) {
     v.setValue(0);
     const anim = Animated.timing(v, { toValue: 1, duration: 800, easing: Easing.linear, useNativeDriver: Platform.OS !== 'web' });
     anim.start(({ finished }) => { if (finished) setSolto(false); });
-    return () => anim.stop();
+    /* o relógio garante que eles saem da tela mesmo que o aparelho engasgue e a animação não chegue ao fim; interrompida no meio
+       (a publicação saiu da tela, outro toque), somem junto. Papel parado no ar parece travado */
+    const limite = setTimeout(() => setSolto(false), 1000);
+    return () => { clearTimeout(limite); anim.stop(); setSolto(false); };
   }, [disparo, parado, v]);
 
   if (!solto) return null;
-  const pintura = [cores.destaque, '#86efac', cores.texto, '#c9ef7a'];
+  const pintura = ['#22c55e', '#86efac', cores.texto, '#c9ef7a'];
   return (
     <View pointerEvents="none" style={st.origem} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {PAPEIS.map(([angulo, dist, w, h, cor, voltas], i) => {

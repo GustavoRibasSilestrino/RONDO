@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { lerDivulgacao, pagarDivulgacao, verPagamento, type Divulgacao, type EstadoDivulgacao } from '../../api/divulgacao';
 import { lerPostsDaPessoa, type PostSocial } from '../../api/social';
 import { BotaoLargo } from '../../componentes/BotaoLargo';
-import { FundoVidro } from '../../componentes/FundoVidro';
+import { FundoTela } from '../../componentes/FundoTela';
 import { Icone } from '../../componentes/Icone';
 import { ImagemConcluido } from '../../componentes/ImagemConcluido';
 import { BotaoFechar, Janela } from '../../componentes/Janela';
@@ -95,7 +95,7 @@ export function Divulgar() {
                 <T tam={28} peso="200" linhas={1}>{plano ? reais(plano.valor) : ' '}</T>
                 <T tam={13} cor={cores.texto2} linhas={1}>Pagamento único</T>
               </View>
-              <BotaoLargo titulo="Pagar" carregando={abrindo || !dados} desabilitado={!!dados && !dados.pode} aoPressionar={() => { void pagar(); }} style={{ minWidth: 168 }} />
+              <BotaoLargo titulo={dados && !dados.pode ? 'Em breve' : 'Pagar'} carregando={abrindo || !dados} desabilitado={!!dados && !dados.pode} aoPressionar={() => { void pagar(); }} style={{ minWidth: 168 }} />
             </View>
           </View>
         )}
@@ -128,8 +128,8 @@ export function Divulgar() {
         <Pressable accessibilityRole="link" onPress={() => { void Linking.openURL(`${SITE}/termos#divulgacao`); }} hitSlop={8} style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', marginTop: 6 }}>
           <T tam={14} peso="400" cor={cores.destaque2} style={{ textDecorationLine: 'underline' }}>Regras da divulgação</T>
         </Pressable>
-        {dados?.teste ? <T tam={13} cor={cores.texto2} style={{ lineHeight: 19 }}>Modo de teste da Stripe: nada é cobrado, e só a sua conta vê esta tela.</T>
-          : dados && !dados.pode ? <T tam={13} cor={cores.texto2} style={{ lineHeight: 19 }}>O pagamento ainda não está ligado no servidor.</T> : null}
+        {dados?.pode && dados.teste ? <T tam={13} cor={cores.texto2} style={{ lineHeight: 19 }}>Modo de teste da Stripe: nada é cobrado, e só a sua conta consegue pagar.</T>
+          : dados && !dados.pode ? <T tam={14} cor={cores.texto2} style={{ lineHeight: 21 }}>A divulgação ainda não está à venda. Por enquanto, você vê como vai funcionar.</T> : null}
       </Janela>
     );
   }
@@ -237,7 +237,7 @@ function Pagamento({ cobranca, aoTerminar, aoFechar }: { cobranca: Cobranca; aoT
   }, [cobranca]);
   return (
     <View accessibilityViewIsModal style={st.pagamento}>
-      <FundoVidro />
+      <FundoTela />
       <View style={[st.topoPagar, { marginTop: insets.top }]}>
         <BotaoFechar aoPressionar={aoFechar} rotulo="Voltar" icone="voltar" />
         <View accessibilityRole="header" style={{ flex: 1 }}><T tam={17} peso="500" centro>Pagamento</T></View>
