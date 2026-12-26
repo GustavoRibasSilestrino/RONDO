@@ -94,7 +94,7 @@ export function DesafioDetalhe({ desafio: d, aoFechar, aoMudar, aoApagar }: Prop
             <View style={st.meta}>
               <Icone nome="medalha" tamanho={18} cor={cores.destaque2} />
               <View style={{ flex: 1 }}>
-                <T tam={11} peso="400" cor={cores.texto3} style={{ letterSpacing: 1.2 }}>META</T>
+                <T tam={13} cor={cores.texto2}>Meta</T>
                 <T tam={14.5} style={{ marginTop: 2 }}>{d.meta}</T>
               </View>
             </View>
@@ -104,7 +104,7 @@ export function DesafioDetalhe({ desafio: d, aoFechar, aoMudar, aoApagar }: Prop
           <View style={{ marginTop: 18 }}>
             {d.situacao === 'em_breve' ? (
               <>
-                <T tam={11} peso="400" cor={cores.texto3} style={{ letterSpacing: 1.4, marginBottom: 8 }}>COMEÇA EM</T>
+                <T tam={14} cor={cores.texto2} style={{ marginBottom: 8 }}>Começa em</T>
                 <Contagem inicio={d.inicio} />
               </>
             ) : d.situacao === 'em_andamento' ? (

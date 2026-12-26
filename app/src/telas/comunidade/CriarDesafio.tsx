@@ -1,8 +1,7 @@
 /* Criar desafio (desde 2026-11-26): título, descrição, a meta (o que conta para cumprir), o dia de começar, quantos dias dura e a
    cor da capa, com a prévia da capa no topo. Quem cria já participa. O dia de começar vem por atalhos (hoje, amanhã, segunda,
    dia 1º) ou pelas setas, um dia por vez; a duração, por atalhos (7, 14, 21 ou 30 dias) ou pelas setas.
-   Desde 2026-12-04 (pedido do dono: "menos cara de IA, um fundo mais bonito"): a janela tem o fundo em destaque (Janela,
-   `destaque`: um brilho verde no alto, sem paisagem) e a prévia do desafio logo no início (as peças ficam em Formulario.tsx). */
+   Desde 2026-12-26 abre em tela inteira, por cima da aba (Janela), com a prévia do desafio logo no início (as peças ficam em Formulario.tsx). */
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { criarDesafio } from '../../api/social';
@@ -65,7 +64,7 @@ export function CriarDesafio({ aberto, aoFechar, aoCriar }: { aberto: boolean; a
   };
 
   return (
-    <Janela aberta={aberto} aoFechar={aoFechar} titulo="Criar desafio" subtitulo="Chame a galera para um tempo de treino junto." destaque>
+    <Janela aberta={aberto} aoFechar={aoFechar} titulo="Criar desafio" subtitulo="Chame a galera para um tempo de treino junto.">
       <Previa cor={cor} icone="trofeu" foto={fotoCapa.uri} nome={tituloLimpo} vazio="Nome do desafio" resumo={`${periodo(inicio, fim)} · ${dias} ${dias === 1 ? 'dia' : 'dias'}`} />
 
       <View style={{ gap: 12 }}>

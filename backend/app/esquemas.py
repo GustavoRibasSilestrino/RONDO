@@ -215,6 +215,8 @@ class PerfilIn(BaseModel):
 
 class DadosIn(BaseModel):
     itens: dict[str, Any]
+    # os pontos de constância da semana, para o ranking (2026-12-26). Ausente: não muda; nulo: a pessoa não quer aparecer
+    pontos_semana: int | None = Field(default=None, ge=0, le=1000)
 
 
 class DadosOut(BaseModel):

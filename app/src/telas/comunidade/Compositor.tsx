@@ -1,22 +1,23 @@
 /* Nova publicação em tela cheia: Cancelar e Publicar no alto; o destino (feed geral ou um dos seus clubes); um SUBTÍTULO (o
    assunto da publicação, gravado no campo `destaque`) e o texto; logo abaixo, só quatro ferramentas (pedido do dono, 2026-11-18):
-   foto da galeria, câmera, treino (põe no texto o resumo de um treino concluído), refeição (o resumo de uma refeição registrada na
+   foto da galeria, câmera, treino (desde 2026-12-26, anexa a imagem de um treino concluído: ImagemConcluido.tsx), refeição (o resumo de uma refeição registrada na
    Dieta) e @ (busca uma pessoa e põe o @ dela no texto). Embaixo delas, a foto com o mascote (pedido do dono, 2026-12-22): abre a
    câmera com ele em 3D (telas/mascote/FotoComMascote.tsx) e a foto entra na publicação.
    Se a pessoa fechar sem publicar, o rascunho fica guardado até a próxima vez. */
 import React, { useEffect, useState } from 'react';
 import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { buscarPessoas, listarClubes, publicarPost, type Pessoa } from '../../api/social';
+import { listarClubes, publicarPost, type TreinoPost } from '../../api/social';
+import { ImagemConcluido } from '../../componentes/ImagemConcluido';
 import { useAviso } from '../../componentes/Estrutura';
 import { Janela } from '../../componentes/Janela';
 import { Icone } from '../../componentes/Icone';
 import { FOTOS_MASCOTE } from '../../componentes/PalcoMascote';
 import { Botao, T } from '../../componentes/Ui';
-import { volumeDe } from '../../lib/calc';
 import { dataCurta, fmt } from '../../lib/datas';
 import { arrobaDe } from './util';
 import { refeicoesDe } from '../../lib/refeicoes';
+import { treinoDoFeito } from '../../lib/treinoPost';
 import { useLista } from '../../estado/lista';
 import { useLoja } from '../../estado/loja';
 import { useConta } from '../../lib/beneficios';
@@ -27,6 +28,7 @@ import type { Midia } from '../../tipos';
 import { FotoComMascote } from '../mascote/FotoComMascote';
 import { Avatar } from './Avatar';
 import { Miniatura } from './Midia';
+import { EscolherPessoa } from './EscolherPessoa';
 import { DeslizarParaVoltar } from '../../componentes/Deslizar';
 
 const LIMITE_TEXTO = 600;
@@ -47,6 +49,7 @@ export function Compositor({ aberto, aoFechar, grupoInicial, midiaInicial }: { a
   const [escolherRefeicao, setEscolherRefeicao] = useState(false);
   const [comMascote, setComMascote] = useState(false);
   const [midia, setMidia] = useState<Midia[]>([]);
+  const [treino, setTreino] = useState<TreinoPost | null>(null);   // o treino anexado
   const [destino, setDestino] = useState<number | null>(grupoInicial);
   const [origem, setOrigem] = useState<'galeria' | 'camera' | null>(null);   // qual botão está esperando o seletor
   const [erro, setErro] = useState('');
@@ -63,7 +66,7 @@ export function Compositor({ aberto, aoFechar, grupoInicial, midiaInicial }: { a
   /* a foto que já veio pronta (tirada com o mascote, pelo provador ou pelo perfil) */
   useEffect(() => { if (aberto && midiaInicial) setMidia((atual) => (atual.some((m) => m.id === midiaInicial.id) ? atual : [...atual, midiaInicial])); }, [aberto, midiaInicial]);
 
-  const pode = (texto.trim().length > 0 || subtitulo.trim().length > 0 || midia.length > 0) && origem === null && !enviando;
+  const pode = (texto.trim().length > 0 || subtitulo.trim().length > 0 || midia.length > 0 || !!treino) && origem === null && !enviando;
   const { limites } = useConta();
   const MAX_MIDIAS = limites.midias;
   const cheio = midia.length >= MAX_MIDIAS;
@@ -90,15 +93,17 @@ export function Compositor({ aberto, aoFechar, grupoInicial, midiaInicial }: { a
   const descartar = () => {
     removerMidia(midia.map((m) => m.id));
     setMidia([]);
+    setTreino(null);
     setTexto('');
     setSubtitulo('');
     setErro('');
   };
 
-  /* põe um trecho no fim do texto (o resumo do treino, o @ de alguém), sem passar do limite */
+  /* põe um trecho no fim do texto (o resumo da refeição, o @ de alguém), sem passar do limite */
   const acrescentar = (trecho: string, separador: string) =>
     setTexto((t) => (t.trim() ? `${t.replace(/\s+$/, '')}${separador}${trecho}` : trecho).slice(0, LIMITE_TEXTO));
-  const treinos = [...estado.treinos].reverse().slice(0, 8);
+  /* os treinos que dá para compartilhar: só os concluídos, do mais novo para o mais antigo */
+  const feitos = [...estado.treinos].reverse().slice(0, 12).map((t) => ({ chave: String(t.inicio), dia: dataCurta(t.data), treino: treinoDoFeito(t) }));
   /* as refeições registradas nos últimos 7 dias, da mais nova para a mais antiga */
   const refeicoes = Object.keys(estado.refeicoes ?? {}).sort().reverse().slice(0, 7).flatMap((dia) =>
     refeicoesDe(estado).map((r) => {
@@ -106,12 +111,6 @@ export function Compositor({ aberto, aoFechar, grupoInicial, midiaInicial }: { a
       return { dia, nome: r.nome, kcal: lista.reduce((t, x) => t + x.kcal, 0), alimentos: lista.map((x) => x.alimento) };
     }).filter((x) => x.alimentos.length).reverse());
   const resumoRefeicao = (x: (typeof refeicoes)[number]) => `${x.nome}: ${x.alimentos.join(', ')} · ${fmt(x.kcal)} kcal`;
-  const resumoTreino = (t: (typeof treinos)[number]) => {
-    const series = t.exercicios.reduce((n, x) => n + x.series.length, 0);
-    const volume = t.exercicios.reduce((n, x) => n + volumeDe(x.series), 0);
-    const min = Math.max(1, Math.round((t.fim - t.inicio) / 60000));
-    return `${t.nome} · ${series} séries · ${fmt(volume / 1000, 1)} t · ${min} min`;
-  };
 
   const publicar = async () => {
     if (!pode) return;
@@ -120,7 +119,7 @@ export function Compositor({ aberto, aoFechar, grupoInicial, midiaInicial }: { a
     try {
       const enviadas = [];
       for (const m of midia) enviadas.push(await enviarMidia(m));   // sobe as fotos antes, para os outros verem
-      await publicarPost({ texto: texto.trim(), destaque: subtitulo.trim() || undefined, midia: enviadas.length ? enviadas : undefined, clubeId: destino });
+      await publicarPost({ texto: texto.trim(), destaque: subtitulo.trim() || undefined, midia: enviadas.length ? enviadas : undefined, treino, clubeId: destino });
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível publicar agora. Tente de novo.');
       setEnviando(false);
@@ -130,13 +129,14 @@ export function Compositor({ aberto, aoFechar, grupoInicial, midiaInicial }: { a
     setTexto('');
     setSubtitulo('');
     setMidia([]);
+    setTreino(null);
     aoFechar();
     void atualizarSocial(true);
     avisar(destino ? 'Publicado no clube.' : 'Publicado no feed.');
   };
 
   if (!montada && !aberto) return null;
-  const rascunho = texto.length > 0 || subtitulo.length > 0 || midia.length > 0;
+  const rascunho = texto.length > 0 || subtitulo.length > 0 || midia.length > 0 || !!treino;
 
   const botaoFechar = (
     <Pressable accessibilityRole="button" accessibilityLabel="Cancelar e fechar" onPress={aoFechar} hitSlop={10} style={({ pressed }) => [st.cancelar, pressed && { opacity: 0.6 }]}>
@@ -148,7 +148,7 @@ export function Compositor({ aberto, aoFechar, grupoInicial, midiaInicial }: { a
     <>
       <Ferramenta grande={largo} icone="imagem" rotulo="Foto ou vídeo da galeria" ocupado={origem === 'galeria'} desabilitado={cheio || origem === 'camera'} aoTocar={() => adicionar('galeria')} />
       <Ferramenta grande={largo} icone="camera" rotulo="Câmera" ocupado={origem === 'camera'} desabilitado={cheio || origem === 'galeria'} aoTocar={() => adicionar('camera')} />
-      <Ferramenta grande={largo} icone="halter" rotulo="Adicionar um treino" ocupado={false} desabilitado={false} aoTocar={() => { if (treinos.length) setEscolherTreino(true); else avisar('Você ainda não concluiu nenhum treino.'); }} />
+      <Ferramenta grande={largo} icone="halter" rotulo="Compartilhar um treino" ocupado={false} desabilitado={false} aoTocar={() => { if (feitos.length) setEscolherTreino(true); else avisar('Conclua um treino na aba Treinos para compartilhar aqui.'); }} />
       <Ferramenta grande={largo} icone="salada" rotulo="Adicionar uma refeição" ocupado={false} desabilitado={false} aoTocar={() => { if (refeicoes.length) setEscolherRefeicao(true); else avisar('Você ainda não registrou nenhuma refeição na Dieta.'); }} />
       <Ferramenta grande={largo} icone="arroba" rotulo="Marcar alguém" ocupado={false} desabilitado={false} aoTocar={() => setMarcar(true)} />
     </>
@@ -208,6 +208,13 @@ export function Compositor({ aberto, aoFechar, grupoInicial, midiaInicial }: { a
                 <T tam={11.5} mono cor={texto.length > LIMITE_TEXTO - 40 ? cores.alerta : cores.texto3}>{midia.length ? `${midia.length}/${MAX_MIDIAS} mídias · ` : ''}{texto.length}/{LIMITE_TEXTO}</T>
               </View>
 
+              {treino ? (
+                <View style={{ marginBottom: 14, alignSelf: 'flex-start' }}>
+                  <ImagemConcluido treino={treino} />
+                  <Pressable accessibilityRole="button" accessibilityLabel="Tirar o treino da publicação" onPress={() => setTreino(null)} hitSlop={9} style={st.x}><Icone nome="fechar" tamanho={14} cor="#ffffff" /></Pressable>
+                </View>
+              ) : null}
+
               {!cheio ? (
                 <Pressable
                   accessibilityRole="button" accessibilityLabel={estado.personagem ? `Tirar foto com ${estado.personagem.nome}` : 'Tirar foto com o personal'} onPress={() => setComMascote(true)}
@@ -264,16 +271,16 @@ export function Compositor({ aberto, aoFechar, grupoInicial, midiaInicial }: { a
       </View>
       </DeslizarParaVoltar>
 
-      {/* treino: um dos últimos concluídos vira uma linha no texto */}
-      <Janela aberta={escolherTreino} aoFechar={() => setEscolherTreino(false)} titulo="Adicionar um treino">
-        <View style={{ gap: 8, paddingBottom: 4 }}>
-          {treinos.map((t, i) => (
-            <Pressable key={`${t.inicio}-${i}`} accessibilityRole="button" onPress={() => { acrescentar(resumoTreino(t), '\n\n'); setEscolherTreino(false); }} style={({ pressed }) => [st.opcaoTreino, pressed && { opacity: 0.7 }]}>
-              <Icone nome="halter" tamanho={20} cor={cores.texto} />
+      {/* treino: um dos últimos concluídos vira a imagem da publicação */}
+      <Janela aberta={escolherTreino} aoFechar={() => setEscolherTreino(false)} titulo="Treinos concluídos" subtitulo="Escolha um. Na publicação aparece só a imagem de concluído.">
+        <View>
+          {feitos.map((x, i) => (
+            <Pressable key={x.chave} accessibilityRole="button" onPress={() => { setTreino(x.treino); setEscolherTreino(false); }} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.opcaoTreino, i > 0 && st.divisa, (pressed || hovered) && { opacity: 0.7 }]}>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <T tam={15} peso="500" linhas={1}>{t.nome}</T>
-                <T tam={12.5} cor={cores.texto2} linhas={1}>{dataCurta(t.data)} · {resumoTreino(t).split(' · ').slice(1).join(' · ')}</T>
+                <T tam={16} linhas={1}>{x.treino.nome}</T>
+                <T tam={13} cor={cores.texto2} linhas={1}>{x.dia}, {x.treino.minutos} min</T>
               </View>
+              <Icone nome="setaDireita" tamanho={17} cor={cores.texto3} />
             </Pressable>
           ))}
         </View>
@@ -281,9 +288,9 @@ export function Compositor({ aberto, aoFechar, grupoInicial, midiaInicial }: { a
 
       {/* refeição: uma das registradas na Dieta vira uma linha no texto */}
       <Janela aberta={escolherRefeicao} aoFechar={() => setEscolherRefeicao(false)} titulo="Adicionar uma refeição">
-        <View style={{ gap: 8, paddingBottom: 4 }}>
+        <View>
           {refeicoes.map((x, i) => (
-            <Pressable key={`${x.dia}-${x.nome}-${i}`} accessibilityRole="button" onPress={() => { acrescentar(resumoRefeicao(x), '\n\n'); setEscolherRefeicao(false); }} style={({ pressed }) => [st.opcaoTreino, pressed && { opacity: 0.7 }]}>
+            <Pressable key={`${x.dia}-${x.nome}-${i}`} accessibilityRole="button" onPress={() => { acrescentar(resumoRefeicao(x), '\n\n'); setEscolherRefeicao(false); }} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.opcaoTreino, i > 0 && st.divisa, (pressed || hovered) && { opacity: 0.7 }]}>
               <Icone nome="salada" tamanho={20} cor={cores.texto} />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <T tam={15} peso="500" linhas={1}>{x.nome} · {dataCurta(x.dia)}</T>
@@ -295,51 +302,8 @@ export function Compositor({ aberto, aoFechar, grupoInicial, midiaInicial }: { a
       </Janela>
 
       <FotoComMascote aberta={comMascote} aoFechar={() => setComMascote(false)} aoUsar={(m) => { setComMascote(false); setMidia((atual) => [...atual, m].slice(0, MAX_MIDIAS)); }} />
-      <MarcarPessoa aberta={marcar} aoFechar={() => setMarcar(false)} aoEscolher={(p) => { acrescentar(`@${p.arroba ?? arrobaDe(p.nome)} `, ' '); setMarcar(false); }} />
+      <EscolherPessoa aberta={marcar} aoFechar={() => setMarcar(false)} titulo="Marcar alguém" aoEscolher={(p) => { acrescentar(`@${p.arroba ?? arrobaDe(p.nome)} `, ' '); setMarcar(false); }} />
     </Modal>
-  );
-}
-
-/* @: busca a pessoa pelo nome ou pelo @ e põe o @ dela no texto */
-function MarcarPessoa({ aberta, aoFechar, aoEscolher }: { aberta: boolean; aoFechar: () => void; aoEscolher: (p: Pessoa) => void }) {
-  const [q, setQ] = useState('');
-  const [achadas, setAchadas] = useState<Pessoa[]>([]);
-  const [buscando, setBuscando] = useState(false);
-  useEffect(() => { if (!aberta) { setQ(''); setAchadas([]); } }, [aberta]);
-  useEffect(() => {
-    const termo = q.trim().replace(/^@/, '');
-    if (termo.length < 2) { setAchadas([]); return undefined; }
-    let vivo = true;
-    setBuscando(true);
-    const t = setTimeout(() => {
-      buscarPessoas(termo)
-        .then((r) => { if (vivo) setAchadas(r.itens.filter((p) => !p.voce)); })
-        .catch(() => { if (vivo) setAchadas([]); })
-        .finally(() => { if (vivo) setBuscando(false); });
-    }, 250);
-    return () => { vivo = false; clearTimeout(t); };
-  }, [q]);
-  const termo = q.trim().replace(/^@/, '');
-  return (
-    <Janela aberta={aberta} aoFechar={aoFechar} titulo="Marcar alguém">
-      <View style={st.busca}>
-        <Icone nome="arroba" tamanho={18} cor={cores.texto2} />
-        <TextInput value={q} onChangeText={setQ} autoFocus autoCapitalize="none" autoCorrect={false} placeholder="Nome ou @" placeholderTextColor={cores.placeholder} selectionColor={cores.destaque} accessibilityLabel="Buscar pessoa para marcar" style={st.buscaCampo} />
-      </View>
-      <View style={{ gap: 4, marginTop: 10, minHeight: 60 }}>
-        {achadas.map((p) => (
-          <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`Marcar ${p.nome}`} onPress={() => aoEscolher(p)} style={({ pressed }) => [st.pessoa, pressed && { opacity: 0.7 }]}>
-            <Avatar nome={p.nome} tamanho={36} foto={p.foto ?? undefined} />
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <T tam={14.5} peso="500" linhas={1}>{p.nome}</T>
-              <T tam={12.5} cor={cores.texto2} linhas={1}>@{p.arroba ?? arrobaDe(p.nome)}</T>
-            </View>
-          </Pressable>
-        ))}
-        {termo.length >= 2 && !buscando && !achadas.length ? <T tam={13} cor={cores.texto2}>Ninguém encontrado.</T> : null}
-        {termo.length < 2 ? <T tam={13} cor={cores.texto2}>Digite pelo menos 2 letras do nome ou do @.</T> : null}
-      </View>
-    </Janela>
   );
 }
 
@@ -372,20 +336,18 @@ const st = estilos(() => StyleSheet.create({
   barra: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 10 },
   circulo: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.cartao2, borderWidth: 1, borderColor: cores.linha },
   cancelar: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
-  subtitulo: { color: cores.texto, fontSize: 19, fontFamily: FONTE['500'], paddingVertical: 6, outlineWidth: 0, ...({ outlineStyle: 'none' } as object), outlineColor: 'transparent' },
+  subtitulo: { color: cores.texto, fontSize: 17, fontFamily: FONTE['500'], paddingVertical: 6, outlineWidth: 0, ...({ outlineStyle: 'none' } as object), outlineColor: 'transparent' },
   comMascote: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 6, paddingLeft: 6, paddingRight: 18, borderRadius: 28, backgroundColor: `rgba(${cores.tinta},0.07)`, alignSelf: 'stretch', maxWidth: 380 },
   rosto: { width: 44, height: 44, borderRadius: 22, overflow: 'hidden', backgroundColor: '#2b3330' },
   linhaFerramentas: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, marginTop: 4, borderTopWidth: 1, borderTopColor: cores.linha },
-  opcaoTreino: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: cores.linha2, backgroundColor: cores.cartao },
-  busca: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 46, paddingHorizontal: 14, borderRadius: 23, borderWidth: 1, borderColor: cores.linha2, backgroundColor: cores.cartao },
-  buscaCampo: { flex: 1, minWidth: 0, height: 46, color: cores.texto, fontSize: 15, fontFamily: FONTE['300'], outlineWidth: 0, ...({ outlineStyle: 'none' } as object), outlineColor: 'transparent' },
-  pessoa: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, minHeight: 48 },
+  opcaoTreino: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 68 },
+  divisa: { borderTopWidth: 1, borderTopColor: cores.linha },
   corpo: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24 },
   autor: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   destinos: { gap: 8, paddingVertical: 16 },
   destino: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: cores.linha2 },
   destinoAtivo: { backgroundColor: cores.acao, borderColor: cores.acao },   // escolhido: o violeta de ação
-  texto: { minHeight: 110, color: cores.texto, fontSize: 21, fontFamily: FONTE['200'], lineHeight: 30, textAlignVertical: 'top', paddingVertical: 4, outlineWidth: 0, ...({ outlineStyle: 'none' } as object), outlineColor: 'transparent' },
+  texto: { minHeight: 96, color: cores.texto, fontSize: 17, fontFamily: FONTE['300'], lineHeight: 25, textAlignVertical: 'top', paddingVertical: 4, outlineWidth: 0, ...({ outlineStyle: 'none' } as object), outlineColor: 'transparent' },
   miniaturas: { gap: 10, paddingTop: 16, paddingBottom: 8 },
   tile: { width: 132, height: 132 },
   x: { position: 'absolute', top: -6, right: -6, width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#161616', borderWidth: 1, borderColor: cores.linha2 },

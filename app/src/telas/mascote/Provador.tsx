@@ -13,6 +13,7 @@ import { Image, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CampoFlutuante } from '../../componentes/CampoFlutuante';
 import { Icone, type NomeIcone } from '../../componentes/Icone';
+import { Confirmacao } from '../../componentes/Confirmacao';
 import { Janela } from '../../componentes/Janela';
 import { MenuMais } from '../../componentes/MenuMais';
 import { FOTOS_MASCOTE, PalcoMascote } from '../../componentes/PalcoMascote';
@@ -189,24 +190,21 @@ export function Provador({ aberto, parteInicial, aoFechar, aoMissoes, aoUsarFoto
           { rotulo: 'Excluir', desligado: p.looks.length < 2, aoPressionar: () => abrirDialogo('excluir') },
         ]}
       />
-      <Janela aberta={dialogo !== null && dialogo !== 'excluir'} aoFechar={() => setDialogo(null)} titulo={dialogo === 'renomear' ? 'Renomear o outfit' : dialogo === 'duplicar' ? 'Duplicar o outfit' : 'Novo outfit'}>
+      <Janela aberta={dialogo !== null && dialogo !== 'excluir'} aoFechar={() => setDialogo(null)} titulo={dialogo === 'renomear' ? 'Renomear o outfit' : dialogo === 'duplicar' ? 'Duplicar o outfit' : 'Novo outfit'} centro>
         {cheioDeLooks && dialogo !== 'renomear' ? (
           <T tam={14.5} style={{ lineHeight: 22 }}>Você já tem {LOOKS_MAX} outfits, que é o máximo. Exclua um para criar outro.</T>
         ) : (
-          <View style={{ gap: 14 }}>
+          <View style={{ gap: 18, width: '100%', maxWidth: 380, alignSelf: 'center' }}>
             {dialogo !== 'renomear' ? <T tam={14} style={{ lineHeight: 21 }}>Ele começa com as roupas de {look.nome}. Depois é só trocar.</T> : null}
             <CampoFlutuante rotulo="Nome do outfit" value={nome} maxLength={LOOK_MAX} erro={erroNome || undefined} autoFocus autoCapitalize="sentences" returnKeyType="done" onChangeText={(t) => { setNome(t); setErroNome(''); }} onSubmitEditing={confirmarNome} />
             <Botao titulo={dialogo === 'renomear' ? 'Salvar' : 'Criar outfit'} aoPressionar={confirmarNome} />
           </View>
         )}
       </Janela>
-      <Janela aberta={dialogo === 'excluir'} aoFechar={() => setDialogo(null)} titulo="Excluir o outfit">
-        <View style={{ gap: 14 }}>
-          <T tam={14.5} style={{ lineHeight: 22 }}>{look.nome} sai da sua lista. As peças continuam suas.</T>
-          <Botao tipo="perigo" titulo="Excluir" aoPressionar={() => { mudar((x) => apagarLook(x, look.id)); setDialogo(null); }} />
-          <Botao tipo="discreto" titulo="Cancelar" aoPressionar={() => setDialogo(null)} />
-        </View>
-      </Janela>
+      <Confirmacao
+        aberta={dialogo === 'excluir'} aoFechar={() => setDialogo(null)} titulo="Excluir outfit" pergunta={`Excluir ${look.nome}?`} frase="Ele sai da sua lista. As peças continuam suas."
+        ficar="Cancelar" confirmar="Excluir" aoConfirmar={() => { mudar((x) => apagarLook(x, look.id)); setDialogo(null); }}
+      />
       <FotoComMascote aberta={camera} aoFechar={() => setCamera(false)} aoUsar={(m) => { setCamera(false); aoUsarFoto(m); }} />
     </Modal>
   );

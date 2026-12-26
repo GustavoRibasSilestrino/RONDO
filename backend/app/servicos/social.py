@@ -1,12 +1,12 @@
 """Regras e montagem de respostas da parte social (visibilidade, contagens, notificações)."""
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from fastapi import HTTPException
 from sqlalchemy import and_, false, func, or_, select, union
 from sqlalchemy.orm import Session
 
 from app.esquemas_social import ClubeOut, ClubeResumo, PessoaOut, PostOut
-from app.modelos import Bloqueio, Clube, Denuncia, Comentario, Curtida, Membro, Notificacao, Post, Seguidor, Usuario
+from app.modelos import Bloqueio, Clube, Denuncia, Comentario, Curtida, Membro, Notificacao, PontosSemana, Post, Seguidor, Usuario
 
 LIMITE_PADRAO = 20
 LIMITE_MAX = 50
@@ -92,7 +92,7 @@ def montar_posts(sessao: Session, uid: int, posts: list[Post]) -> list[PostOut]:
     clubes = {c.id: c for c in sessao.scalars(select(Clube).where(Clube.id.in_(clube_ids)))} if clube_ids else {}
     return [
         PostOut(
-            id=p.id, autor=pessoas[p.autor_id], texto=p.texto, destaque=p.destaque, midia=p.midia,
+            id=p.id, autor=pessoas[p.autor_id], texto=p.texto, destaque=p.destaque, midia=p.midia, treino=p.treino,
             clube=ClubeResumo(id=p.clube_id, nome=clubes[p.clube_id].nome) if p.clube_id else None,
             quando=ms(p.criado_em), cheers=cheers.get(p.id, 0), comentarios=coments.get(p.id, 0),
             curtiu=p.id in curtidos, meu=p.autor_id == uid,
@@ -126,16 +126,42 @@ def clubes_out(sessao: Session, uid: int, clubes: list[Clube]) -> list[ClubeOut]
     ]
 
 
-def notificar(sessao: Session, destino_id: int, ator: Usuario, tipo: str, post_id: int | None = None) -> None:
+def notificar(sessao: Session, destino_id: int, ator: Usuario, tipo: str, post_id: int | None = None, treino: dict | None = None) -> None:
     if destino_id == ator.id or ha_bloqueio(sessao, destino_id, ator.id):
         return
-    sessao.add(Notificacao(usuario_id=destino_id, ator_id=ator.id, tipo=tipo, post_id=post_id))
+    sessao.add(Notificacao(usuario_id=destino_id, ator_id=ator.id, tipo=tipo, post_id=post_id, treino=treino))
+
+
+BRASILIA = timezone(timedelta(hours=-3))   # o Brasil não tem mais horário de verão
+PONTOS_POR_DIA = 65   # treino 30, refeições 20, check-in 10 e água 5 (app/src/lib/calc.ts, pontosSemana)
+
+
+def segunda_feira() -> date:
+    """O primeiro dia da semana do ranking."""
+    dia = datetime.now(BRASILIA).date()
+    return dia - timedelta(days=dia.weekday())
+
+
+def guardar_pontos(sessao: Session, uid: int, pontos: int | None) -> None:
+    """Os pontos da semana que o app somou; None tira a pessoa do ranking. Nunca passa do que dá para somar até hoje."""
+    linha = sessao.get(PontosSemana, uid)
+    if pontos is None:
+        if linha:
+            sessao.delete(linha)
+        return
+    semana = segunda_feira()
+    teto = PONTOS_POR_DIA * (datetime.now(BRASILIA).date().weekday() + 1)
+    if not linha:
+        linha = PontosSemana(usuario_id=uid)
+        sessao.add(linha)
+    linha.semana, linha.pontos = semana, min(pontos, teto)
 
 
 TEXTOS = {
-    "cheers": "{nome} deu cheers na sua publicação.",
+    "cheers": "{nome} curtiu a sua publicação.",
     "comentario": "{nome} comentou na sua publicação.",
     "seguidor": "{nome} começou a seguir você.",
+    "treino": "{nome} concluiu um treino e mandou para você.",
     # trocas de mascotes repetidos, feitas na aba Coleção do app (rotas/loja.py)
     "troca": "{nome} propôs uma troca de mascotes. Veja em Perfil, Coleção, Trocas.",
     "troca_ok": "{nome} aceitou a sua troca de mascotes.",

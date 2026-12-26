@@ -8,11 +8,11 @@ import { Linking, Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimen
 import { useLoja } from '../estado/loja';
 import { SITE } from '../telas/Login';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, LinearGradient as Degrade, Line, Path, Stop } from 'react-native-svg';
 import { larguraMax, cores, estilos } from '../tema';
 import { DeslizarParaVoltar } from './Deslizar';
 import { useAviso } from './Estrutura';
 import { FundoCena } from './FundoCena';
+import { GraficoNivel } from './Grafico';
 import { Icone, NomeIcone } from './Icone';
 import { NomeMarca } from './Marca';
 import { Botao, T } from './Ui';
@@ -34,40 +34,14 @@ const INCLUI: { icone: NomeIcone; texto: string }[] = [
 /* a curva da constância: sobe aos poucos, com degraus, como a vida real (não uma reta perfeita) */
 const PONTOS = [0.18, 0.22, 0.2, 0.31, 0.36, 0.34, 0.46, 0.52, 0.5, 0.63, 0.72, 0.86];
 
+/* o mesmo desenho dos gráficos do app (Grafico.tsx): é uma ilustração da ideia, sem números */
 function Grafico({ largura }: { largura: number }) {
-  const alt = 170, px = 14, topo = 28, base = alt - 26;
-  const x = (i: number) => px + (i * (largura - px * 2)) / (PONTOS.length - 1);
-  const y = (v: number) => base - v * (base - topo);
-  /* uma curva suave passando pelos pontos (Catmull-Rom para Bézier) */
-  const P = PONTOS.map((v, i) => [x(i), y(v)] as const);
-  const n = P.length;
-  let d = `M${P[0][0]} ${P[0][1]}`;
-  for (let i = 0; i < n - 1; i++) {
-    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(n - 1, i + 2)];
-    d += ` C${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]} ${p2[1]}`;
-  }
-  const fim = PONTOS.length - 1;
   return (
-    <View accessible accessibilityLabel="Gráfico: a sua constância subindo ao longo de 12 semanas">
-      <Svg width={largura} height={alt}>
-        <Defs>
-          <Degrade id="linhaPro" x1="0" y1="0" x2="1" y2="0">
-            <Stop offset="0" stopColor="#7b7b7b" stopOpacity={0.6} />
-            <Stop offset="1" stopColor={cores.destaque2} />
-          </Degrade>
-        </Defs>
-        {[0.33, 0.66].map((f) => <Line key={f} x1={px} x2={largura - px} y1={topo + f * (base - topo)} y2={topo + f * (base - topo)} stroke={`rgba(${cores.tinta},0.08)`} strokeWidth={1} />)}
-        <Path d={d} stroke="url(#linhaPro)" strokeWidth={4} fill="none" strokeLinecap="round" />
-        <Circle cx={x(0)} cy={y(PONTOS[0])} r={6} fill="#7b7b7b" />
-        <Circle cx={x(fim)} cy={y(PONTOS[fim])} r={14} fill={cores.tinta === '255,255,255' ? 'rgba(182,182,182,0.18)' : `rgba(${cores.tom},0.18)`} />
-        <Circle cx={x(fim)} cy={y(PONTOS[fim])} r={7} fill={cores.destaque2} />
-      </Svg>
-      <View style={[st.rotuloGrafico, { left: px, top: y(PONTOS[0]) - 34 }]}><T tam={12.5} peso="500">Você hoje</T></View>
-      <View style={[st.rotuloGrafico, { right: px, top: y(PONTOS[fim]) - 40 }]}><T tam={12.5} peso="500" cor={cores.destaque2}>Você em 12 semanas</T></View>
+    <View>
+      <GraficoNivel pontos={PONTOS.map((v, i) => ({ valor: v, rotulo: `Semana ${i + 1}` }))} largura={largura} altura={170} formato={() => ''} parado resumo="Ilustração: a sua constância subindo ao longo de 12 semanas" />
       <View style={st.eixo}>
-        <T tam={11.5} cor={cores.texto3}>Semana 1</T>
-        <T tam={11.5} cor={cores.texto3}>Semana 6</T>
-        <T tam={11.5} cor={cores.texto3}>Semana 12</T>
+        <T tam={13} cor={cores.texto2}>Você hoje</T>
+        <T tam={13} peso="500">Você em 12 semanas</T>
       </View>
     </View>
   );
@@ -159,8 +133,7 @@ const st = estilos(() => StyleSheet.create({
   topo: { height: 52, justifyContent: 'center', paddingHorizontal: 10 },
   fechar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.cartao, zIndex: 1 },
   titulo: { position: 'absolute', left: 60, right: 60, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  rotuloGrafico: { position: 'absolute', paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999, backgroundColor: cores.tinta === '255,255,255' ? 'rgba(13,13,13,0.7)' : cores.painel, borderWidth: 1, borderColor: cores.linha },
-  eixo: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 14, marginTop: -16 },
+  eixo: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 },
   inclui: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(123,123,123,0.16)' },
   plano: { flex: 1, alignItems: 'center', paddingTop: 22, paddingBottom: 16, paddingHorizontal: 10, borderRadius: 22, borderWidth: 1, borderColor: cores.linha2, backgroundColor: cores.cartao },
   planoAtivo: { borderColor: cores.acao, borderWidth: 1.5, backgroundColor: 'rgba(103,103,103,0.14)' },

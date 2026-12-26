@@ -10,7 +10,7 @@ import { Nome } from "./ui";
 
 export const CONTATO = "contato@userondo.com.br";   // o contato público do RONDO (chega no Gmail da equipe), desde 2026-12-01
 export const RESPONSAVEL = "Gustavo Ribas Silestrino";
-const ATUALIZADO = "22 de dezembro de 2026";   // sai a coleção de mascotinhos; entram o mascote da pessoa (nome e roupas) e a foto com ele. Antes: 21/12, sai a venda; 18/12, idade mínima de 14 anos
+const ATUALIZADO = "26 de dezembro de 2026";   // entra o ranking entre quem se segue e a capa dos treinos. 22/12: sai a coleção de mascotinhos; entram o mascote da pessoa (nome e roupas) e a foto com ele. Antes: 21/12, sai a venda; 18/12, idade mínima de 14 anos
 
 const Email = () => <a href={`mailto:${CONTATO}`}>{CONTATO}</a>;
 
@@ -79,8 +79,10 @@ function Privacidade() {
           consentimento, para as funções do app.
         </li>
         <li>Perfil público: nome, @, bio e o selo, se houver.</li>
-        <li>O que você publica: posts, fotos, comentários, cheers, clubes, desafios, quem você segue e quem segue você.</li>
-        <li>Avisos do app (quem deu cheers, comentou ou começou a seguir você).</li>
+        <li>O que você publica: posts, fotos, treinos compartilhados, comentários, curtidas, clubes, desafios, quem você segue e quem segue você.</li>
+        <li>A foto que você escolher para a capa de um treino e a imagem de treino concluído que você mandar para alguém (o nome do treino e o tempo).</li>
+        <li>Os seus pontos de constância da semana (treinos, refeições, check-ins e água, somados num número só), para o ranking.</li>
+        <li>Avisos do app (quem curtiu, comentou ou começou a seguir você).</li>
         <li>
           Segurança da comunidade: quem você bloqueou e as denúncias que você fez (o que foi denunciado, uma cópia do texto, o
           motivo e o que você escreveu). Quem foi denunciado não fica sabendo quem denunciou. E os seus avisos, suspensões e
@@ -138,7 +140,9 @@ function Privacidade() {
       <h2>4. Quem vê os seus dados</h2>
       <ul>
         <li>Os seus registros de saúde e rotina são privados: só você vê.</li>
-        <li>Posts, comentários, cheers, clubes, desafios e o perfil público aparecem para outras pessoas do app.</li>
+        <li>Quem segue você vê no ranking os seus pontos de constância da semana, sem saber de onde eles vieram. Dá para sair do ranking em Configurações, Privacidade, no app.</li>
+        <li>O treino concluído que você manda para uma pessoa chega só nas notificações dela.</li>
+        <li>Posts, comentários, curtidas, clubes, desafios e o perfil público aparecem para outras pessoas do app.</li>
         <li>
           As fotos publicadas ficam num armazenamento com endereço público: quem tiver o link da foto consegue abri-la,
           mesmo fora do app. Publique só o que você aceita que seja visto.

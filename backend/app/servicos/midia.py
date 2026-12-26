@@ -72,6 +72,20 @@ def assinar_upload(usuario_id: int, ext: str) -> dict[str, str]:
     return {"caminho": caminho, "url_envio": f"{base}/storage/v1{assinado}", "url": url_publica(caminho)}
 
 
+def apagar_pasta(usuario_id: int) -> None:
+    """Ao apagar a conta: tudo o que ainda houver na pasta da pessoa, mesmo o que nenhum registro aponta mais."""
+    if not configurado():
+        return
+    c = config()
+    try:
+        r = httpx.post(f"{c.supabase_url.rstrip('/')}/storage/v1/object/list/{c.supabase_bucket}", headers=_cabecalho(), json={"prefix": str(usuario_id), "limit": 1000}, timeout=15)
+        r.raise_for_status()
+        nomes = [x["name"] for x in r.json() if isinstance(x, dict) and isinstance(x.get("name"), str)]
+    except (httpx.HTTPError, ValueError):
+        return
+    apagar_arquivos([url_publica(f"{usuario_id}/{n}") for n in nomes])
+
+
 def apagar_arquivos(urls: list[str]) -> None:
     """Melhor esforço: se o Storage não responder, o post some do mesmo jeito."""
     if not configurado() or not urls:

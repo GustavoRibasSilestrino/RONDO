@@ -9,13 +9,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { lerPerfil, lerPostsDaPessoa, lerSeguidores, lerSeguindo } from '../../api/social';
+import { lerPerfil, lerPostsDaPessoa } from '../../api/social';
 import type { PerfilPublico } from '../../api/social';
 import { MenuDenunciar } from '../../componentes/Denunciar';
 import { DeslizarParaVoltar } from '../../componentes/Deslizar';
 import { useAviso } from '../../componentes/Estrutura';
 import { Icone, type NomeIcone } from '../../componentes/Icone';
-import { Janela } from '../../componentes/Janela';
 import { Selo, tipoDeSelo } from '../../componentes/Selos';
 import { Botao, Cartao, T } from '../../componentes/Ui';
 import { Vidro } from '../../componentes/Vidro';
@@ -27,7 +26,8 @@ import type { Midia } from '../../tipos';
 import { CapaPerfil } from '../perfil/CapaPerfil';
 import { Avatar } from './Avatar';
 import { CartaoPost } from './CartaoPost';
-import { BotaoSeguir, useSeguir } from './Seguir';
+import { useSeguir } from './Seguir';
+import { RodaPessoas } from './RodaPessoas';
 import { arrobaDe } from './util';
 
 type Props = { id: number | null; aoFechar: () => void; aoAbrirMidia: (itens: Midia[], indice: number) => void; aoAbrirClube?: (id: number) => void };
@@ -48,7 +48,6 @@ export function PerfilPessoa({ id, aoFechar, aoAbrirMidia, aoAbrirClube }: Props
   useEffect(() => { setPilha([]); setConexoes(null); }, [id]);
   const atual = pilha.length ? pilha[pilha.length - 1] : id;
   const lista = useLista((cursor) => lerPostsDaPessoa(atual ?? 0, cursor), [atual], atual !== null);
-  const pessoas = useLista((cursor) => (conexoes === 'seguidores' ? lerSeguidores(atual ?? 0, cursor) : lerSeguindo(atual ?? 0, cursor)), [atual, conexoes], atual !== null && conexoes !== null);
   useEffect(() => {
     setPerfil(null); setErro('');
     if (atual === null) return undefined;
@@ -195,33 +194,11 @@ export function PerfilPessoa({ id, aoFechar, aoAbrirMidia, aoAbrirClube }: Props
         aoFechar={() => setDenunciando(false)}
         aoEsconder={({ bloqueou }) => { if (bloqueou) voltar(); }}
       />
-      {/* a lista de quem segue essa pessoa, ou de quem ela segue: no meio da tela (pedido do dono, nada de baixo para cima) */}
-      <Janela aberta={conexoes !== null} aoFechar={() => setConexoes(null)} titulo={conexoes === 'seguidores' ? `Seguidores de ${primeiro}` : `Quem ${primeiro} segue`}>
-        {pessoas.itens.length ? (
-          <View style={{ gap: 14 }}>
-            {pessoas.itens.map((n) => (
-              <View key={n.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <Pressable
-                  accessibilityRole="button" accessibilityLabel={`Abrir o perfil de ${n.nome}`} disabled={n.voce}
-                  onPress={() => abrirOutro(n.id)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}
-                >
-                  <Avatar nome={n.nome} voce={n.voce} foto={n.foto ?? undefined} />
-                  <View style={{ flex: 1 }}>
-                    <T tam={15} linhas={1}>{n.voce ? `${n.nome} (você)` : n.nome}</T>
-                    {n.arroba ? <T tam={12.5} linhas={1} cor={cores.texto3}>@{n.arroba}</T> : null}
-                  </View>
-                </Pressable>
-                {n.voce ? null : <BotaoSeguir pessoa={n} />}
-              </View>
-            ))}
-            {pessoas.temMais ? <Botao pequeno tipo="discreto" titulo="Ver mais" aoPressionar={pessoas.maisItens} carregando={pessoas.carregando} /> : null}
-          </View>
-        ) : (
-          <T tam={14} style={{ lineHeight: 20 }}>
-            {pessoas.erro || (pessoas.carregando ? 'Carregando...' : conexoes === 'seguidores' ? `Ninguém segue ${primeiro} ainda.` : `${primeiro} ainda não segue ninguém.`)}
-          </T>
-        )}
-      </Janela>
+      {/* quem segue essa pessoa, ou quem ela segue: a roda de fotos, por cima do perfil */}
+      <RodaPessoas
+        alvo={conexoes ? { id: atual, tipo: conexoes, titulo: conexoes === 'seguidores' ? `Seguidores de ${primeiro}` : `Quem ${primeiro} segue`, vazio: conexoes === 'seguidores' ? `Ninguém segue ${primeiro} ainda.` : `${primeiro} ainda não segue ninguém.` } : null}
+        aoFechar={() => setConexoes(null)} aoAbrir={(p) => { if (!p.voce) abrirOutro(p.id); }}
+      />
       </DeslizarParaVoltar>
     </Modal>
   );

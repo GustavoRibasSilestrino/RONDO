@@ -14,7 +14,8 @@ export type ChaveSincronizada = (typeof CHAVES_SINCRONIZADAS)[number];
 export const baixarDados = async (): Promise<Record<string, unknown>> =>
   (await chamar<{ itens: Record<string, unknown> }>('GET', '/me/dados')).itens;
 
-export const enviarDados = (itens: Record<string, unknown>) => chamar<{ itens: Record<string, unknown> }>('PUT', '/me/dados', { itens });
+/* `pontos`: os da semana, para o ranking; null tira a pessoa dele; undefined não muda nada */
+export const enviarDados = (itens: Record<string, unknown>, pontos?: number | null) => chamar<{ itens: Record<string, unknown> }>('PUT', '/me/dados', { itens, pontos_semana: pontos });
 
 export const salvarPerfilNoServidor = (dados: { nome?: string; arroba?: string; bio?: string; foto?: string | null; capa?: string | null }) =>
   chamar<{ nome: string; arroba: string | null; bio: string }>('PATCH', '/me/perfil', dados);

@@ -14,6 +14,7 @@ export type Perfil = {
   atividade: number; // multiplicador: 1.2 sedentário, 1.375 leve, 1.55 moderado, 1.725 intenso
   objetivo: number;  // multiplicador da meta: 0.85 perder, 1 manter, 1.1 ganhar
   treinosOcultos?: string[];   // treinos (sugeridos ou fixos) que a pessoa jogou na lixeira da aba Treino; vale para toda conta
+  foraDoRanking?: boolean;     // desligou "Aparecer no ranking" (Configurações, Privacidade)
 };
 
 /* O que o RONDIN pergunta no cadastro e o app guarda no perfil da conta (chave "perfilFit" no servidor).
@@ -76,7 +77,7 @@ export type Midia = { id: string; tipo: 'imagem' | 'video'; largura: number; alt
 
 export type CategoriaGrupo = 'treino' | 'corrida' | 'dieta' | 'constancia' | 'outro';
 
-/* Publicações, cheers, comentários, seguidores e clubes ficam no servidor, compartilhados entre as pessoas (api/social.ts).
+/* Publicações, curtidas, comentários, seguidores e clubes ficam no servidor, compartilhados entre as pessoas (api/social.ts).
    Aqui só o resumo da pessoa, guardado no aparelho para o nível e as missões funcionarem sem rede. Não sobe para o servidor. */
 export type ResumoSocial = { id: number; posts: number; cheersDados: number; seguindo: number; seguidores: number; comentarios: number; clubesCriados: number; naoLidas: number };
 
@@ -97,9 +98,9 @@ export type Recado = {
 /* O lado público do perfil: descrição, títulos exibidos (ids de lib/nivel.ts) e publicações em destaque (ids de Post). */
 export type PerfilSocial = { bio: string; titulos: string[]; destaques: string[] };
 
-/* Avisos locais do perfil (níveis novos e profissionais); os de cheers, comentários e seguidores vêm do servidor. 'medalha', 'brownie',
+/* Avisos locais do perfil (níveis novos e profissionais); os de curtidas, comentários e seguidores vêm do servidor. 'medalha', 'brownie',
    'troca' e 'troca_ok' são de coleções que saíram do app: só existem em avisos antigos (lib/notificacoes.ts, avisoAntigo). */
-export type Notificacao = { id: string; tipo: 'cheers' | 'comentario' | 'seguidor' | 'nivel' | 'medalha' | 'brownie' | 'profissional' | 'troca' | 'troca_ok'; texto: string; quando: number; lida: boolean; ref?: string };
+export type Notificacao = { id: string; tipo: 'cheers' | 'comentario' | 'seguidor' | 'treino' | 'nivel' | 'medalha' | 'brownie' | 'profissional' | 'troca' | 'troca_ok'; texto: string; quando: number; lida: boolean; ref?: string };
 
 
 /* O personagem 3D da pessoa (desde 2026-12-22): o nome que ela deu, o corpo e os looks. Cada look tem um nome e as peças vestidas

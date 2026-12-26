@@ -7,6 +7,8 @@ import { chamar, ErroHttp, registrarSessaoVencida } from '../api/cliente';
 import { esquecerToken, lerToken } from '../api/sessao';
 import { resumoSocial } from '../api/social';
 import { CHAVES_SINCRONIZADAS, baixarDados, enviarDados } from '../api/sincronia';
+import { pontosSemana } from '../lib/calc';
+import { iso } from '../lib/datas';
 import { perfilPadrao } from '../dados';
 import type { Estado, ResumoSocial } from '../tipos';
 
@@ -75,6 +77,7 @@ export function LojaProvider({ children }: { children: React.ReactNode }) {
      `enviado` guarda, por chave, o texto do último valor que o servidor já tem. Só sobe o que mudou desde então;
      se a rede falhar, nada se perde: a diferença continua e sobe na próxima tentativa. */
   const enviado = useRef<Record<string, string>>({});
+  const pontosEnviados = useRef<string>('');   // o usuário, o dia e os pontos da semana que o servidor já tem (o ranking)
   const ocupado = useRef(false);
   const timerSync = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -94,10 +97,14 @@ export function LojaProvider({ children }: { children: React.ReactNode }) {
       const texto = JSON.stringify(recente.current[k]);
       if (texto !== undefined && enviado.current[k] !== texto) { itens[k] = recente.current[k]; textos[k] = texto; }
     }
-    if (Object.keys(itens).length === 0 || !(await lerToken())) return;
+    const pontos = recente.current.perfil.foraDoRanking ? null : pontosSemana(recente.current, new Date());
+    const marca = `${recente.current.usuario.email}|${iso()}|${pontos}`;
+    const mudouPontos = pontosEnviados.current !== marca;
+    if ((Object.keys(itens).length === 0 && !mudouPontos) || !(await lerToken())) return;
     ocupado.current = true;
     try {
-      await enviarDados(itens);
+      await enviarDados(itens, mudouPontos ? pontos : undefined);
+      pontosEnviados.current = marca;
       Object.assign(enviado.current, textos);
     } catch (e) {
       if (e instanceof ErroHttp && e.status === 401) await sessaoVenceu();

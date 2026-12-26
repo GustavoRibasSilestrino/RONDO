@@ -16,6 +16,7 @@ from app.seguranca import conferir_senha, passou_2fa_agora
 from app.servicos import conta as servico_conta
 from app.servicos import midia as servico_midia
 from app.servicos import penalidades
+from app.servicos.social import guardar_pontos
 
 router = APIRouter(prefix="/me", tags=["me"])
 
@@ -30,6 +31,13 @@ CHAVES = {
 # inteira recusada. "stories" e "storiesVistos" eram dos stories, que saíram do RONDO em 2026-11-26 (pedido do dono).
 LEGADAS = {"stories", "storiesVistos"}
 MAX_BYTES = 2_000_000   # por chave
+
+
+def _capas(rotinas: Any) -> dict[str, str]:
+    """A foto de capa de cada treino da pessoa (rotinasProprias[].foto), pelo id do treino."""
+    if not isinstance(rotinas, list):
+        return {}
+    return {str(r.get("id")): r["foto"] for r in rotinas if isinstance(r, dict) and isinstance(r.get("foto"), str)}
 
 
 @router.get("/dados", response_model=DadosOut)
@@ -53,12 +61,22 @@ def enviar_dados(dados: DadosIn, usuario: Usuario = Depends(usuario_atual), sess
             select(DadoUsuario).where(DadoUsuario.usuario_id == usuario.id, DadoUsuario.chave.in_(list(dados.itens)))
         )
     }
+    # a capa trocada ou tirada de um treino não fica sobrando no Storage. A de um treino excluído fica até a conta ser apagada, porque
+    # dá para desfazer a exclusão. Só arquivo da pasta da própria pessoa: o endereço vem do app
+    sobrou: list[str] = []
+    if "rotinasProprias" in dados.itens and "rotinasProprias" in existentes:
+        antes, agora = _capas(existentes["rotinasProprias"].valor), _capas(dados.itens["rotinasProprias"])
+        ficam = {str(r.get("id")) for r in dados.itens["rotinasProprias"] or [] if isinstance(r, dict)}
+        sobrou = [f for i, f in antes.items() if i in ficam and f not in agora.values() and servico_midia.url_da_pessoa(f, usuario.id)]
     for chave, valor in dados.itens.items():
         if chave in existentes:
             existentes[chave].valor = valor
         else:
             sessao.add(DadoUsuario(usuario_id=usuario.id, chave=chave, valor=valor))
+    if "pontos_semana" in dados.model_fields_set:
+        guardar_pontos(sessao, usuario.id, dados.pontos_semana)
     sessao.commit()
+    servico_midia.apagar_arquivos(sobrou)
     return DadosOut(itens={chave: dados.itens[chave] for chave in dados.itens})
 
 

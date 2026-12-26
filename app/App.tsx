@@ -1,5 +1,6 @@
 /* RONDO: o app. Duas coisas: entrar com a conta e a parte funcional (treino, dieta, evolução...).
-   Cabeçalho fixo (notificações e a marca) no alto e uma barra de vidro escuro no pé, com todas as abas à vista. */
+   No alto, a barra transparente com o nome RONDO só no Feed (nas outras abas, a sua foto e as funções de cada uma); no pé, uma barra
+   de vidro escuro com todas as abas à vista. */
 import { Poppins_300Light, Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, useFonts } from '@expo-google-fonts/poppins';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useRef, useState } from 'react';
@@ -10,7 +11,7 @@ import { AvisoNivel } from './src/componentes/AvisoNivel';
 import { FundoCena, cenaDaTela } from './src/componentes/FundoCena';
 import { BarraAbas, ItemAba } from './src/componentes/BarraAbas';
 import { BotaoVoltar } from './src/componentes/BotaoVoltar';
-import { CabecalhoApp } from './src/componentes/CabecalhoApp';
+import { CabecalhoApp, TopoInterno } from './src/componentes/CabecalhoApp';
 import { DeslizarEntreAbas, DeslizarParaVoltar } from './src/componentes/Deslizar';
 import { Chegada } from './src/componentes/Chegada';
 import { Icone } from './src/componentes/Icone';
@@ -225,10 +226,15 @@ function Raiz() {
           deslizando para a direita (componentes/Deslizar.tsx, pedido do dono, 2026-11-18) */}
       {ehAba ? (
         <DeslizarEntreAbas key={tela} aoAnterior={vizinha(-1)} aoProxima={vizinha(1)}>
-          {tela === 'home' && <Social modo="home" ir={irPara} buscaAberta={buscando} aoFecharBusca={() => setBuscando(false)} />}
-          {tela === 'comunidade' && <Social modo="comunidade" ir={irPara} buscaAberta={false} aoFecharBusca={() => setBuscando(false)} />}
-          {tela === 'treino' && <><Treino />{estado.treinoAtual ? null : <CriarPlano />}</>}
-          {tela === 'dieta' && <Dieta />}
+          {tela === 'home' && (
+            <Social
+              modo="home" ir={irPara} buscaAberta={buscando} aoFecharBusca={() => setBuscando(false)}
+              cabecalho={largo ? null : <CabecalhoApp aoBuscar={() => setBuscando(true)} naoLidas={naoLidas(estado)} aoAbrirNotificacoes={aoAbrirNotificacoes} />}
+            />
+          )}
+          {tela === 'comunidade' && <Social modo="comunidade" ir={irPara} buscaAberta={false} aoFecharBusca={() => setBuscando(false)} aoOpcoes={() => setOpcoes('comunidade')} />}
+          {tela === 'treino' && <><Treino aoPerfil={() => irPara('perfil')} aoOpcoes={() => setOpcoes('treino')} />{estado.treinoAtual ? null : <CriarPlano />}</>}
+          {tela === 'dieta' && <Dieta aoPerfil={() => irPara('perfil')} aoOpcoes={() => setOpcoes('dieta')} />}
           {tela === 'perfil' && <Perfil ir={irPara} aoMascote={setMascote} />}
         </DeslizarEntreAbas>
       ) : (
@@ -239,17 +245,10 @@ function Raiz() {
           {tela === 'diario' && <Diario ir={irPara} />}
           {tela === 'colecoes' && <Colecoes />}
           {tela === 'notificacoes' && <Notificacoes aoFechar={() => setTela(antes)} />}
-          {DO_PERFIL.includes(tela) && tela !== 'recado' ? <BotaoVoltar rotulo={voltarPara === 'perfil' ? 'Voltar ao perfil' : 'Voltar'} aoPressionar={() => setTela(voltarPara)} /> : null}
+          {/* o recado é uma cena do RONDIN, com os próprios botões no alto */}
+          {largo || tela === 'recado' ? null : <TopoInterno aoPerfil={() => setTela('perfil')} />}
+          {tela === 'recado' || (largo && tela === 'notificacoes') ? null : <BotaoVoltar rotulo={tela === 'notificacoes' || voltarPara !== 'perfil' ? 'Voltar' : 'Voltar ao perfil'} aoPressionar={voltarDaTela} />}
         </DeslizarParaVoltar>
-      )}
-      {largo || tela === 'perfil' ? null : (
-        <CabecalhoApp
-          titulo={tela === 'notificacoes' ? 'Notificações' : (TELAS.find((x) => x.id === naBarra)?.rotulo ?? '')}
-          aoBuscar={tela === 'home' ? () => setBuscando(true) : undefined}
-          aoOpcoes={tela === 'treino' || tela === 'dieta' || tela === 'comunidade' ? () => setOpcoes(tela) : undefined}
-          rotuloOpcoes={tela === 'treino' ? 'Configurações do treino' : tela === 'dieta' ? 'Configurações da dieta' : 'Opções da comunidade'}
-          mostrarSino={tela === 'home' || tela === 'notificacoes'} naoLidas={naoLidas(estado)} aberto={tela === 'notificacoes'} aoAbrirNotificacoes={aoAbrirNotificacoes}
-        />
       )}
       <OpcoesTreino aberto={opcoes === 'treino'} aoFechar={() => setOpcoes(null)} />
       <OpcoesDieta aberto={opcoes === 'dieta'} aoFechar={() => setOpcoes(null)} />

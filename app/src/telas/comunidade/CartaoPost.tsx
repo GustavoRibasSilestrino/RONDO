@@ -1,8 +1,11 @@
-/* Uma publicação: autor, texto, destaque, fotos e vídeos, e as ações (curtir, comentar, compartilhar, apagar a própria). */
+/* Uma publicação: autor, texto, destaque, fotos e vídeos, o treino compartilhado e as ações (curtir, comentar, compartilhar, apagar a
+   própria). Curtir é o lança-confete, só o ícone e o número, com os papeizinhos saindo no toque (2026-12-26, pedido do dono; no
+   servidor o campo segue se chamando `cheers`). */
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Pressable, Share, StyleSheet, TextInput, View } from 'react-native';
+import { Animated, Platform, Pressable, Share, StyleSheet, TextInput, View } from 'react-native';
 import { apagarComentario, apagarPost, comentar, darCheers, lerComentarios, tirarCheers } from '../../api/social';
 import type { ComentarioSocial, Pessoa, PostSocial } from '../../api/social';
+import { Confete } from '../../componentes/Confete';
 import { MenuDenunciar, type AlvoDenuncia } from '../../componentes/Denunciar';
 import { Folha, useAviso } from '../../componentes/Estrutura';
 import { Icone } from '../../componentes/Icone';
@@ -11,13 +14,13 @@ import { useLista } from '../../estado/lista';
 import { useLoja } from '../../estado/loja';
 import { removerMidia } from '../../lib/midia';
 import { useConta } from '../../lib/beneficios';
-import { useMovimentoReduzido } from '../../lib/movimento';
 import { cores, FONTE, estilos } from '../../tema';
 import type { Midia } from '../../tipos';
 import { Avatar } from './Avatar';
 import { FotoRecortada } from './FotoRecortada';
 import { MidiaGrade } from './Midia';
 import { BotaoSeguir } from './Seguir';
+import { ImagemConcluido } from '../../componentes/ImagemConcluido';
 import { arrobaDe, quando } from './util';
 
 type Props = {
@@ -30,44 +33,8 @@ type Props = {
   insta?: boolean;                           // estilo Instagram web: sem cartão, cabeçalho, foto grande, ações e legenda
   timeline?: boolean;                        // sem cartão: foto do autor à esquerda, conteúdo à direita e uma linha entre as publicações
   sangrar?: boolean;                         // dentro de uma lista de ponta a ponta da tela: dá a margem lateral ao conteúdo
-  aurora?: boolean;                          // o feed desde 2026-12-21: rostinho e nome em cima, a foto com o recorte dos botões, os cheers e a legenda
+  aurora?: boolean;                          // o feed desde 2026-12-21: com foto, o rostinho em cima, a foto com o recorte dos botões e a legenda; sem foto, como no Twitter
 };
-
-/* a palavra Cheers, discreta: sobe um pouco, com um único quique leve, e some */
-function PuloCheers({ disparo }: { disparo: number }) {
-  const reduzido = useMovimentoReduzido();
-  const y = useRef(new Animated.Value(0)).current;
-  const escala = useRef(new Animated.Value(0)).current;
-  const opacidade = useRef(new Animated.Value(0)).current;
-  const nativo = Platform.OS !== 'web';
-
-  useEffect(() => {
-    if (disparo === 0) return undefined;
-    y.setValue(0); escala.setValue(0.85); opacidade.setValue(0);
-    const anim = Animated.parallel([
-      Animated.sequence([
-        Animated.timing(y, { toValue: -30, duration: 200, easing: Easing.out(Easing.cubic), useNativeDriver: nativo }),
-        Animated.timing(y, { toValue: -22, duration: 120, easing: Easing.in(Easing.quad), useNativeDriver: nativo }),
-        Animated.timing(y, { toValue: -34, duration: 140, easing: Easing.out(Easing.quad), useNativeDriver: nativo }),
-      ]),
-      Animated.spring(escala, { toValue: 1, friction: 6, tension: 180, useNativeDriver: nativo }),
-      Animated.sequence([
-        Animated.timing(opacidade, { toValue: 1, duration: 120, useNativeDriver: nativo }),
-        Animated.delay(380),
-        Animated.timing(opacidade, { toValue: 0, duration: 260, useNativeDriver: nativo }),
-      ]),
-    ]);
-    anim.start();
-    return () => anim.stop();
-  }, [disparo, y, escala, opacidade, nativo]);
-
-  if (disparo === 0 || reduzido) return null;
-  return (
-    <Animated.View pointerEvents="none" style={[st.pulo, { opacity: opacidade, transform: [{ translateY: y }, { scale: escala }] }]}>
-      <T tam={11.5} peso="500" cor="#ffffff" style={{ letterSpacing: 0.6 }}>Cheers</T>
-    </Animated.View>
-  );
-}
 
 export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, aoApagar, aoBloquear, timeline, insta, sangrar, aurora }: Props) {
   const { estado, commit, atualizarSocial } = useLoja();
@@ -76,10 +43,10 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
   const [comentando, setComentando] = useState(false);
   const [apagando, setApagando] = useState(false);
   const [denunciando, setDenunciando] = useState(false);   // o menu de denunciar e bloquear (publicação de outra pessoa)
-  const [disparo, setDisparo] = useState(0);   // sobe a cada cheers dado: dispara a animação
+  const [disparo, setDisparo] = useState(0);   // sobe a cada curtida: solta o confete
   const pop = useRef(new Animated.Value(1)).current;
 
-  /* cheers e comentários vêm do servidor; o toque muda na hora e o servidor confirma em seguida */
+  /* curtidas e comentários vêm do servidor; o toque muda na hora e o servidor confirma em seguida */
   const [curtiu, setCurtiu] = useState(post.curtiu);
   const [cheers, setCheers] = useState(post.cheers);
   const [nComentarios, setNComentarios] = useState(post.comentarios);
@@ -108,7 +75,7 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
       void atualizarSocial();
     } catch (e) {
       setCurtiu(!dar); setCheers((n) => Math.max(0, n + (dar ? -1 : 1)));
-      avisar(e instanceof Error ? e.message : 'Não foi possível dar cheers agora.');
+      avisar(e instanceof Error ? e.message : 'Não foi possível curtir agora.');
     } finally {
       ocupado.current = false;
     }
@@ -116,7 +83,7 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
 
   const compartilhar = async () => {
     try {
-      await Share.share({ message: `${meu ? 'Eu' : post.autor.nome} no RONDO: ${post.texto}` });
+      await Share.share({ message: `${meu ? 'Eu' : post.autor.nome} no RONDO: ${post.texto || (post.treino ? `treino ${post.treino.nome} concluído` : post.destaque ?? '')}` });
     } catch {
       avisar('Compartilhar não está disponível neste aparelho.');
     }
@@ -140,7 +107,8 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
 
   const deOutro = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-      <BotaoSeguir pessoa={post.autor} />
+      {/* quem você já segue não precisa do botão: sobra lugar para o nome */}
+      {post.autor.seguindo ? null : <BotaoSeguir pessoa={post.autor} />}
       <Pressable accessibilityRole="button" accessibilityLabel="Denunciar ou bloquear" onPress={() => setDenunciando(true)} hitSlop={8} style={st.botaoIcone}>
         <Icone nome="pontos" tamanho={18} cor={cores.texto2} />
       </Pressable>
@@ -154,26 +122,28 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
     />
   );
 
+  /* a curtida: o lança-confete e o número ao lado; verde quando é sua */
+  const curtir = (
+    <View style={{ zIndex: 2 }}>
+      <Pressable
+        accessibilityRole="button" accessibilityState={{ selected: curtiu }} accessibilityLabel={`${curtiu ? 'Tirar a curtida' : 'Curtir'}. Curtidas: ${cheers}`}
+        onPress={alternarCheers} style={st.acao}
+      >
+        <Animated.View style={{ transform: [{ scale: pop }] }}>
+          <Icone nome="confete" tamanho={20} cor={curtiu ? cores.destaque : cores.texto2} espessura={curtiu ? 2 : 1.7} />
+          <Confete disparo={disparo} />
+        </Animated.View>
+        {cheers > 0 ? <T tam={13} peso={curtiu ? '500' : '300'} cor={curtiu ? cores.destaque : cores.texto2}>{cheers}</T> : null}
+      </Pressable>
+    </View>
+  );
+
   const acoes = (
     <View style={st.acoes}>
-      <View style={{ zIndex: 2 }}>
-        <PuloCheers disparo={disparo} />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ selected: curtiu }}
-          accessibilityLabel={curtiu ? 'Tirar o seu cheers' : 'Dar cheers'}
-          onPress={alternarCheers}
-          style={[st.acao, curtiu && st.cheersDado]}
-        >
-          <Animated.View style={{ transform: [{ scale: pop }] }}>
-            <Icone nome="cheers" tamanho={22} cor={curtiu ? cores.destaque : cores.texto} />
-          </Animated.View>
-          <T tam={13} peso={curtiu ? '500' : '300'} cor={curtiu ? cores.destaque : cores.texto}>Cheers {cheers}</T>
-        </Pressable>
-      </View>
+      {curtir}
       <Pressable accessibilityRole="button" accessibilityLabel={`Comentários: ${nComentarios}`} onPress={() => setComentando(true)} style={st.acao}>
         <Icone nome="comentario" tamanho={19} cor={cores.texto2} />
-        <T tam={13} cor={cores.texto2}>{nComentarios}</T>
+        {nComentarios > 0 ? <T tam={13} cor={cores.texto2}>{nComentarios}</T> : null}
       </Pressable>
       <View style={{ flex: 1 }} />
       <Pressable accessibilityRole="button" accessibilityLabel="Compartilhar" onPress={compartilhar} style={st.acao}>
@@ -200,7 +170,7 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
             }}
             style={{ marginBottom: 16 }}
           />
-          <T tam={14} cor={cores.texto2} style={{ lineHeight: 21 }}>Apagar remove a publicação do feed, com os comentários e os cheers, e as fotos e vídeos do aparelho. Isso não dá para desfazer.</T>
+          <T tam={14} cor={cores.texto2} style={{ lineHeight: 21 }}>Apagar remove a publicação do feed, com os comentários e as curtidas, e as fotos e vídeos do aparelho. Isso não dá para desfazer.</T>
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
             <Botao tipo="discreto" titulo="Cancelar" aoPressionar={() => setApagando(false)} style={{ flex: 1 }} />
             <Botao tipo="perigo" icone="lixo" titulo="Apagar" aoPressionar={apagar} style={{ flex: 1 }} />
@@ -209,21 +179,24 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
     </>
   );
 
+  /* a escrita da publicação, pequena: o subtítulo (ou o recorde) em destaque e o texto */
+  const escrita = post.texto || post.destaque ? (
+    <View style={{ gap: 2 }}>
+      {post.destaque ? <T tam={14} peso="500" style={{ lineHeight: 20 }}>{post.destaque}</T> : null}
+      {post.texto ? <T tam={14} style={{ lineHeight: 20 }}>{post.texto}</T> : null}
+    </View>
+  ) : null;
+  const treino = post.treino ? <View style={{ marginTop: 8 }}><ImagemConcluido treino={post.treino} /></View> : null;
+
   /* o feed (pedido do dono, 2026-12-21, com referência): o rostinho e o nome por cima da foto, com o rostinho encostando nela;
-     a foto de cantos redondos com o recorte embaixo à direita, onde ficam o cheers e o compartilhar; embaixo, os cheers, a
-     legenda com o nome na frente e os comentários. Sem foto, o mesmo formato pintado, com o texto dentro. */
-  if (aurora) {
+     a foto de cantos redondos com o recorte embaixo à direita, onde ficam a curtida e o compartilhar; embaixo, a legenda, o treino
+     e os comentários. Sem foto (2026-12-26, pedido do dono: "igual no Twitter"), a publicação é só a escrita, pequena, sem forma
+     nenhuma atrás: o modo timeline, logo abaixo. */
+  if (aurora && midia.length) {
     const nomeMostrado = meu ? estado.usuario?.nome ?? post.autor.nome : post.autor.nome;
     const botoesRecorte = (
       <>
-        <View style={{ zIndex: 2 }}>
-          <PuloCheers disparo={disparo} />
-          <Pressable accessibilityRole="button" accessibilityState={{ selected: curtiu }} accessibilityLabel={curtiu ? 'Tirar o seu cheers' : 'Dar cheers'} onPress={alternarCheers} hitSlop={4} style={st.botaoRecorte}>
-            <Animated.View style={{ transform: [{ scale: pop }] }}>
-              <Icone nome="cheers" tamanho={24} cor={curtiu ? cores.destaque : cores.texto} espessura={curtiu ? 2 : 1.7} />
-            </Animated.View>
-          </Pressable>
-        </View>
+        {curtir}
         <Pressable accessibilityRole="button" accessibilityLabel="Compartilhar" onPress={compartilhar} hitSlop={4} style={st.botaoRecorte}>
           <Icone nome="enviar" tamanho={22} cor={cores.texto2} />
         </Pressable>
@@ -264,25 +237,11 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
           </View>
         </View>
 
-        {midia.length ? (
-          <FotoRecortada midia={midia[0]} total={midia.length} aoAbrir={() => aoAbrirMidia(midia, 0)} acoes={botoesRecorte} />
-        ) : (
-          <FotoRecortada proporcao={post.texto.length > 120 ? 1.15 : 1.6} acoes={botoesRecorte}>
-            <T tam={post.texto.length > 120 ? 17 : 21} peso="400" style={{ lineHeight: post.texto.length > 120 ? 24 : 29, letterSpacing: -0.3 }} linhas={8}>{post.texto}</T>
-            {post.destaque ? <T tam={16} peso="500" cor={cores.destaque2} style={{ marginTop: 8 }}>{post.destaque}</T> : null}
-          </FotoRecortada>
-        )}
+        <FotoRecortada midia={midia[0]} total={midia.length} aoAbrir={() => aoAbrirMidia(midia, 0)} acoes={botoesRecorte} />
 
         <View style={st.auroraBaixo}>
-          {cheers > 0 ? (
-            <T tam={14} cor={cores.texto2}>
-              <T tam={14} peso="500">{cheers === 1 ? '1 cheers' : `${cheers} cheers`}</T>{curtiu ? (cheers === 1 ? ', o seu' : ', com o seu') : ''}
-            </T>
-          ) : null}
-          {midia.length && post.texto ? (
-            <T tam={15} style={{ lineHeight: 21, marginTop: cheers > 0 ? 3 : 0 }}>{post.texto}</T>
-          ) : null}
-          {midia.length && post.destaque ? <T tam={16} peso="500" cor={cores.destaque2} style={{ marginTop: 4 }}>{post.destaque}</T> : null}
+          {escrita}
+          {treino}
           <Pressable accessibilityRole="button" accessibilityLabel={nComentarios ? `Ver os comentários: ${nComentarios}` : 'Comentar'} onPress={() => setComentando(true)} hitSlop={6} style={{ alignSelf: 'flex-start', marginTop: 6 }}>
             <T tam={13.5} cor={cores.texto3}>{nComentarios ? (nComentarios === 1 ? 'Ver o comentário' : `Ver os ${nComentarios} comentários`) : 'Comentar'}</T>
           </Pressable>
@@ -338,6 +297,7 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
             <T tam={18} peso="300" cor={cores.destaque2}>{post.destaque}</T>
           </View>
         ) : null}
+        {treino}
         {nComentarios > 0 ? (
           <Pressable accessibilityRole="button" onPress={() => setComentando(true)} style={{ marginTop: 6 }}>
             <T tam={13.5} cor={cores.texto3}>Ver {nComentarios === 1 ? 'o comentário' : `os ${nComentarios} comentários`}</T>
@@ -350,14 +310,14 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
 
   /* sem cartão, contínuo: foto do autor à esquerda; à direita o nome, a hora, o texto, a mídia de cantos redondos e as ações.
      Só uma linha fina separa uma publicação da outra. */
-  if (timeline) {
+  if (timeline || aurora) {
     const nomeMostrado = meu ? estado.usuario?.nome ?? post.autor.nome : post.autor.nome;
     return (
-      <View style={[st.tweet, sangrar && st.tweetSangra]}>
+      <View style={[st.tweet, aurora && st.tweetFeed, sangrar && st.tweetSangra]}>
         <Pressable accessibilityRole="button" accessibilityLabel={`Abrir o perfil de ${meu ? 'você' : post.autor.nome}`} disabled={!aoAbrirPerfil} onPress={() => aoAbrirPerfil?.(post.autor)}>
           <Avatar nome={post.autor.nome} voce={meu} tamanho={42} foto={post.autor.foto ?? undefined} />
         </Pressable>
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <View style={st.linhaTweet}>
             <T tam={14.5} peso="500" linhas={1} style={{ flexShrink: 1 }}>{nomeMostrado}</T>
             {post.autor.verificado ? <Icone nome="verificado" tamanho={15} cor={cores.destaque2} /> : null}
@@ -375,13 +335,13 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
               <T tam={12} peso="500" cor={cores.destaque2}>{nomeGrupo}</T>
             </Pressable>
           ) : null}
-          {post.texto ? <T tam={15} style={{ marginTop: 3, lineHeight: 21 }}>{post.texto}</T> : null}
-          {post.destaque ? <T tam={17} peso="400" style={{ marginTop: 6 }}>{post.destaque}</T> : null}
+          {escrita}
           {midia?.length ? (
             <View style={st.tweetMidia}>
               <MidiaGrade itens={midia} aoAbrir={(i) => aoAbrirMidia(midia, i)} />
             </View>
           ) : null}
+          {treino}
           {acoes}
           {folhas}
         </View>
@@ -426,6 +386,7 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
           <MidiaGrade itens={midia} aoAbrir={(i) => aoAbrirMidia(midia, i)} />
         </View>
       ) : null}
+      {treino}
 
       {acoes}
 
@@ -557,9 +518,8 @@ const st = estilos(() => StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
   botaoIcone: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   destaque: { marginTop: 12, backgroundColor: cores.fundo2, borderRadius: 12, padding: 12 },
-  acoes: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, marginHorizontal: -6 },
-  acao: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 8 },
-  pulo: { position: 'absolute', left: 8, bottom: 34, paddingVertical: 3, paddingHorizontal: 10, borderRadius: 999, backgroundColor: cores.destaqueForte },
+  acoes: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4, marginHorizontal: -8 },
+  acao: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, minWidth: 44, paddingHorizontal: 8 },
   aurora: { marginBottom: 30 },
   auroraTopo: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10, marginBottom: -14, paddingLeft: 16, zIndex: 2 },
   auroraAutor: { flexDirection: 'row', alignItems: 'flex-end', gap: 9, flexShrink: 1 },
@@ -572,9 +532,9 @@ const st = estilos(() => StyleSheet.create({
   instaMidia: { marginTop: 6, borderRadius: 14, overflow: 'hidden' },
   tweet: { flexDirection: 'row', gap: 12, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: cores.linha },
   tweetSangra: { paddingHorizontal: 20 },
+  tweetFeed: { paddingTop: 0, paddingBottom: 8, marginBottom: 18 },   // no feed, no ritmo das publicações com foto
   tweetMidia: { marginTop: 10, borderRadius: 14, overflow: 'hidden' },
   linhaTweet: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  cheersDado: { backgroundColor: `rgba(${cores.tom},0.14)`, borderRadius: 22, paddingHorizontal: 14 },
   linhaComentario: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   campoComentario: { flex: 1, height: 46, paddingHorizontal: 16, borderRadius: 23, borderWidth: 1, borderColor: cores.linha2, backgroundColor: 'rgba(255,255,255,0.045)', color: cores.texto, fontSize: 15, fontFamily: FONTE['300'], outlineWidth: 0, ...({ outlineStyle: 'none' } as object), outlineColor: 'transparent' },
   enviar: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.destaqueForte },

@@ -6,13 +6,15 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, BackHandler, Easing, Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 import { useMovimentoReduzido } from '../lib/movimento';
 import { lerFeed } from '../api/social';
-import type { Pessoa } from '../api/social';
+import type { CategoriaClube, Pessoa } from '../api/social';
 import { Tela, useAviso } from '../componentes/Estrutura';
+import { BotaoTopo, TopoAba } from '../componentes/TopoAba';
 import { MenuMais } from '../componentes/MenuMais';
 import { BotaoMais } from '../componentes/BotaoMais';
 import { Botao, Cartao, T } from '../componentes/Ui';
 import { useLista } from '../estado/lista';
 import type { Retangulo } from '../lib/botaoMais';
+import { useLayoutLargo } from '../lib/largura';
 import { useLoja } from '../estado/loja';
 import { comparar, statsSemana } from '../lib/calc';
 import { cores, estilos } from '../tema';
@@ -27,7 +29,7 @@ import { GrupoTela } from './comunidade/GrupoTela';
 import { Grupos } from './comunidade/Grupos';
 import { VisorMidia } from './comunidade/Midia';
 import { Desafios } from './comunidade/Desafios';
-import { PilulaSecoes, TopoPastas, type Secao } from './comunidade/Pastas';
+import { PilulaSecoes, type Secao } from './comunidade/Pastas';
 import { Ranking } from './comunidade/Ranking';
 import type { FiltroPastas } from './comunidade/Grupos';
 
@@ -96,8 +98,15 @@ function CarrosselFeed({ indice, children }: { indice: number; children: React.R
   return <Animated.View style={{ opacity: op, transform: [{ translateX: x }] }}>{children}</Animated.View>;
 }
 
-export function Social({ modo, ir, buscaAberta, aoFecharBusca }: { modo: 'home' | 'comunidade'; ir: (tela: string) => void; buscaAberta: boolean; aoFecharBusca: () => void }) {
+type Props = {
+  modo: 'home' | 'comunidade'; ir: (tela: string) => void; buscaAberta: boolean; aoFecharBusca: () => void;
+  cabecalho?: React.ReactNode;    // o Feed: a barra transparente com o nome RONDO (some dentro de um clube, que tem o próprio alto)
+  aoOpcoes?: () => void;          // a Comunidade: abre as opções dela
+};
+
+export function Social({ modo, ir, buscaAberta, aoFecharBusca, cabecalho, aoOpcoes }: Props) {
   const { estado } = useLoja();
+  const { largo } = useLayoutLargo();
   const avisar = useAviso();
   const [aba, setAba] = useState<Secao>('grupos');
   const [buscandoPasta, setBuscandoPasta] = useState(false);   // a lupa do alto da Comunidade
@@ -107,6 +116,7 @@ export function Social({ modo, ir, buscaAberta, aoFecharBusca }: { modo: 'home' 
   const [grupoAberto, setGrupoAberto] = useState<number | null>(null);
   const [compor, setCompor] = useState<{ aberto: boolean; grupo: number | null }>({ aberto: false, grupo: null });
   const [criando, setCriando] = useState(false);
+  const [tipoNovo, setTipoNovo] = useState<CategoriaClube>('treino');   // o tipo já escolhido na aba, ao criar o primeiro clube
   const [criandoDesafio, setCriandoDesafio] = useState(false);
   const [menuMais, setMenuMais] = useState(false);   // o menu do botão +
   const [perfilAberto, setPerfilAberto] = useState<number | null>(null);   // o perfil de quem publicou, aberto ao tocar na foto
@@ -141,14 +151,28 @@ export function Social({ modo, ir, buscaAberta, aoFecharBusca }: { modo: 'home' 
     }
   };
 
+  const [buscaPessoas, setBuscaPessoas] = useState(false);   // a busca aberta pelo pódio do ranking
   const abrirCompositor = (grupo: number | null) => setCompor({ aberto: true, grupo });
+  const criarClube = (cat?: CategoriaClube) => { setTipoNovo(cat ?? 'treino'); setCriando(true); };
+  /* o alto da Comunidade: as opções, a lupa e o filtro à esquerda e a sua foto à direita; por cima da capa do clube ou na tela */
+  const topo = (sobreFoto: boolean) => (
+    <TopoAba sobreFoto={sobreFoto} aoPerfil={() => ir('perfil')}>
+      {aoOpcoes ? <BotaoTopo sobreFoto={sobreFoto} icone="menu" rotulo="Opções da comunidade" aoPressionar={() => aoOpcoes()} /> : null}
+      {aba === 'ranking' ? null : (
+        <>
+          <BotaoTopo sobreFoto={sobreFoto} icone="busca" rotulo={buscandoPasta ? 'Fechar a busca' : 'Buscar'} ativo={buscandoPasta} aoPressionar={() => setBuscandoPasta((b) => !b)} />
+          <BotaoTopo sobreFoto={sobreFoto} icone="opcoes" rotulo="Filtrar" ativo={filtro !== 'todos'} aoPressionar={setFiltrando} />
+        </>
+      )}
+    </TopoAba>
+  );
   const abrirPerfil = (autor: Pessoa) => { if (autor.voce) ir('perfil'); else setPerfilAberto(autor.id); };
 
   return (
     <>
-      <Tela compacto={modo === 'home' && !grupoAberto}>
+      <Tela compacto={modo === 'home' && !grupoAberto} semCabecalho={!largo && (modo === 'comunidade' || !!grupoAberto)}>
         {grupoAberto ? (
-          <GrupoTela id={grupoAberto} aoVoltar={voltarDoGrupo} aoCompor={abrirCompositor} aoAbrirMidia={abrirMidia} aoAbrirPerfil={abrirPerfil} />
+          <GrupoTela id={grupoAberto} aoPerfil={() => ir('perfil')} aoVoltar={voltarDoGrupo} aoCompor={abrirCompositor} aoAbrirMidia={abrirMidia} aoAbrirPerfil={abrirPerfil} />
         ) : modo === 'home' ? (
           <>
             {/* a lupa mora no alto do app (ao lado do tema no celular; no canto do feed no computador). As abas ficam encostadas no
@@ -189,23 +213,17 @@ export function Social({ modo, ir, buscaAberta, aoFecharBusca }: { modo: 'home' 
           </>
         ) : (
           <>
-            {/* desde 2026-12-21 (pedido do dono, com referência): sem a capa ilustrada. No alto, a sua foto, a lupa e o filtro;
-                as seções (Clubes, Desafios e Ranking) ficam na pílula do pé da tela, com o + ao lado */}
-            <TopoPastas
-              aoPerfil={() => ir('perfil')} buscando={buscandoPasta} filtrando={filtro !== 'todos'}
-              aoBuscar={() => setBuscandoPasta((b) => !b)} aoFiltrar={setFiltrando}
-            />
-            {aba === 'grupos' ? <Grupos aoAbrir={setGrupoAberto} aoCriar={() => setCriando(true)} buscando={buscandoPasta} filtro={filtro} /> : null}
+            {/* desde 2026-12-26 (pedido do dono, com referência): nos Clubes, a foto do clube escolhido ocupa o alto, com os botões
+                por cima dela (Grupos.tsx); as seções (Clubes, Desafios e Ranking) seguem na pílula do pé da tela, com o + ao lado */}
+            {aba === 'grupos' ? (
+              <Grupos topo={topo} aoAbrir={setGrupoAberto} aoCriar={criarClube} aoPublicar={abrirCompositor} aoAbrirPerfil={abrirPerfil} buscando={buscandoPasta} filtro={filtro} />
+            ) : topo(false)}
             {/* os desafios ficam montados (escondidos) no ranking: a folha de criar desafio do + continua funcionando */}
             <View style={aba === 'desafios' ? null : { display: 'none' }}>
               <Desafios criando={criandoDesafio} aoCriando={setCriandoDesafio} buscando={buscandoPasta && aba === 'desafios'} filtro={filtro} />
             </View>
             {aba === 'ranking' ? (
-              <View style={{ marginTop: 18 }}>
-                <T tam={22} peso="500" style={{ letterSpacing: -0.4 }}>Sua semana</T>
-                <T tam={14} cor={cores.texto2} style={{ marginTop: 4 }}>Pontos de constância, de segunda a domingo.</T>
-                <Ranking />
-              </View>
+              <View style={{ marginTop: 14 }}><Ranking aoAbrirPerfil={abrirPerfil} aoBuscar={() => setBuscaPessoas(true)} /></View>
             ) : null}
             {/* o espaço da pílula das seções, para ela não cobrir o fim da lista */}
             <View style={{ height: 84 }} />
@@ -213,11 +231,12 @@ export function Social({ modo, ir, buscaAberta, aoFecharBusca }: { modo: 'home' 
         )}
 
         <Compositor aberto={compor.aberto} aoFechar={() => setCompor((c) => ({ ...c, aberto: false }))} grupoInicial={compor.grupo} />
-        <CriarGrupo aberto={criando} aoFechar={() => setCriando(false)} aoCriar={(id) => { setCriando(false); setAba('grupos'); setGrupoAberto(id); }} />
-        <BuscaUsuarios aberto={buscaAberta} aoFechar={aoFecharBusca} aoAbrirPerfil={(id) => setPerfilAberto(id)} />
+        <CriarGrupo categoriaInicial={tipoNovo} aberto={criando} aoFechar={() => setCriando(false)} aoCriar={(id) => { setCriando(false); setAba('grupos'); setGrupoAberto(id); }} />
+        <BuscaUsuarios aberto={buscaAberta || buscaPessoas} aoFechar={() => { setBuscaPessoas(false); aoFecharBusca(); }} aoAbrirPerfil={(id) => setPerfilAberto(id)} />
         <PerfilPessoa id={perfilAberto} aoFechar={() => setPerfilAberto(null)} aoAbrirMidia={abrirMidia} aoAbrirClube={(cid) => { setPerfilAberto(null); setGrupoAberto(cid); }} />
         <VisorMidia itens={visor?.itens ?? []} inicio={visor ? visor.indice : null} aoFechar={() => setVisor(null)} />
       </Tela>
+      {grupoAberto ? null : cabecalho}
 
       {/* o + roxo, sobre a barra: criar uma publicação (dentro de um clube, o botão do próprio clube publica nele) */}
       {grupoAberto ? null : modo === 'comunidade'
@@ -239,7 +258,7 @@ export function Social({ modo, ir, buscaAberta, aoFecharBusca }: { modo: 'home' 
         itens={[
           { rotulo: 'Nova publicação', aoPressionar: () => abrirCompositor(null) },
           ...(modo === 'comunidade' ? [
-            { rotulo: 'Criar clube', aoPressionar: () => { setAba('grupos'); setCriando(true); } },
+            { rotulo: 'Criar clube', aoPressionar: () => { setAba('grupos'); criarClube(); } },
             { rotulo: 'Criar desafio', aoPressionar: () => { setAba('desafios'); setCriandoDesafio(true); } },
           ] : []),
           { rotulo: 'Compartilhar minha semana', aoPressionar: () => { void compartilhar(); } },

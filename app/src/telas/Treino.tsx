@@ -1,47 +1,63 @@
-/* Treino: escolher a rotina, registrar série a série, descansar, bater recordes e finalizar. */
+/* Treino: escolher a rotina, registrar série a série, descansar, bater recordes e finalizar.
+   Desde 2026-12-26 (pedidos do dono): os treinos são uma pilha de cartões, com a capa que a pessoa escolher (PilhaTreinos.tsx);
+   abrir um treino, montar um e o resumo do fim abrem em tela inteira por cima da aba (Janela); um treino concluído só é
+   compartilhado se a pessoa quiser (CompartilharTreino.tsx), e não publica mais sozinho; a carga e as repetições de cada série se digitam tocando no número, e no alto ficam só a sua foto e as configurações (TopoAba). */
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { CorpoMusculos } from '../componentes/CorpoMusculos';
 import { EditorTreino, type Rascunho } from '../componentes/EditorTreino';
-import { publicarPost } from '../api/social';
-import { Folha, Tela, useAviso } from '../componentes/Estrutura';
-import { GraficoLinha } from '../componentes/Grafico';
-import { Icone } from '../componentes/Icone';
-import { CartoesTreino } from '../componentes/CartoesTreino';
+import type { TreinoPost } from '../api/social';
+import { BotaoLargo } from '../componentes/BotaoLargo';
+import { Tela, useAviso } from '../componentes/Estrutura';
+import { Janela } from '../componentes/Janela';
+import { BotaoTopo, TopoAba } from '../componentes/TopoAba';
+import { GraficoBarras } from '../componentes/Grafico';
+import { Icone, type NomeIcone } from '../componentes/Icone';
+import { TelaCapa } from '../componentes/CapaDoTreino';
+import { CorpoMusculos } from '../componentes/CorpoMusculos';
+import { ImagemConcluido } from '../componentes/ImagemConcluido';
+import { PilhaTreinos } from '../componentes/PilhaTreinos';
 import { TreinosVazio } from '../componentes/TreinosVazio';
 import { Lixeira, type Retangulo } from '../componentes/Lixeira';
+import { NumeroDigitavel } from '../componentes/NumeroDigitavel';
 import { EscuroContexto, Botao, Chip, T } from '../componentes/Ui';
 import type { Rotina } from '../dados';
 import { useLoja } from '../estado/loja';
 import { diaAtivo, epley, estagnado, inicioDaSemana, melhor1RM, proximaCarga, ultimaVez, volumeDe } from '../lib/calc';
 import { exercicioDe, guardarRotina, musculosDe, rotinaDe, todasRotinas } from '../lib/rotinas';
 import { descricaoDos } from '../lib/musculos';
-import { diaDaSemana, fmt, haQuanto, iso, mmss, num, somarDias } from '../lib/datas';
+import { treinoDoFeito } from '../lib/treinoPost';
+import { diaDaSemana, fmt, dataCurta, haQuanto, iso, mmss, num, somarDias } from '../lib/datas';
 import { esconderBotaoMais } from '../lib/botaoMais';
+import { useLayoutLargo } from '../lib/largura';
 import { cores, estilos, larguraMax } from '../tema';
+import { BotoesCompartilhar, CompartilharTreino } from './comunidade/CompartilharTreino';
 
 const DESCANSO_MS = 90_000;
 const SEMANA = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
 
-export function Treino() {
+export function Treino({ aoPerfil, aoOpcoes }: { aoPerfil: () => void; aoOpcoes: () => void }) {
   const { estado } = useLoja();
+  const { largo } = useLayoutLargo();   // no computador, o menu lateral já tem a foto e o perfil
   const [resumo, setResumo] = useState<Resumo | null>(null);   // fica aqui: a sessão some quando o treino é finalizado
+  const topo = largo ? null : <TopoAba aoPerfil={aoPerfil}><BotaoTopo icone="menu" rotulo="Configurações do treino" aoPressionar={() => aoOpcoes()} /></TopoAba>;
   return (
     <>
-      {estado.treinoAtual ? <Sessao aoConcluir={setResumo} /> : <Lista />}
-      <Folha aberta={!!resumo} aoFechar={() => setResumo(null)} titulo="Treino concluído">
-        {resumo ? <ConteudoResumo r={resumo} aoFechar={() => setResumo(null)} /> : null}
-      </Folha>
+      {estado.treinoAtual ? <Sessao aoConcluir={setResumo} topo={topo} /> : <Lista topo={topo} />}
+      <Janela aberta={!!resumo} aoFechar={() => setResumo(null)} titulo="Treino concluído">
+        {resumo ? <ConteudoResumo r={resumo} /> : null}
+      </Janela>
     </>
   );
 }
 
 /* ---------- escolher a rotina ---------- */
-function Lista() {
+function Lista({ topo }: { topo: React.ReactNode }) {
   const { estado, commit } = useLoja();
   const { width } = useWindowDimensions();
   const avisar = useAviso();
   const [editor, setEditor] = useState<{ inicial: Rascunho | null } | null>(null);   // o editor aberto: um treino novo ou mudar um próprio
+  const [compartilhado, setCompartilhado] = useState<TreinoPost | null>(null);   // o treino concluído que a pessoa vai compartilhar
+  const [capaDe, setCapaDe] = useState<string | null>(null);   // o treino que está trocando de capa
   const rotinas = todasRotinas(estado);
   const [serie, setSerie] = useState<'constancia' | 'evolucao'>('constancia');
   const [escolhida, setEscolhida] = useState<string | null>(null);   // a pasta que subiu (primeiro toque)
@@ -79,7 +95,8 @@ function Lista() {
     });
 
   /* editar e excluir os treinos próprios (criar e enviar arquivo ficam no + de baixo: telas/CriarPlano.tsx) */
-  const abrirEditar = (r: Rotina) => { setEditor({ inicial: { id: r.id, nome: r.nome, exercicios: r.exercicios, musculos: r.musculos ?? [] } }); };
+  const abrirEditar = (r: Rotina) => { setEditor({ inicial: { id: r.id, nome: r.nome, exercicios: r.exercicios, musculos: r.musculos ?? [], foto: r.foto } }); };
+  const mudarCapa = (id: string, foto: string | undefined) => commit((e) => { const r = e.rotinasProprias.find((x) => x.id === id); if (r) { if (foto) r.foto = foto; else delete r.foto; } });
   const salvarTreino = (r: Rotina) => {
     commit((e) => guardarRotina(e, r));
     setEditor(null);
@@ -110,9 +127,8 @@ function Lista() {
       if (diaAtivo(estado, d)) ativos++;
       for (const t of estado.treinos) if (t.data === d) volume += t.exercicios.reduce((a, e) => a + volumeDe(e.series), 0);
     }
-    return { x: k, ativos, volume: volume / 1000 };
+    return { ativos, volume: volume / 1000, rotulo: dataCurta(iso(ini)) };
   });
-  const pontos = semanas.map((w) => ({ x: w.x, y: serie === 'constancia' ? w.ativos : w.volume }));
   const atualSemana = semanas[7], anteriorSemana = semanas[6];
   const mediaAtivos = semanas.reduce((t, w) => t + w.ativos, 0) / 8;
   const dif = atualSemana.volume - anteriorSemana.volume;
@@ -150,10 +166,14 @@ function Lista() {
   };
   const avisoLixeira = escolhida && !podeExcluir(escolhida) ? 'Este treino não pode ser excluído' : undefined;
   const rotinaAberta = aberto ? rotinas.find((x) => x.id === aberto) : undefined;
+  const feitoPor = (id: string) => [...estado.treinos].reverse().find((t) => t.rotina === id);   // a última vez que esse treino foi concluído
+  const comCapa = capaDe ? rotinas.find((x) => x.id === capaDe) : undefined;
+  const capa = <TelaCapa aberta={!!comCapa} aoFechar={() => setCapaDe(null)} nome={comCapa?.nome ?? ''} foto={comCapa?.foto} luz={Math.max(0, rotinas.findIndex((x) => x.id === capaDe))} aoMudar={(foto) => { if (capaDe) mudarCapa(capaDe, foto); }} />;
 
   return (
     <>
-    <Tela>
+    <Tela semCabecalho={!!topo}>
+      {topo}
       {/* a semana (sem treino salvo e sem histórico, ela some: o celular de exemplo fala sozinho) */}
       {rotinas.length || estado.treinos.length ? (
       <View style={st.semana}>
@@ -193,63 +213,79 @@ function Lista() {
           </View>
         </View>
         <View style={{ marginTop: 4 }}>
-          <GraficoLinha pontos={pontos} largura={larg} altura={74} formato={(v) => (serie === 'constancia' ? `${Math.round(v)} ${Math.round(v) === 1 ? 'dia' : 'dias'}` : `${fmt(v, 1)} t`)} />
+          <GraficoBarras key={serie} valores={semanas.map((w) => (serie === 'constancia' ? w.ativos : w.volume))} rotulos={semanas.map((w) => w.rotulo)} largura={larg} altura={132} maximo={serie === 'constancia' ? 7 : undefined}
+            formato={(v) => (serie === 'constancia' ? `${v} ${v === 1 ? 'dia' : 'dias'}` : `${fmt(v, 1)} t`)} />
         </View>
-        <T tam={11} cor={cores.texto2}>
-          {serie === 'constancia' ? `Últimas 8 semanas · média de ${fmt(mediaAtivos, 1)} dias por semana` : `Últimas 8 semanas · ${dif >= 0 ? '+' : '−'}${fmt(Math.abs(dif), 1)} t em relação à semana passada`}
+        <T tam={12} cor={cores.texto2} style={{ marginTop: 10 }}>
+          {serie === 'constancia' ? `Média de ${fmt(mediaAtivos, 1)} dias por semana nas últimas 8` : `${dif >= 0 ? '+' : '−'}${fmt(Math.abs(dif), 1)} t em relação à semana passada`}
         </T>
       </View>
       ) : null}
 
-      {/* os treinos da pessoa, em pastas empilhadas. Sem nenhum, o celular de exemplo com "Meus treinos" e o botão Novo treino */}
+      {/* os treinos da pessoa, numa pilha de cartões. Sem nenhum, o celular de exemplo com "Meus treinos" e o botão Novo treino */}
       {rotinas.length ? (
         <View style={{ marginTop: 22 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12 }}>
             <T tam={22} peso="200">Seus treinos</T>
             <T tam={12.5} cor={cores.texto3}>{rotinas.length} {rotinas.length === 1 ? 'treino' : 'treinos'}</T>
           </View>
-          <CartoesTreino
-            rotinas={rotinas}
-            ultimaVez={(id) => { const d = ultimaData(id); return d ? haQuanto(d) : null; }}
-            aoAbrir={(id) => setAberto(id)}
-            aoNovo={() => setEditor({ inicial: null })}
-          />
+          <PilhaTreinos rotinas={rotinas} ultimaData={ultimaData} aoAbrir={(id) => setAberto(id)} aoComecar={iniciar} aoCapa={setCapaDe} />
         </View>
       ) : <TreinosVazio aoNovo={() => setEditor({ inicial: null })} />}
 
-      {/* a pasta aberta: o treino com os exercícios e o botão de começar */}
-      <Folha aberta={!!rotinaAberta} aoFechar={() => setAberto(null)} titulo={rotinaAberta?.nome}>
+      {/* o treino aberto, em tela inteira por cima da aba: os músculos, os exercícios e, parado no pé, o botão de começar */}
+      <Janela
+        aberta={!!rotinaAberta} aoFechar={() => setAberto(null)} titulo={rotinaAberta?.nome ?? ''}
+        subtitulo={rotinaAberta ? `${rotinaAberta.exercicios.length} ${rotinaAberta.exercicios.length === 1 ? 'exercício' : 'exercícios'}, com ${totalSeries(rotinaAberta)} séries no total.` : undefined}
+        rodape={rotinaAberta ? (
+          <View style={st.rodape}>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <T tam={12} cor={cores.texto2} linhas={1}>{ultimaData(rotinaAberta.id) ? `Último: ${haQuanto(ultimaData(rotinaAberta.id)!)}` : 'Primeira vez'}</T>
+              <T tam={19} peso="400" linhas={1}>{rotinaAberta.minutos} min</T>
+            </View>
+            <BotaoLargo titulo="Começar treino" icone="treino" aoPressionar={() => { const id = rotinaAberta.id; setAberto(null); iniciar(id); }} />
+          </View>
+        ) : null}
+      >
         {rotinaAberta ? (
           <View style={{ gap: 10 }}>
-            <T tam={13} cor={cores.texto2}>{rotinaAberta.exercicios.length} exercícios · {rotinaAberta.minutos} min · {totalSeries(rotinaAberta)} séries</T>
             {/* a anatomia: o que deve ser sentido no corpo durante este treino (pedido do dono, 2026-11-17) */}
             {musculosDe(rotinaAberta).length ? (
               <View style={st.anatomia}>
-                {/* a figura foi desenhada para fundo escuro: fica num quadro roxo-escuro, onde o contorno do corpo aparece */}
-                <View style={st.anatomiaFigura}><CorpoMusculos grupos={musculosDe(rotinaAberta)} largura={96} /></View>
+                <View style={st.figura}><CorpoMusculos grupos={musculosDe(rotinaAberta)} largura={88} /></View>
                 <View style={{ flex: 1, gap: 6 }}>
-                  <T tam={11} peso="500" cor={cores.destaque2} style={{ letterSpacing: 1 }}>O QUE VOCÊ DEVE SENTIR</T>
-                  <T tam={15} peso="500" style={{ lineHeight: 21 }}>{descricaoDos(musculosDe(rotinaAberta)).replace(/^./, (c) => c.toUpperCase())}</T>
+                  <T tam={13} cor={cores.texto2}>Onde você deve sentir</T>
+                  <T tam={17} peso="400" style={{ lineHeight: 23 }}>{descricaoDos(musculosDe(rotinaAberta)).replace(/^./, (c) => c.toUpperCase())}</T>
                   <T tam={12.5} cor={cores.texto2} style={{ lineHeight: 18 }}>O músculo trabalhando: aquece, cansa e "queima" nas últimas repetições. Dor aguda ou na articulação não é normal: pare e ajuste.</T>
                 </View>
               </View>
             ) : null}
-            {rotinaAberta.exercicios.map((x, k) => (
-              <View key={x.id} style={st.linhaEx}>
-                <View style={st.numero}><T tam={12} peso="500">{k + 1}</T></View>
-                <T tam={14.5} style={{ flex: 1 }} linhas={1}>{x.nome}</T>
-                <T tam={13} style={{ opacity: 0.85 }}>{x.series} × {x.faixa[0] === x.faixa[1] ? x.faixa[0] : `${x.faixa[0]}-${x.faixa[1]}`}{x.inicial > 0 ? <T tam={13} peso="500" cor={cores.destaque2}>{`  ·  ${num(x.inicial)} kg`}</T> : null}</T>
-              </View>
-            ))}
-            <Botao titulo="Começar treino" icone="treino" aoPressionar={() => { const id = rotinaAberta.id; setAberto(null); iniciar(id); }} style={{ marginTop: 6 }} />
-            {rotinaAberta.propria ? <Botao tipo="fantasma" titulo="Editar treino" aoPressionar={() => { setAberto(null); abrirEditar(rotinaAberta); }} /> : null}
-            {/* excluir (desde 2026-12-18 fica aqui; antes era arrastar a pasta até a lixeira). Dá para desfazer por 5 s */}
-            <Pressable accessibilityRole="button" onPress={() => { const id = rotinaAberta.id; setAberto(null); excluir(id); }} hitSlop={6} style={{ alignSelf: 'center', paddingVertical: 10, paddingHorizontal: 12 }}>
-              <T tam={13.5} cor={cores.erro}>Excluir treino</T>
-            </Pressable>
+            <View style={st.listaEx}>
+              {rotinaAberta.exercicios.map((x, k) => (
+                <View key={x.id} style={[st.linhaEx, k > 0 && st.linhaExDivisa]}>
+                  <View style={st.numero}><T tam={13} peso="500">{k + 1}</T></View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <T tam={15} peso="400" linhas={2}>{x.nome}</T>
+                    <T tam={12.5} cor={cores.texto2}>{x.series} {x.series === 1 ? 'série' : 'séries'} de {x.faixa[0] === x.faixa[1] ? x.faixa[0] : `${x.faixa[0]} a ${x.faixa[1]}`}</T>
+                  </View>
+                  {x.inicial > 0 ? <T tam={15} peso="500">{num(x.inicial)} kg</T> : null}
+                </View>
+              ))}
+            </View>
+            {/* a capa, compartilhar (só o que já foi concluído), editar e excluir (dá para desfazer por 5 s) */}
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+              {rotinaAberta.propria ? <Acao icone="imagem" rotulo="Capa" aoPressionar={() => setCapaDe(rotinaAberta.id)} /> : null}
+              {feitoPor(rotinaAberta.id) ? <Acao icone="compartilhar" rotulo="Enviar" aoPressionar={() => setCompartilhado(treinoDoFeito(feitoPor(rotinaAberta.id)!))} /> : null}
+              {rotinaAberta.propria ? <Acao icone="lapis" rotulo="Editar" aoPressionar={() => { setAberto(null); abrirEditar(rotinaAberta); }} /> : null}
+              <Acao icone="lixo" rotulo="Excluir" cor={cores.erro} aoPressionar={() => { const id = rotinaAberta.id; setAberto(null); excluir(id); }} />
+            </View>
+            {/* dentro da janela do treino: no iPhone, uma tela só abre por cima de outra se for filha dela */}
+            {capa}
+            <CompartilharTreino treino={compartilhado} aoFechar={() => setCompartilhado(null)} />
           </View>
         ) : null}
-      </Folha>
+      </Janela>
+      {rotinaAberta ? null : capa}
       <EditorTreino aberto={!!editor} inicial={editor?.inicial ?? null} aoFechar={() => setEditor(null)} aoSalvar={salvarTreino} aoExcluir={excluirTreino} />
     </Tela>
     <Lixeira
@@ -274,25 +310,25 @@ function Lista() {
 }
 
 /* ---------- treino em andamento ---------- */
-type Resumo = { nome: string; volume: number; series: number; minutos: number; recordes: string[] };
+type Resumo = { treino: TreinoPost; volume: number; series: number; recordes: string[] };
 
-/* um contador com − e + nas pontas e o valor grande no meio */
-function Contador({ rotulo, valor, passo, min, max, formato, unidade, aoMudar, feita }: { rotulo: string; valor: number; passo: number; min: number; max: number; formato?: (n: number) => string; unidade: string; aoMudar: (v: number) => void; feita: boolean }) {
+/* a carga é mais larga que as repetições: "102,5" precisa caber inteiro entre o − e o + */
+const LARGURA_CARGA = 1.32;
+
+/* um contador com − e + nas pontas e o valor grande no meio; tocar no valor abre o teclado de números (2026-12-26, pedido do dono) */
+function Contador({ rotulo, valor, passo, casas, min, max, unidade, aoMudar, feita, largura = 1 }: { largura?: number; rotulo: string; valor: number; passo: number; casas?: number; min: number; max: number; unidade: string; aoMudar: (v: number) => void; feita: boolean }) {
   const mudar = (d: number) => aoMudar(Math.min(max, Math.max(min, Math.round((valor + d) * 100) / 100)));
   return (
-    <View style={[st.contador, feita && st.contadorFeito]}>
+    <View style={[st.contador, { flex: largura }, feita && st.contadorFeito]}>
       <Pressable accessibilityRole="button" accessibilityLabel={`Diminuir ${rotulo}`} onPress={() => mudar(-passo)} hitSlop={4} style={st.botaoContador}><Icone nome="menos" tamanho={16} cor={cores.texto} /></Pressable>
-      <View style={{ alignItems: 'center', flex: 1 }}>
-        <T tam={17} peso="500">{formato ? formato(valor) : String(valor)}</T>
-        <T tam={10.5} style={{ opacity: 0.7, marginTop: -1 }}>{unidade}</T>
-      </View>
+      <NumeroDigitavel rotulo={rotulo} valor={valor} aoMudar={aoMudar} min={min} max={max} casas={casas} unidade={unidade} />
       <Pressable accessibilityRole="button" accessibilityLabel={`Aumentar ${rotulo}`} onPress={() => mudar(passo)} hitSlop={4} style={st.botaoContador}><Icone nome="mais" tamanho={16} cor={cores.texto} /></Pressable>
     </View>
   );
 }
 
-function Sessao({ aoConcluir }: { aoConcluir: (r: Resumo) => void }) {
-  const { estado, commit, atualizarSocial } = useLoja();
+function Sessao({ aoConcluir, topo }: { aoConcluir: (r: Resumo) => void; topo: React.ReactNode }) {
+  const { estado, commit } = useLoja();
   const avisar = useAviso();
   const ta = estado.treinoAtual;
   const [agora, setAgora] = useState(Date.now());
@@ -345,21 +381,20 @@ function Sessao({ aoConcluir }: { aoConcluir: (r: Resumo) => void }) {
     const recordes = feitos.flatMap((ex) => {
       const antes = melhor1RM(estado, ex.id);
       const agoraRm = Math.max(...ex.series.map((s) => epley(s.kg, s.reps)));
-      return antes > 0 && agoraRm > antes + 0.01 ? [`${ex.nome} · 1RM ${num(Math.round(agoraRm))} kg`] : [];
+      return antes > 0 && agoraRm > antes + 0.01 ? [`${ex.nome}, ${num(Math.round(agoraRm))} kg de 1RM`] : [];
     });
     const volume = feitos.reduce((t, ex) => t + volumeDe(ex.series), 0);
     const nome = rotina?.nome ?? 'Treino';
     const fim = Date.now();
 
+    const concluido = { data: iso(), rotina: ta.rotina, nome, inicio: ta.inicio, fim, exercicios: feitos };
     commit((e) => {
       const hojeIso = iso();
-      e.treinos.push({ data: hojeIso, rotina: ta.rotina, nome, inicio: ta.inicio, fim, exercicios: feitos });
+      e.treinos.push(concluido);
       e.treinoAtual = null;
       e.checkins[hojeIso] = true;
     });
-    /* o treino concluído vira uma publicação no feed (se o servidor não responder agora, ela não é criada) */
-    publicarPost({ texto: `Concluí ${nome} · volume de ${fmt(volume / 1000, 1)} t`, destaque: recordes[0] ? `Recorde: ${recordes[0]}` : undefined }).then(() => atualizarSocial(true)).catch(() => {});
-    aoConcluir({ nome, volume, series: feitos.reduce((t, ex) => t + ex.series.length, 0), minutos: Math.max(1, Math.round((fim - ta.inicio) / 60000)), recordes });
+    aoConcluir({ treino: treinoDoFeito(concluido), volume, series: feitos.reduce((t, ex) => t + ex.series.length, 0), recordes });
   };
 
   const descartarTreino = () => {
@@ -369,14 +404,15 @@ function Sessao({ aoConcluir }: { aoConcluir: (r: Resumo) => void }) {
   };
 
   return (
-    <Tela>
-      {/* topo: nome da rotina, tempo e finalizar */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+    <Tela semCabecalho={!!topo}>
+      {topo}
+      {/* nome da rotina, tempo e finalizar */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: topo ? 16 : 0 }}>
         <View style={{ flex: 1 }}>
-          <T tam={22} peso="500" linhas={1} style={{ letterSpacing: -0.3 }}>{rotina?.nome}</T>
+          <T tam={20} peso="500" linhas={2} style={{ letterSpacing: -0.3, lineHeight: 25 }}>{rotina?.nome}</T>
           <View style={st.tempo}><Icone nome="relogio" tamanho={14} cor={cores.texto} /><T tam={13} peso="500">{mmss((agora - ta.inicio) / 1000)}</T></View>
         </View>
-        <View style={[st.anatomiaFigura, { padding: 4, borderRadius: 10 }]}><CorpoMusculos grupos={rotina ? musculosDe(rotina) : []} largura={40} /></View>
+        {rotina && musculosDe(rotina).length ? <View style={[st.figura, { padding: 4, borderRadius: 12 }]}><CorpoMusculos grupos={musculosDe(rotina)} largura={36} /></View> : null}
         <Botao pequeno titulo="Finalizar" icone="ok" aoPressionar={finalizar} />
       </View>
 
@@ -396,7 +432,7 @@ function Sessao({ aoConcluir }: { aoConcluir: (r: Resumo) => void }) {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
             <Icone nome="relogio" tamanho={20} cor="#ffffff" />
             <View>
-              <T tam={11.5} peso="500" style={{ letterSpacing: 0.8 }}>DESCANSO</T>
+              <T tam={13} peso="400">Descanso</T>
               <T tam={24} peso="500">{mmss(restante)}</T>
             </View>
           </View>
@@ -452,9 +488,9 @@ function Sessao({ aoConcluir }: { aoConcluir: (r: Resumo) => void }) {
 
             {/* cabeçalho da tabela de séries */}
             <View style={st.cabecalho}>
-              <T tam={10.5} peso="500" style={{ width: 30, textAlign: 'center', opacity: 0.6 }}>SÉRIE</T>
-              <T tam={10.5} peso="500" style={{ flex: 1, textAlign: 'center', opacity: 0.6 }}>CARGA</T>
-              <T tam={10.5} peso="500" style={{ flex: 1, textAlign: 'center', opacity: 0.6 }}>REPETIÇÕES</T>
+              <T tam={10.5} style={{ width: 30, textAlign: 'center', opacity: 0.75 }}>Série</T>
+              <T tam={10.5} style={{ flex: LARGURA_CARGA, textAlign: 'center', opacity: 0.75 }}>Carga</T>
+              <T tam={10.5} style={{ flex: 1, textAlign: 'center', opacity: 0.75 }}>Repetições</T>
               <View style={{ width: 44 }} />
             </View>
 
@@ -462,8 +498,8 @@ function Sessao({ aoConcluir }: { aoConcluir: (r: Resumo) => void }) {
               {exAtual.series.map((s, j) => (
                 <View key={j} style={[st.serie, s.ok && st.serieFeita]}>
                   <View style={st.numeroSerie}><T tam={13} peso="500" style={{ opacity: 0.8 }}>{j + 1}</T></View>
-                  <Contador rotulo="carga" valor={s.kg} passo={def.passo} min={0} max={500} formato={num} unidade="kg" aoMudar={(v) => mudarSerie(i, j, 'kg', v)} feita={s.ok} />
-                  <Contador rotulo="repetições" valor={s.reps} passo={1} min={1} max={50} unidade="reps" aoMudar={(v) => mudarSerie(i, j, 'reps', v)} feita={s.ok} />
+                  <Contador largura={LARGURA_CARGA} rotulo={`carga da série ${j + 1}`} valor={s.kg} passo={def.passo} casas={2} min={0} max={500} unidade="kg" aoMudar={(v) => mudarSerie(i, j, 'kg', v)} feita={s.ok} />
+                  <Contador rotulo={`repetições da série ${j + 1}`} valor={s.reps} passo={1} min={1} max={50} unidade="reps" aoMudar={(v) => mudarSerie(i, j, 'reps', v)} feita={s.ok} />
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`Série ${j + 1} ${s.ok ? 'feita' : 'pendente'}`}
@@ -489,30 +525,45 @@ function Sessao({ aoConcluir }: { aoConcluir: (r: Resumo) => void }) {
   );
 }
 
-function ConteudoResumo({ r, aoFechar }: { r: Resumo; aoFechar: () => void }) {
+/* as ações do treino aberto: o ícone e o nome embaixo, três do mesmo tamanho */
+function Acao({ icone, rotulo, cor, aoPressionar }: { icone: NomeIcone; rotulo: string; cor?: string; aoPressionar: () => void }) {
   return (
-    <View style={{ gap: 14 }}>
-      <T tam={14} cor={cores.texto2}>{r.nome}</T>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        {[
-          { nome: 'VOLUME', valor: `${fmt(r.volume / 1000, 1)} t` },
-          { nome: 'SÉRIES', valor: String(r.series) },
-          { nome: 'TEMPO', valor: `${r.minutos} min` },
-        ].map((m) => (
-          <View key={m.nome} style={{ flex: 1, backgroundColor: cores.fundo2, borderRadius: 8, padding: 12 }}>
-            <T tam={10} mono cor={cores.texto3}>{m.nome}</T>
-            <T tam={22} peso="300">{m.valor}</T>
+    <Pressable accessibilityRole="button" accessibilityLabel={rotulo} onPress={aoPressionar} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.acao, hovered && { borderColor: cores.linha2 }, pressed && { opacity: 0.7 }]}>
+      <Icone nome={icone} tamanho={20} cor={cor ?? cores.texto} />
+      <T tam={12.5} peso="400" cor={cor ?? cores.texto} linhas={1}>{rotulo}</T>
+    </Pressable>
+  );
+}
+
+/* o fim do treino: a imagem de concluído, os números, os recordes e o que fazer com ela */
+function ConteudoResumo({ r }: { r: Resumo }) {
+  const numeros = [
+    { nome: 'Volume', valor: fmt(r.volume / 1000, 1), unidade: 't' },
+    { nome: 'Séries', valor: String(r.series), unidade: '' },
+    { nome: 'Tempo', valor: String(r.treino.minutos), unidade: 'min' },
+  ];
+  return (
+    <View style={{ alignItems: 'center', gap: 30, paddingTop: 12 }}>
+      <ImagemConcluido treino={r.treino} largura={300} />
+      <View style={{ flexDirection: 'row', alignSelf: 'stretch' }}>
+        {numeros.map((m) => (
+          <View key={m.nome} style={{ flex: 1, alignItems: 'center' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+              <T tam={38} peso="200" linhas={1} style={{ lineHeight: 46 }}>{m.valor}</T>
+              {m.unidade ? <T tam={14} cor={cores.texto2}>{m.unidade}</T> : null}
+            </View>
+            <T tam={13} cor={cores.texto2}>{m.nome}</T>
           </View>
         ))}
       </View>
-      {r.recordes.length > 0 ? (
-        <View style={{ gap: 6 }}>
-          <Chip texto="NOVOS RECORDES" tom="bom" />
-          {r.recordes.map((x) => <T key={x} tam={15}>{x}</T>)}
+      {r.recordes.length ? (
+        <View style={{ alignSelf: 'stretch', gap: 6 }}>
+          <T tam={14} centro cor={cores.texto2}>{r.recordes.length === 1 ? 'Recorde novo' : 'Recordes novos'}</T>
+          {r.recordes.map((x) => <T key={x} tam={16} centro style={{ lineHeight: 23 }}>{x}</T>)}
         </View>
       ) : null}
-      <T tam={12} cor={cores.texto3}>Check-in de hoje registrado e treino publicado no seu feed.</T>
-      <Botao titulo="Fechar" aoPressionar={aoFechar} />
+      <BotoesCompartilhar treino={r.treino} />
+      <T tam={13} centro cor={cores.texto2}>Check-in de hoje registrado.</T>
     </View>
   );
 }
@@ -531,10 +582,15 @@ const st = estilos(() => StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: cores.cartao2 },
   desfazerFaixa: { position: 'absolute', left: 0, right: 0, bottom: 16 + 64 + 12 + 58 + 14, alignItems: 'center' },   // acima do + do canto, para não ficar por baixo dele
   desfazer: { flexDirection: 'row', alignItems: 'center', gap: 16, width: 300, maxWidth: '86%', paddingVertical: 12, paddingHorizontal: 18, borderRadius: 999, backgroundColor: cores.aviso, boxShadow: '0 16px 34px -14px rgba(35,35,35,0.8)' },
-  anatomiaFigura: { padding: 8, borderRadius: 16, backgroundColor: cores.destaqueForte },
-  anatomia: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 18, borderWidth: 1, borderColor: cores.linha2, backgroundColor: cores.cartao2 },
-  linhaEx: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  numero: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.cartao2 },
+  acao: { flex: 1, minWidth: 0, minHeight: 66, alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 18, borderWidth: 1, borderColor: cores.linha, backgroundColor: cores.cartao },
+  anatomia: { flexDirection: 'row', alignItems: 'center', gap: 18, paddingBottom: 14 },
+  /* a figura foi desenhada para fundo escuro: no claro ela fica num quadro verde-escuro, onde o contorno do corpo aparece */
+  figura: { padding: 8, borderRadius: 18, backgroundColor: cores.tinta === '255,255,255' ? 'rgba(255,255,255,0.05)' : cores.destaqueForte },
+  rodape: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  listaEx: { borderRadius: 22, borderWidth: 1, borderColor: cores.linha, backgroundColor: cores.cartao, paddingHorizontal: 14 },
+  linhaEx: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  linhaExDivisa: { borderTopWidth: 1, borderTopColor: cores.linha },
+  numero: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.cartao2 },
   divisor: { height: 1, backgroundColor: cores.linha, marginTop: 14, marginBottom: 12 },
   alternar: { flexDirection: 'row', padding: 3, borderRadius: 999, backgroundColor: cores.cartao2 },
   opcao: { alignItems: 'center', justifyContent: 'center', minHeight: 32, paddingHorizontal: 12, borderRadius: 999 },   // + hitSlop 6: alvo de 44 px
@@ -557,9 +613,9 @@ const st = estilos(() => StyleSheet.create({
   serie: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 6, borderRadius: 18, borderWidth: 1, borderColor: 'transparent' },
   serieFeita: { backgroundColor: `${cores.bom}1a`, borderColor: `${cores.bom}55` },
   numeroSerie: { width: 30, alignItems: 'center' },
-  contador: { flex: 1, flexDirection: 'row', alignItems: 'center', height: 52, borderRadius: 14, backgroundColor: cores.cartao2, paddingHorizontal: 4 },
+  contador: { minWidth: 0, flexDirection: 'row', alignItems: 'center', height: 52, borderRadius: 16, backgroundColor: cores.cartao2 },
   contadorFeito: { opacity: 0.85 },
-  botaoContador: { width: 32, height: 40, alignItems: 'center', justifyContent: 'center' },
+  botaoContador: { width: 29, height: 44, alignItems: 'center', justifyContent: 'center' },
   marcar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: cores.linha2, backgroundColor: cores.cartao },
   adicionar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 12, minHeight: 46, borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', borderColor: cores.linha2 },
 }));

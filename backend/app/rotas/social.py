@@ -2,7 +2,7 @@
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.banco import obter_sessao
@@ -10,15 +10,15 @@ from app.deps import usuario_atual
 from app.esquemas import StatusOut
 from app.esquemas_social import (
     ComentarioIn, ComentarioOut, NotificacaoOut, PaginaComentarios, PaginaNotificacoes, PaginaPosts, PostIn,
-    PostOut, ResumoOut,
+    PostOut, RankingItem, RankingOut, ResumoOut,
 )
-from app.modelos import Clube, Comentario, Curtida, Membro, Notificacao, Post, Seguidor, Usuario
+from app.modelos import Clube, Comentario, Curtida, Membro, Notificacao, PontosSemana, Post, Seguidor, Usuario
 from app.servicos import conta as servico_conta
 from app.servicos import penalidades
 from app.servicos import midia as servico_midia
 from app.servicos.social import (
     TEXTOS, bloqueados, clube_visivel, denunciados, condicao_post_visivel, limite_valido, montar_posts, ms, notificar, pagina_de_posts,
-    pessoas_out, post_visivel,
+    pessoas_out, post_visivel, segunda_feira,
 )
 
 router = APIRouter(prefix="/social", tags=["social"])
@@ -49,12 +49,13 @@ def feed(
 
 @router.post("/posts", response_model=PostOut, status_code=201)
 def publicar(dados: PostIn, usuario: Usuario = Depends(usuario_atual), sessao: Session = Depends(obter_sessao)):
-    penalidades.conferir_texto(sessao, usuario, dados.texto, dados.destaque)
+    treino = dados.treino
+    penalidades.conferir_texto(sessao, usuario, dados.texto, dados.destaque, treino.nome if treino else None)
     if dados.clube_id is not None:
         clube_visivel(sessao, usuario.id, dados.clube_id)
         if not sessao.get(Membro, (dados.clube_id, usuario.id)):
             raise HTTPException(403, "Entre no clube para publicar nele.")
-    post = Post(autor_id=usuario.id, clube_id=dados.clube_id, texto=dados.texto, destaque=dados.destaque or None, midia=_midia_valida(dados.midia, usuario.id))
+    post = Post(autor_id=usuario.id, clube_id=dados.clube_id, texto=dados.texto, destaque=dados.destaque or None, midia=_midia_valida(dados.midia, usuario.id), treino=treino.model_dump(mode="json") if treino else None)
     sessao.add(post)
     sessao.commit()
     return montar_posts(sessao, usuario.id, [post])[0]
@@ -199,10 +200,28 @@ def listar_notificacoes(
     linhas = linhas[:limite]
     pessoas = pessoas_out(sessao, usuario.id, {n.ator_id for n in linhas})
     itens = [
-        NotificacaoOut(id=n.id, tipo=n.tipo, texto=TEXTOS.get(n.tipo, "{nome}").format(nome=pessoas[n.ator_id].nome), ator=pessoas[n.ator_id], post_id=n.post_id, quando=ms(n.criado_em), lida=n.lida)
+        NotificacaoOut(id=n.id, tipo=n.tipo, texto=TEXTOS.get(n.tipo, "{nome}").format(nome=pessoas[n.ator_id].nome), ator=pessoas[n.ator_id], post_id=n.post_id, treino=n.treino, quando=ms(n.criado_em), lida=n.lida)
         for n in linhas
     ]
     return PaginaNotificacoes(itens=itens, proximo=proximo)
+
+
+@router.get("/ranking", response_model=RankingOut)
+def ranking(usuario: Usuario = Depends(usuario_atual), sessao: Session = Depends(obter_sessao)):
+    """O ranking da semana: a pessoa e quem ela segue, por pontos de constância. Só entra quem já pontuou (ninguém aparece com zero)."""
+    sigo = select(Seguidor.seguido_id).where(Seguidor.seguidor_id == usuario.id)
+    linhas = list(sessao.scalars(
+        select(PontosSemana)
+        .join(Usuario, Usuario.id == PontosSemana.usuario_id)
+        .where(
+            PontosSemana.semana == segunda_feira(), PontosSemana.pontos > 0, Usuario.banido.is_(False),
+            or_(PontosSemana.usuario_id == usuario.id, PontosSemana.usuario_id.in_(sigo)), PontosSemana.usuario_id.not_in(bloqueados(usuario.id)),
+        )
+        .order_by(PontosSemana.pontos.desc(), PontosSemana.usuario_id)
+        .limit(50)
+    ))
+    pessoas = pessoas_out(sessao, usuario.id, {x.usuario_id for x in linhas})
+    return RankingOut(itens=[RankingItem(pessoa=pessoas[x.usuario_id], pontos=x.pontos) for x in linhas])
 
 
 @router.post("/notificacoes/lidas", response_model=StatusOut)

@@ -22,8 +22,10 @@ def cliente(monkeypatch):
     monkeypatch.setattr(config(), "supabase_service_key", "chave")
     chamadas = []
 
-    def falso_post(url, headers=None, timeout=None):
+    def falso_post(url, headers=None, json=None, timeout=None):
         chamadas.append(("POST", url, headers))
+        if "/object/list/" in url:   # o que há na pasta da pessoa
+            return httpx.Response(200, json=[{"name": "f" * 32 + ".jpg"}], request=httpx.Request("POST", url))
         return httpx.Response(200, json={"url": "/object/upload/sign/midia/" + url.split("/midia/")[1] + "?token=abc"}, request=httpx.Request("POST", url))
 
     def falso_request(metodo, url, headers=None, json=None, timeout=None):
@@ -154,3 +156,22 @@ def test_foto_de_capa_do_clube_e_do_desafio(cliente):
     assert cliente.delete(f"/desafios/{desafio.json()['id']}", headers=a).status_code == 200
     apagados = [c[2]["prefixes"][0] for c in cliente.chamadas if c[0] == "DELETE"]
     assert url_clube.split("/public/midia/")[1] in apagados and url_desafio.split("/public/midia/")[1] in apagados
+
+
+def test_capa_do_treino_trocada_sai_do_storage(cliente):
+    """A foto de capa de um treino (2026-12-26): trocar ou tirar apaga a antiga; excluir o treino não (dá para desfazer)."""
+    a, b = conta(cliente, "ana@x.com", "Ana"), conta(cliente, "bia@x.com", "Bia")
+    subir = lambda h: cliente.post("/midia/upload", json={"tipo": "imagem", "ext": "jpg"}, headers=h).json()["url"]
+    um, dois, da_bia = subir(a), subir(a), subir(b)
+    salvar = lambda rotinas: cliente.put("/me/dados", json={"itens": {"rotinasProprias": rotinas}}, headers=a).status_code
+    apagados = lambda: [p for c in cliente.chamadas if c[0] == "DELETE" for p in c[2]["prefixes"]]
+    caminho = lambda url: url.split("/public/midia/")[1]
+    assert salvar([{"id": "p1", "foto": um}, {"id": "p2"}]) == 200 and apagados() == []
+    assert salvar([{"id": "p1", "foto": dois}, {"id": "p2"}]) == 200 and apagados() == [caminho(um)]
+    assert salvar([{"id": "p2"}]) == 200 and apagados() == [caminho(um)]          # excluiu o treino: a foto espera um desfazer
+    # o endereço vem do app: apontar para o arquivo de outra pessoa e trocar não apaga o arquivo dela
+    assert salvar([{"id": "p1", "foto": da_bia}]) == 200 and salvar([{"id": "p1"}]) == 200
+    assert caminho(da_bia) not in apagados()
+    # apagar a conta limpa a pasta inteira
+    assert cliente.request("DELETE", "/me", json={"senha": "Segredo#2026"}, headers=a).status_code == 200
+    assert "1/" + "f" * 32 + ".jpg" in apagados()

@@ -18,6 +18,8 @@ import { BuscaProfissionais } from './BuscaProfissionais';
 import { GaleriaRefeicoes } from './GaleriaRefeicoes';
 import { PratoRefeicao } from './PratoRefeicao';
 import { Folha, Tela, useAviso } from '../componentes/Estrutura';
+import { BotaoTopo, TopoAba } from '../componentes/TopoAba';
+import { useLayoutLargo } from '../lib/largura';
 import { Janela } from '../componentes/Janela';
 import { Icone } from '../componentes/Icone';
 import { Anel, Barra, Botao, Campo, Cartao, Segmentos, T } from '../componentes/Ui';
@@ -31,8 +33,9 @@ import type { FotoRefeicao as Foto, TipoRefeicao } from '../tipos';
 
 const semAcento = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-export function Dieta() {
+export function Dieta({ aoPerfil, aoOpcoes }: { aoPerfil: () => void; aoOpcoes: () => void }) {
   const { estado, commit } = useLoja();
+  const { largo } = useLayoutLargo();
   const hoje = iso();
   const [dia, setDia] = useState(hoje);
   const [adicionando, setAdicionando] = useState<TipoRefeicao | null>(null);
@@ -79,9 +82,11 @@ export function Dieta() {
 
   return (
     <>
-    <Tela>
+    <Tela semCabecalho={!largo}>
+      {/* no computador, o menu lateral já tem a foto e o perfil */}
+      {largo ? null : <TopoAba aoPerfil={aoPerfil}><BotaoTopo icone="menu" rotulo="Configurações da dieta" aoPressionar={() => aoOpcoes()} /></TopoAba>}
       {/* o dia: as setas e o calendário, numa linha simples (a capa ilustrada saiu em 2026-12-21, pedido do dono) */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: largo ? 6 : 18 }}>
         <View>
           <T tam={26} peso="500" style={{ letterSpacing: -0.5 }}>{rotuloDia}</T>
           <T tam={13} cor={cores.texto2}>{fmt(tot.kcal)} kcal · {Math.floor(agua / COPO_ML)} {Math.floor(agua / COPO_ML) === 1 ? 'copo' : 'copos'} de água</T>
@@ -245,7 +250,7 @@ export function Dieta() {
       itens={[
         { rotulo: 'Ver refeições', aoPressionar: () => setGaleria(true) },
         ...refeicoes.map((r) => ({ rotulo: `Adicionar em ${r.nome}`, aoPressionar: () => setAdicionando(r.id) })),
-        { rotulo: `Beber um copo de água (${COPO_ML} ml)`, aoPressionar: () => commit((e) => { e.agua[dia] = aguaDoDia(e, dia) + COPO_ML; }) },
+        { rotulo: `Beber ${COPO_ML} ml de água`, aoPressionar: () => commit((e) => { e.agua[dia] = aguaDoDia(e, dia) + COPO_ML; }) },
         { rotulo: 'Procurar nutricionista', aoPressionar: () => setBusca(true) },
       ]}
     />

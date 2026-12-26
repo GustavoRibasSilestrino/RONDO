@@ -1,54 +1,33 @@
-/* "Ver refeições" (o + da Dieta; pedido do dono, 2026-11-18): um painel grande de vidro desfocado que quase ocupa a tela toda, com
-   uma margem fina em volta. Em cima, o calendário do mês com a foto do prato embaixo de cada dia (a mais recente do dia); tocando num
-   dia, aparecem as refeições dele, com as calorias e as fotos. Embaixo, os pratos em destaque: as últimas fotos tiradas, em grade
-   (tocar leva ao dia). Fecha no X, tocando na margem, no voltar do Android ou deslizando para a direita. No computador, fica na
-   coluna do conteúdo. Abre crescendo de leve; fecha mais rápido do que abre; parado para quem pede menos movimento. */
-import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DeslizarParaVoltar } from '../componentes/Deslizar';
+/* "Ver refeições" (o + da Dieta), em tela inteira sobre a aba (Janela.tsx; 2026-12-26, pedido do dono). Em cima, o calendário do mês com
+   a foto do prato embaixo de cada dia (a mais recente do dia); tocando num dia, aparecem as refeições dele, com as calorias e as
+   fotos. Embaixo, os pratos em destaque: as últimas fotos tiradas, em grade (tocar leva ao dia). */
+import React, { useEffect, useState } from 'react';
+import { Image, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Icone } from '../componentes/Icone';
+import { Janela } from '../componentes/Janela';
 import { GradeMes } from '../componentes/SeletorData';
 import { T } from '../componentes/Ui';
 import { refeicoesDe } from '../lib/refeicoes';
 import { useLoja } from '../estado/loja';
-import { useColuna } from '../lib/coluna';
 import { dataCurta, doIso, fmt, iso } from '../lib/datas';
-import { useLayoutLargo } from '../lib/largura';
 import { useUriMidia } from '../lib/midia';
-import { useMovimentoReduzido } from '../lib/movimento';
-import { cores, estilos, VIDRO } from '../tema';
+import { cores, estilos } from '../tema';
 import type { TipoRefeicao } from '../tipos';
-
-const nativo = Platform.OS !== 'web';
-const MARGEM = 8;   // a margem fina em volta do painel
 
 type Foto = { dia: string; refeicao: TipoRefeicao; id: string; quando: number };
 
 export function GaleriaRefeicoes({ aberto, aoFechar }: { aberto: boolean; aoFechar: () => void }) {
   const { estado } = useLoja();
-  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const { largo } = useLayoutLargo();
-  const coluna = useColuna();
-  const reduzido = useMovimentoReduzido();
   const hoje = iso();
   const [dia, setDia] = useState(hoje);
   const [mes, setMes] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
-  const rolagem = useRef<React.ElementRef<typeof ScrollView>>(null);
 
-  const [visivel, setVisivel] = useState(aberto);
-  const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    if (aberto) { setVisivel(true); setDia(hoje); const d = new Date(); setMes(new Date(d.getFullYear(), d.getMonth(), 1)); }
-    if (reduzido) { v.setValue(aberto ? 1 : 0); if (!aberto) setVisivel(false); return; }
-    const anim = aberto
-      ? Animated.timing(v, { toValue: 1, duration: 240, easing: Easing.bezier(0.16, 1, 0.3, 1), useNativeDriver: nativo })
-      : Animated.timing(v, { toValue: 0, duration: 150, easing: Easing.in(Easing.cubic), useNativeDriver: nativo });
-    anim.start(({ finished }) => { if (finished && !aberto) setVisivel(false); });
-    return () => anim.stop();
+    if (!aberto) return;
+    setDia(hoje); const d = new Date(); setMes(new Date(d.getFullYear(), d.getMonth(), 1));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aberto, reduzido, v]);
+  }, [aberto]);
 
   /* todas as fotos de refeição, da mais nova para a mais antiga */
   const fotos: Foto[] = Object.entries(estado.fotosRefeicao ?? {})
@@ -67,32 +46,11 @@ export function GaleriaRefeicoes({ aberto, aoFechar }: { aberto: boolean; aoFech
   const totalDia = doDia.reduce((t, r) => t + r.kcal, 0);
   const rotuloDia = dia === hoje ? 'Hoje' : dataCurta(dia);
 
-  /* o tamanho: quase a tela toda; no computador, só a coluna do conteúdo */
-  const caixa = largo && coluna ? { left: coluna.x + MARGEM, width: coluna.w - MARGEM * 2 } : { left: MARGEM, right: MARGEM };
-  const colunas = (largo && coluna ? coluna.w : width) >= 700 ? 4 : 3;
+  const colunas = width >= 700 ? 4 : 3;
 
   return (
-    <Modal visible={visivel} transparent animationType="none" onRequestClose={aoFechar} statusBarTranslucent>
-      <Animated.View style={[StyleSheet.absoluteFill, st.veu, { opacity: v }]}>
-        <Pressable accessibilityLabel="Fechar as refeições" onPress={aoFechar} style={StyleSheet.absoluteFill} />
-      </Animated.View>
-      <Animated.View
-        accessibilityViewIsModal
-        style={[
-          st.painel, caixa,
-          { top: insets.top + MARGEM, bottom: insets.bottom + MARGEM, opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] }) }] },
-        ]}
-      >
-        <DeslizarParaVoltar aoVoltar={aoFechar}>
-          <View style={st.topo}>
-            <T tam={18} peso="500" style={{ flex: 1 }}>Refeições</T>
-            <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={aoFechar} hitSlop={4}
-              style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.fechar, (pressed || hovered) && { backgroundColor: cores.cartao2 }]}>
-              <Icone nome="fechar" tamanho={18} cor={cores.texto} />
-            </Pressable>
-          </View>
-
-          <ScrollView ref={rolagem} showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, paddingTop: 4, paddingBottom: 28, gap: 18 }}>
+    <Janela aberta={aberto} aoFechar={aoFechar} titulo="Refeições">
+      <View style={{ gap: 26 }}>
             <View style={st.bloco}>
               <GradeMes mes={mes} aoMudarMes={setMes} valor={dia} aoEscolher={setDia} fotoDoDia={fotoDoDia} />
             </View>
@@ -127,7 +85,7 @@ export function GaleriaRefeicoes({ aberto, aoFechar }: { aberto: boolean; aoFech
                       key={`${f.dia}-${f.refeicao}`}
                       accessibilityRole="button"
                       accessibilityLabel={`${REFEICOES.find((r) => r.id === f.refeicao)?.nome ?? ''} de ${dataCurta(f.dia)}: ver o dia`}
-                      onPress={() => { setDia(f.dia); const d = doIso(f.dia); setMes(new Date(d.getFullYear(), d.getMonth(), 1)); rolagem.current?.scrollTo({ y: 0, animated: !reduzido }); }}
+                      onPress={() => { setDia(f.dia); const d = doIso(f.dia); setMes(new Date(d.getFullYear(), d.getMonth(), 1)); }}
                       style={({ pressed }) => [{ width: `${100 / colunas}%` as const, padding: 4 }, pressed && { opacity: 0.8 }]}
                     >
                       <View style={st.destaque}>
@@ -147,10 +105,8 @@ export function GaleriaRefeicoes({ aberto, aoFechar }: { aberto: boolean; aoFech
                 </View>
               )}
             </View>
-          </ScrollView>
-        </DeslizarParaVoltar>
-      </Animated.View>
-    </Modal>
+      </View>
+    </Janela>
   );
 }
 
@@ -165,14 +121,7 @@ function MiniFoto({ id, tamanho, preencher }: { id?: string; tamanho?: number; p
 }
 
 const st = estilos(() => StyleSheet.create({
-  veu: { backgroundColor: 'rgba(0,0,0,0.5)' },
-  painel: {
-    position: 'absolute', borderRadius: 28, overflow: 'hidden', borderWidth: 1, borderColor: cores.linha2,
-    backgroundColor: cores.tinta === '255,255,255' ? 'rgba(20,20,20,0.72)' : cores.painel, ...VIDRO,   // no claro, o vidro claro das folhas boxShadow: '0 40px 90px -30px rgba(0,0,0,0.95)',
-  },
-  topo: { flexDirection: 'row', alignItems: 'center', paddingLeft: 20, paddingRight: 10, height: 60 },
-  fechar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  bloco: { padding: 12, borderRadius: 22, borderWidth: 1, borderColor: cores.linha, backgroundColor: cores.cartao },
+  bloco: {},
   refeicao: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 18, borderWidth: 1, borderColor: cores.linha, backgroundColor: cores.cartao },
   foto: { borderRadius: 14, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: cores.cartao2 },
   grade: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4 },

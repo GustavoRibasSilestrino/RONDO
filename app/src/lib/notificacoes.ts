@@ -1,4 +1,4 @@
-/* O que chega para o perfil vira notificação. Os níveis novos são avisos locais (estado.notificacoes); cheers, comentários e
+/* O que chega para o perfil vira notificação. Os níveis novos são avisos locais (estado.notificacoes); curtidas, comentários e
    seguidores vêm do servidor e entram só na contagem (estado.social.naoLidas). */
 import type { Estado, Notificacao } from '../tipos';
 

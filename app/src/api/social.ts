@@ -1,9 +1,12 @@
-/* A parte social, guardada no servidor e compartilhada entre as pessoas: publicações, cheers, comentários, seguir, clubes e avisos. */
+/* A parte social, guardada no servidor e compartilhada entre as pessoas: publicações, curtidas, comentários, seguir, clubes e avisos. */
 import type { Midia } from '../tipos';
 import { chamar } from './cliente';
 
 export type Pessoa = { id: number; nome: string; arroba: string | null; selo: string | null; verificado: boolean; seguindo: boolean; voce: boolean; foto?: string | null };
 export type PerfilPublico = Pessoa & { bio: string; capa?: string | null; posts: number; seguidores: number; seguindo_n: number; clubes?: { id: number; nome: string }[] };
+
+/* o treino concluído que se compartilha, no perfil ou com uma pessoa: só o nome e o tempo (uma cópia) */
+export type TreinoPost = { nome: string; minutos: number };
 
 export type PostSocial = {
   id: number;
@@ -11,6 +14,7 @@ export type PostSocial = {
   texto: string;
   destaque: string | null;
   midia: Midia[] | null;   // só as referências: os arquivos ficam no aparelho de quem publicou
+  treino?: TreinoPost | null;
   clube: { id: number; nome: string } | null;
   quando: number;
   cheers: number;
@@ -28,7 +32,7 @@ export type Clube = {
   membros: number; meu: boolean; proprio: boolean; codigo: string | null;
 };
 
-export type AvisoSocial = { id: number; tipo: 'cheers' | 'comentario' | 'seguidor' | 'troca' | 'troca_ok'; texto: string; ator: Pessoa; post_id: number | null; quando: number; lida: boolean };
+export type AvisoSocial = { id: number; tipo: 'cheers' | 'comentario' | 'seguidor' | 'treino' | 'troca' | 'troca_ok'; texto: string; ator: Pessoa; post_id: number | null; treino?: TreinoPost | null; quando: number; lida: boolean };
 
 export type Resumo = {
   id: number; posts: number; cheers_dados: number; seguindo: number; seguidores: number; comentarios: number;
@@ -47,8 +51,8 @@ export const resumoSocial = () => chamar<Resumo>('GET', '/social/resumo');
 
 export const lerFeed = (p: { filtro?: FiltroFeed; clubeId?: number; antes?: number | null }) =>
   chamar<Pagina<PostSocial>>('GET', `/social/feed${qs({ filtro: p.filtro, clube_id: p.clubeId, antes: p.antes })}`);
-export const publicarPost = (d: { texto: string; destaque?: string; midia?: Midia[]; clubeId?: number | null }) =>
-  chamar<PostSocial>('POST', '/social/posts', { texto: d.texto, destaque: d.destaque, midia: d.midia, clube_id: d.clubeId ?? null });
+export const publicarPost = (d: { texto: string; destaque?: string; midia?: Midia[]; treino?: TreinoPost | null; clubeId?: number | null }) =>
+  chamar<PostSocial>('POST', '/social/posts', { texto: d.texto, destaque: d.destaque, midia: d.midia, treino: d.treino ?? undefined, clube_id: d.clubeId ?? null });
 export const apagarPost = (id: number) => chamar<{ status: string }>('DELETE', `/social/posts/${id}`);
 export const darCheers = (id: number) => chamar<PostSocial>('PUT', `/social/posts/${id}/curtida`);
 export const tirarCheers = (id: number) => chamar<PostSocial>('DELETE', `/social/posts/${id}/curtida`);
@@ -65,8 +69,14 @@ export const limparAvisos = () => chamar<{ status: string }>('DELETE', '/social/
 export const buscarPessoas = (q: string) => chamar<Pagina<Pessoa>>('GET', `/pessoas${qs({ q })}`);
 export const lerPerfil = (id: number) => chamar<PerfilPublico>('GET', `/pessoas/${id}`);
 export const lerPostsDaPessoa = (id: number, antes?: number | null) => chamar<Pagina<PostSocial>>('GET', `/pessoas/${id}/posts${qs({ antes })}`);
-export const lerSeguidores = (id: number, antes?: number | null) => chamar<Pagina<Pessoa>>('GET', `/pessoas/${id}/seguidores${qs({ antes })}`);
-export const lerSeguindo = (id: number, antes?: number | null) => chamar<Pagina<Pessoa>>('GET', `/pessoas/${id}/seguindo${qs({ antes })}`);
+/* `q`: só quem tem esse pedaço no nome ou no @ */
+export const lerSeguidores = (id: number, antes?: number | null, q?: string) => chamar<Pagina<Pessoa>>('GET', `/pessoas/${id}/seguidores${qs({ antes, q })}`);
+export const lerSeguindo = (id: number, antes?: number | null, q?: string) => chamar<Pagina<Pessoa>>('GET', `/pessoas/${id}/seguindo${qs({ antes, q })}`);
+/* manda um treino concluído: chega nas notificações da pessoa */
+export const enviarTreino = (id: number, treino: TreinoPost) => chamar<{ status: string }>('POST', `/pessoas/${id}/treino`, treino);
+/* o ranking da semana: a pessoa e quem ela segue */
+export type LinhaRanking = { pessoa: Pessoa; pontos: number };
+export const lerRanking = () => chamar<{ itens: LinhaRanking[] }>('GET', '/social/ranking');
 export const seguirPessoa = (id: number) => chamar<{ status: string }>('PUT', `/pessoas/${id}/seguir`);
 export const deixarDeSeguir = (id: number) => chamar<{ status: string }>('DELETE', `/pessoas/${id}/seguir`);
 
@@ -78,7 +88,7 @@ export const entrarNoClube = (id: number) => chamar<Clube>('POST', `/clubes/${id
 export const entrarPorCodigo = (codigo: string) => chamar<Clube>('POST', '/clubes/entrar', { codigo });
 export const sairDoClube = (id: number) => chamar<{ status: string }>('POST', `/clubes/${id}/sair`);
 export const apagarClube = (id: number) => chamar<{ status: string }>('DELETE', `/clubes/${id}`);
-export const lerMembros = (id: number) => chamar<Pagina<Pessoa>>('GET', `/clubes/${id}/membros`);
+export const lerMembros = (id: number, limite?: number) => chamar<Pagina<Pessoa>>('GET', `/clubes/${id}/membros${qs({ limite })}`);
 
 
 export const pedirUpload = (tipo: 'imagem' | 'video', ext: string) => chamar<{ url_envio: string; url: string }>('POST', '/midia/upload', { tipo, ext });

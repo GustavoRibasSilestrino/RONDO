@@ -1,4 +1,6 @@
-"""Buscar pessoas, ver o perfil de outra pessoa e seguir."""
+"""Buscar pessoas, ver o perfil de outra pessoa, seguir e mandar um treino concluído."""
+from datetime import datetime, timedelta, timezone
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
@@ -6,12 +8,15 @@ from sqlalchemy.orm import Session
 from app.banco import obter_sessao
 from app.deps import usuario_atual
 from app.esquemas import StatusOut
-from app.esquemas_social import ClubeResumo, PaginaPessoas, PaginaPosts, PerfilOut
-from app.modelos import Clube, Membro, Post, Seguidor, Usuario
+from app.esquemas_social import ClubeResumo, PaginaPessoas, PaginaPosts, PerfilOut, TreinoPost
+from app.modelos import Clube, Membro, Notificacao, Post, Seguidor, Usuario
+from app.servicos import penalidades
 from app.servicos.busca import normalizar, pontuar
 from app.servicos.social import bloqueados, condicao_post_visivel, ha_bloqueio, limite_valido, notificar, pagina_de_posts, pessoas_out
 
 router = APIRouter(prefix="/pessoas", tags=["pessoas"])
+
+TREINOS_POR_DIA = 30   # quantos treinos dá para mandar em 24 h
 
 
 def _usuario(sessao: Session, pessoa_id: int, uid: int | None = None) -> Usuario:
@@ -99,28 +104,34 @@ def posts_da_pessoa(
 def seguidores(
     pessoa_id: int,
     antes: int | None = None,
+    q: str = Query("", max_length=60),
     limite: int = Query(30, ge=1, le=50),
     usuario: Usuario = Depends(usuario_atual),
     sessao: Session = Depends(obter_sessao),
 ):
-    return _lista_de_conexoes(sessao, usuario, pessoa_id, Seguidor.seguidor_id, Seguidor.seguido_id, antes, limite)
+    return _lista_de_conexoes(sessao, usuario, pessoa_id, Seguidor.seguidor_id, Seguidor.seguido_id, antes, limite, q)
 
 
 @router.get("/{pessoa_id}/seguindo", response_model=PaginaPessoas)
 def seguindo(
     pessoa_id: int,
     antes: int | None = None,
+    q: str = Query("", max_length=60),
     limite: int = Query(30, ge=1, le=50),
     usuario: Usuario = Depends(usuario_atual),
     sessao: Session = Depends(obter_sessao),
 ):
-    return _lista_de_conexoes(sessao, usuario, pessoa_id, Seguidor.seguido_id, Seguidor.seguidor_id, antes, limite)
+    return _lista_de_conexoes(sessao, usuario, pessoa_id, Seguidor.seguido_id, Seguidor.seguidor_id, antes, limite, q)
 
 
-def _lista_de_conexoes(sessao, usuario, pessoa_id, coluna_pessoa, coluna_dono, antes, limite) -> PaginaPessoas:
+def _lista_de_conexoes(sessao, usuario, pessoa_id, coluna_pessoa, coluna_dono, antes, limite, q="") -> PaginaPessoas:
+    """`q`: só quem tem esse pedaço no nome ou no @ (sem acento e sem maiúscula)."""
     _usuario(sessao, pessoa_id, usuario.id)
     limite = limite_valido(limite)
     consulta = select(coluna_pessoa).where(coluna_dono == pessoa_id)
+    palavras = [p for p in normalizar(q).lstrip("@").replace(".", " ").replace("_", " ").split() if p]
+    if palavras:
+        consulta = consulta.join(Usuario, Usuario.id == coluna_pessoa).where(*[Usuario.busca.contains(p, autoescape=True) for p in palavras])
     if antes:
         consulta = consulta.where(coluna_pessoa < antes)
     ids = list(sessao.scalars(consulta.order_by(coluna_pessoa.desc()).limit(limite + 1)))
@@ -138,6 +149,22 @@ def seguir(pessoa_id: int, usuario: Usuario = Depends(usuario_atual), sessao: Se
         notificar(sessao, u.id, usuario, "seguidor")
         sessao.commit()
     return StatusOut(status="seguindo")
+
+
+@router.post("/{pessoa_id}/treino", response_model=StatusOut)
+def mandar_treino(pessoa_id: int, dados: TreinoPost, usuario: Usuario = Depends(usuario_atual), sessao: Session = Depends(obter_sessao)):
+    """Manda um treino concluído para uma pessoa: chega nas notificações dela."""
+    u = _usuario(sessao, pessoa_id, usuario.id)
+    if u.id == usuario.id:
+        raise HTTPException(422, "Escolha outra pessoa.")
+    penalidades.conferir_texto(sessao, usuario, dados.nome)
+    ontem = datetime.now(timezone.utc) - timedelta(days=1)
+    hoje = sessao.scalar(select(func.count()).select_from(Notificacao).where(Notificacao.ator_id == usuario.id, Notificacao.tipo == "treino", Notificacao.criado_em > ontem)) or 0
+    if hoje >= TREINOS_POR_DIA:
+        raise HTTPException(429, "Você já mandou muitos treinos hoje. Tente de novo amanhã.")
+    notificar(sessao, u.id, usuario, "treino", treino=dados.model_dump())
+    sessao.commit()
+    return StatusOut(status="ok")
 
 
 @router.delete("/{pessoa_id}/seguir", response_model=StatusOut)

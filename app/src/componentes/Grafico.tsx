@@ -1,75 +1,110 @@
-/* Gráficos simples em SVG: linha, barras e calendário de constância. */
-import React from 'react';
-import { View } from 'react-native';
-import Svg, { Circle, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
-import { cores, FONTE } from '../tema';
+/* Os gráficos do app. Desde 2026-12-26 (pedido do dono, com referência) todos têm o mesmo desenho: uma onda de cápsulas verdes de
+   luz sobre um eixo no meio, cada uma com um fio fino atrás. Dois jeitos de ler, conforme o dado:
+   - GraficoBarras (QUANTIAS: dias ativos, toneladas): o COMPRIMENTO da cápsula é o valor, a partir de zero;
+   - GraficoNivel (NÍVEIS ao longo do tempo: 1RM, peso): cápsulas do mesmo tamanho, e a ALTURA em que ela está é o valor. Uma barra
+     a partir de zero quase não mostraria a diferença entre 80 e 84 kg, e cortar a base da barra exageraria.
+   A última cápsula é a de agora: acesa, com o valor escrito em cima. Tocar (ou passar o mouse) numa outra mostra o valor dela. */
+import { LinearGradient } from 'expo-linear-gradient';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { cores } from '../tema';
+import { T } from './Ui';
 
-/* ---------- linha com marcadores ---------- */
-export type Ponto = { x: number; y: number; destaque?: boolean };
+/* as pontas claras e o pé fundo, num verde só. Sobre o cartão, a cápsula mais apagada ainda passa de 3:1 */
+const verdes = (): { acesa: [string, string, string]; apagada: [string, string, string]; recorde: [string, string, string] } => (cores.tinta === '255,255,255'
+  ? { acesa: ['#86efac', '#22c55e', '#15803d'], apagada: ['#2f9e58', '#1b7f43', '#14663a'], recorde: ['#d9f99d', '#84cc16', '#4d7c0f'] }
+  : { acesa: ['#22a55a', '#15803d', '#0d5a2b'], apagada: ['#7cc79a', '#56ae7b', '#3f9666'], recorde: ['#84a71a', '#65850f', '#4d6a0b'] });
 
-export function GraficoLinha({ pontos, largura, altura = 150, cor = cores.destaque2, formato = (v: number) => String(Math.round(v)) }: { pontos: Ponto[]; largura: number; altura?: number; cor?: string; formato?: (v: number) => string }) {
-  if (pontos.length < 2) return <View style={{ width: largura, height: altura }} />;
-  const mx = 10, topo = 12, base = 22;
-  const xs = pontos.map((p) => p.x), ys = pontos.map((p) => p.y);
-  const xMin = Math.min(...xs), xMax = Math.max(...xs);
-  const folga = (Math.max(...ys) - Math.min(...ys)) * 0.15 || 1;
-  const yMin = Math.min(...ys) - folga, yMax = Math.max(...ys) + folga;
-  const ex = (x: number) => mx + ((x - xMin) / (xMax - xMin || 1)) * (largura - mx * 2);
-  const ey = (y: number) => topo + (1 - (y - yMin) / (yMax - yMin || 1)) * (altura - topo - base);
-  const linha = pontos.map((p, i) => `${i ? 'L' : 'M'}${ex(p.x).toFixed(1)} ${ey(p.y).toFixed(1)}`).join('');
-  const area = `${linha}L${ex(xMax).toFixed(1)} ${altura - base}L${ex(xMin).toFixed(1)} ${altura - base}Z`;
-  const ultimo = pontos[pontos.length - 1];
+type Capsula = { topo: number; alto: number; valor: string; rotulo: string; vazia?: boolean; recorde?: boolean };
+
+const TEXTO = 20;    // a faixa do valor, no alto
+const PE = 20;       // a faixa dos rótulos, embaixo
+
+function Onda({ capsulas, largura, altura, rotulos, parado, resumo }: { capsulas: Capsula[]; largura: number; altura: number; rotulos?: string[]; parado?: boolean; resumo: string }) {
+  const [tocada, setTocada] = useState<number | null>(null);
+  const n = capsulas.length;
+  const cor = verdes();
+  const passo = largura / Math.max(n, 1);
+  const grossa = Math.max(5, Math.min(15, passo * 0.46));
+  const atual = tocada !== null && tocada < n ? tocada : n - 1;
+  const area = altura - TEXTO - (rotulos ? PE : 0);
+  const texto = capsulas[atual];
+  /* com muitas colunas, só alguns rótulos, sem um encostar no outro */
+  const cada = Math.max(1, Math.ceil(34 / passo));
+
   return (
-    <Svg width={largura} height={altura}>
-      <Line x1={mx} x2={largura - mx} y1={altura - base} y2={altura - base} stroke={cores.linha2} strokeWidth={1} />
-      <Path d={area} fill={`rgba(${cores.tom},0.12)`} />
-      <Path d={linha} stroke={cor} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-      {pontos.map((p, i) => (p.destaque ? <Circle key={i} cx={ex(p.x)} cy={ey(p.y)} r={4} fill={cores.bom} /> : null))}
-      <Circle cx={ex(ultimo.x)} cy={ey(ultimo.y)} r={5} fill="#ffffff" stroke={`rgba(${cores.tom},0.5)`} strokeWidth={5} />
-      <SvgText x={ex(ultimo.x)} y={Math.max(topo, ey(ultimo.y) - 12)} fill={cores.texto} fontSize={12} fontFamily={FONTE['500']} textAnchor="end">{formato(ultimo.y)}</SvgText>
-    </Svg>
-  );
-}
-
-/* ---------- barras ---------- */
-export function GraficoBarras({ valores, rotulos, largura, altura = 120 }: { valores: number[]; rotulos: string[]; largura: number; altura?: number }) {
-  const max = Math.max(...valores, 1);
-  const base = 18;
-  const folga = 6;
-  const w = (largura - folga * (valores.length - 1)) / valores.length;
-  return (
-    <Svg width={largura} height={altura}>
-      {valores.map((v, i) => {
-        const h = (v / max) * (altura - base - 6);
-        const ultimo = i === valores.length - 1;
+    <View accessible accessibilityRole="image" accessibilityLabel={resumo} style={{ width: largura, height: altura }}>
+      {texto ? (
+        <View pointerEvents="none" style={[st.valor, { left: Math.max(0, Math.min(largura - 110, passo * (atual + 0.5) - 55)), alignItems: passo * (atual + 0.5) > largura - 55 ? 'flex-end' : passo * (atual + 0.5) < 55 ? 'flex-start' : 'center' }]}>
+          <T tam={12} peso="500" linhas={1}>{texto.valor}{tocada !== null && texto.rotulo ? <T tam={12} cor={cores.texto2}>{`  ${texto.rotulo}`}</T> : null}</T>
+        </View>
+      ) : null}
+      {capsulas.map((c, i) => {
+        const acesa = i === atual;
         return (
-          <React.Fragment key={i}>
-            <Rect x={i * (w + folga)} y={altura - base - h} width={w} height={Math.max(h, 2)} rx={3} fill={ultimo ? cores.destaque2 : `rgba(${cores.tom},0.45)`} />
-            <SvgText x={i * (w + folga) + w / 2} y={altura - 4} fill={cores.texto3} fontSize={10} fontFamily={FONTE['300']} textAnchor="middle">{rotulos[i]}</SvgText>
-          </React.Fragment>
+          <View key={i} pointerEvents="none" style={{ position: 'absolute', left: passo * i, top: TEXTO, width: passo, height: area, alignItems: 'center' }}>
+            <LinearGradient colors={[`rgba(${cores.tinta},0)`, `rgba(${cores.tinta},0.16)`, `rgba(${cores.tinta},0)`]} style={{ position: 'absolute', top: 0, bottom: 0, width: 1 }} />
+            <View style={{ position: 'absolute', top: c.topo, height: Math.max(c.alto, grossa), width: grossa, borderRadius: grossa, overflow: 'hidden', ...(acesa && !c.vazia ? { boxShadow: '0 5px 16px -3px rgba(34,197,94,0.5)' } : null) }}>
+              {c.vazia ? <View style={{ flex: 1, backgroundColor: `rgba(${cores.tinta},0.16)` }} />
+                : <LinearGradient colors={c.recorde ? cor.recorde : acesa ? cor.acesa : cor.apagada} locations={[0, 0.45, 1]} style={{ flex: 1 }} />}
+            </View>
+          </View>
         );
       })}
-    </Svg>
+      {rotulos ? (
+        <View pointerEvents="none" style={[st.rotulos, { height: PE }]}>
+          {rotulos.map((r, i) => (
+            <View key={i} style={{ width: passo, alignItems: 'center' }}>
+              {(n - 1 - i) % cada === 0 ? <T tam={11} cor={i === atual ? cores.texto : cores.texto3} linhas={1} style={{ width: Math.max(passo, 34), maxWidth: Math.max(passo, 34), textAlign: i === n - 1 && cada > 1 ? 'right' : 'center' }}>{r}</T> : null}
+            </View>
+          ))}
+        </View>
+      ) : null}
+      {parado ? null : (
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { flexDirection: 'row' }]}>
+          {capsulas.map((_, i) => (
+            <Pressable key={i} focusable={false} onPress={() => setTocada((x) => (x === i ? null : i))} onHoverIn={() => setTocada(i)} onHoverOut={() => setTocada(null)} style={{ width: passo, height: '100%' }} />
+          ))}
+        </View>
+      )}
+    </View>
   );
 }
 
-/* ---------- calendário de constância (colunas = semanas, linhas = dias) ---------- */
-export function MapaCalor({ semanas, largura }: { semanas: { ativo: boolean; folga?: boolean; futuro?: boolean }[][]; largura: number }) {
-  const folga = 4;
-  const lado = (largura - folga * (semanas.length - 1)) / semanas.length;
-  const altura = lado * 7 + folga * 6;
+/* ---------- quantias: o comprimento é o valor ---------- */
+export function GraficoBarras({ valores, rotulos, largura, altura = 130, maximo, formato = (v) => String(Math.round(v)), parado }: {
+  valores: number[]; rotulos?: string[]; largura: number; altura?: number;
+  maximo?: number;                      // o valor da cápsula inteira (os 7 dias da semana); sem ele, o maior da lista
+  formato?: (v: number) => string;
+  parado?: boolean;                     // sem toque: dentro de um cartão que já é um botão
+}) {
+  const area = altura - TEXTO - (rotulos ? PE : 0);
+  const max = Math.max(maximo ?? 0, ...valores, 0.0001);
+  const capsulas = valores.map((v, i) => {
+    const alto = (v / max) * area;
+    return { topo: (area - alto) / 2 - (v > 0 ? 0 : 4), alto, valor: formato(v), rotulo: rotulos?.[i] ?? '', vazia: v <= 0 };
+  });
+  return <Onda capsulas={capsulas} largura={largura} altura={altura} rotulos={rotulos} parado={parado} resumo={`Gráfico. ${valores.map((v, i) => `${rotulos?.[i] ? `${rotulos[i]}: ` : ''}${formato(v)}`).join(', ')}.`} />;
+}
+
+/* ---------- níveis: a altura em que a cápsula está é o valor ---------- */
+export type Ponto = { valor: number; rotulo: string; recorde?: boolean };
+
+export function GraficoNivel({ pontos, largura, altura = 140, formato = (v) => String(Math.round(v)), parado, resumo }: { pontos: Ponto[]; largura: number; altura?: number; formato?: (v: number) => string; parado?: boolean; resumo?: string }) {
+  /* só o que cabe com folga: os mais recentes */
+  const vistos = pontos.slice(-Math.max(2, Math.floor(largura / 14)));
+  const area = altura - TEXTO;
+  const alto = area * 0.36;
+  const vs = vistos.map((p) => p.valor);
+  const min = Math.min(...vs), max = Math.max(...vs);
+  const capsulas = vistos.map((p) => ({ topo: (area - alto) * (max > min ? 1 - (p.valor - min) / (max - min) : 0.5), alto, valor: formato(p.valor), rotulo: p.rotulo, recorde: p.recorde }));
   return (
-    <Svg width={largura} height={altura}>
-      {semanas.map((sem, c) =>
-        sem.map((dia, l) => (
-          <Rect
-            key={`${c}-${l}`}
-            x={c * (lado + folga)} y={l * (lado + folga)} width={lado} height={lado} rx={2.5}
-            fill={dia.futuro ? 'transparent' : dia.ativo ? cores.destaque : dia.folga ? 'transparent' : `rgba(${cores.tinta},0.06)`}
-            stroke={dia.folga && !dia.ativo ? cores.texto3 : 'none'} strokeDasharray={dia.folga && !dia.ativo ? '3 2' : undefined} strokeWidth={1}
-          />
-        )),
-      )}
-    </Svg>
+    <Onda capsulas={capsulas} largura={largura} altura={altura} parado={parado}
+      resumo={resumo ?? `Gráfico com ${vistos.length} registros. De ${formato(vs[0])} para ${formato(vs[vs.length - 1])}. O menor foi ${formato(min)} e o maior, ${formato(max)}.`} />
   );
 }
+
+const st = StyleSheet.create({
+  valor: { position: 'absolute', top: 0, width: 110, height: TEXTO },
+  rotulos: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'flex-end' },
+});

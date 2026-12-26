@@ -1,10 +1,11 @@
-/* Notificações: tudo o que chegou para o seu perfil (cheers, comentários, novos seguidores e níveis), da mais nova para a mais antiga.
-   Cheers, comentários e seguidores vêm do servidor; os níveis são avisos guardados no aparelho. */
+/* Notificações: tudo o que chegou para o seu perfil (curtidas, comentários, novos seguidores e níveis), da mais nova para a mais antiga.
+   Curtidas, comentários e seguidores vêm do servidor; os níveis são avisos guardados no aparelho. */
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { lerAvisos, limparAvisos, marcarAvisosLidos } from '../api/social';
+import { lerAvisos, limparAvisos, marcarAvisosLidos, type TreinoPost } from '../api/social';
 import { Tela } from '../componentes/Estrutura';
 import { Icone, NomeIcone } from '../componentes/Icone';
+import { ImagemConcluido } from '../componentes/ImagemConcluido';
 import { avisoAntigo } from '../lib/notificacoes';
 import { Botao, Cartao, T } from '../componentes/Ui';
 import { useLista } from '../estado/lista';
@@ -13,9 +14,9 @@ import { cores, estilos } from '../tema';
 import type { Notificacao } from '../tipos';
 import { quando } from './comunidade/util';
 
-const ICONE: Record<Notificacao['tipo'], NomeIcone> = { cheers: 'cheers', comentario: 'comentario', seguidor: 'convidar', nivel: 'evolucao', medalha: 'evolucao', brownie: 'evolucao', profissional: 'verificado', troca: 'evolucao', troca_ok: 'evolucao' };
+const ICONE: Record<Notificacao['tipo'], NomeIcone> = { cheers: 'confete', comentario: 'comentario', seguidor: 'convidar', treino: 'halter', nivel: 'evolucao', medalha: 'evolucao', brownie: 'evolucao', profissional: 'verificado', troca: 'evolucao', troca_ok: 'evolucao' };
 
-type Linha = { chave: string; tipo: Notificacao['tipo']; texto: string; quando: number; nova: boolean };
+type Linha = { chave: string; tipo: Notificacao['tipo']; texto: string; quando: number; nova: boolean; treino?: TreinoPost | null };
 
 /* `aoFechar`: tocar em qualquer lugar volta para a tela de onde a pessoa veio (desde 2026-11-18; antes era um X) */
 export function Notificacoes({ aoFechar }: { aoFechar?: () => void }) {
@@ -39,7 +40,7 @@ export function Notificacoes({ aoFechar }: { aoFechar?: () => void }) {
 
   const lista: Linha[] = useMemo(() => {
     const locais: Linha[] = estado.notificacoes.filter((n) => !avisoAntigo(n)).map((n) => ({ chave: `l${n.id}`, tipo: n.tipo, texto: n.texto, quando: n.quando, nova: novasLocais.has(n.id) }));
-    const remotas: Linha[] = servidor.itens.filter((n) => !avisoAntigo(n)).map((n) => ({ chave: `s${n.id}`, tipo: n.tipo, texto: n.texto, quando: n.quando, nova: !!novasServidor.current?.has(n.id) || !n.lida }));
+    const remotas: Linha[] = servidor.itens.filter((n) => !avisoAntigo(n)).map((n) => ({ chave: `s${n.id}`, tipo: n.tipo, texto: n.texto, quando: n.quando, treino: n.treino, nova: !!novasServidor.current?.has(n.id) || !n.lida }));
     return [...locais, ...remotas].sort((a, b) => b.quando - a.quando);
   }, [estado.notificacoes, servidor.itens, novasLocais]);
 
@@ -49,16 +50,17 @@ export function Notificacoes({ aoFechar }: { aoFechar?: () => void }) {
   };
 
   return (
-    /* tocar em qualquer parte da tela fecha as notificações e volta para a aba de antes (pedido do dono, 2026-11-18); o título
-       já está no cabeçalho, então o X e o título repetido saíram. Os botões de dentro (Limpar) continuam funcionando. */
+    /* tocar em qualquer parte da tela fecha as notificações e volta para a aba de antes (pedido do dono, 2026-11-18); os botões de
+       dentro (Limpar) continuam funcionando. O título mora na tela desde 2026-12-26, quando a barra do alto saiu. */
     <Pressable accessible={false} onPress={aoFechar} disabled={!aoFechar} style={{ flex: 1 }} {...({ dataSet: { semSelecao: '1' } } as object)}>
     <Tela>
-      <T tam={13} centro cor={cores.texto2}>Tudo o que chega para o seu perfil fica guardado aqui. Toque em qualquer lugar para fechar.</T>
+      <T tam={15} peso="400" centro>Notificações</T>
+      <T tam={13} centro cor={cores.texto2} style={{ marginTop: 6 }}>Tudo o que chega para o seu perfil fica guardado aqui. Toque em qualquer lugar para fechar.</T>
       <View style={{ gap: 10, marginTop: 22 }}>
         {lista.length === 0 ? (
           <Cartao>
             <T tam={16}>{servidor.erro ? 'Não foi possível carregar.' : servidor.carregando ? 'Carregando...' : 'Nada por aqui ainda.'}</T>
-            <T tam={13.5} style={{ marginTop: 6, lineHeight: 20 }}>{servidor.erro || 'Quando alguém der cheers, comentar ou seguir você, e quando você subir de nível, aparece aqui.'}</T>
+            <T tam={13.5} style={{ marginTop: 6, lineHeight: 20 }}>{servidor.erro || 'Quando alguém curtir, comentar ou seguir você, e quando você subir de nível, aparece aqui.'}</T>
           </Cartao>
         ) : lista.map((n) => (
             <View key={n.chave} style={[st.item, n.nova && st.nova]}>
@@ -66,6 +68,7 @@ export function Notificacoes({ aoFechar }: { aoFechar?: () => void }) {
               <View style={{ flex: 1 }}>
                 <T tam={14.5} style={{ lineHeight: 20 }}>{n.texto}</T>
                 <T tam={12} cor={cores.placeholder} style={{ marginTop: 3 }}>{quando(n.quando)}</T>
+                {n.treino ? <View style={{ marginTop: 10 }}><ImagemConcluido treino={n.treino} largura={216} /></View> : null}
               </View>
               {n.nova ? <View style={st.ponto} /> : null}
             </View>

@@ -89,6 +89,74 @@ def test_validacao_de_post(cliente):
     assert cliente.post("/social/posts", json={"texto": "oi", "clube_id": 999}, headers=a).status_code == 404
 
 
+def test_treino_na_publicacao(cliente):
+    a, b = duas(cliente)
+    # só o treino, sem texto nem foto, já é uma publicação; o campo desconhecido não é guardado
+    r = cliente.post("/social/posts", json={"treino": {"nome": "Pernas", "minutos": 48, "exercicios": ["fora"]}}, headers=a)
+    assert r.status_code == 201
+    assert cliente.get("/social/feed", headers=b).json()["itens"][0]["treino"] == {"nome": "Pernas", "minutos": 48}
+    # sem treino, o campo vem vazio
+    assert cliente.post("/social/posts", json={"texto": "oi"}, headers=a).json()["treino"] is None
+    for ruim in ({"nome": "", "minutos": 1}, {"nome": "x" * 61, "minutos": 1}, {"nome": "Pernas", "minutos": -1}, {"nome": "Pernas"}):
+        assert cliente.post("/social/posts", json={"treino": ruim}, headers=a).status_code == 422
+    # a política de palavras vale também para o nome do treino
+    assert cliente.post("/social/posts", json={"treino": {"nome": "idiota", "minutos": 1}}, headers=a).status_code == 422
+    # e sai na exportação da conta
+    assert [p["treino"]["nome"] for p in cliente.get("/me/exportar", headers=a).json()["publicacoes"] if p["treino"]] == ["Pernas"]
+
+
+def test_mandar_treino_para_uma_pessoa(cliente):
+    a, b = duas(cliente)
+    ia, ib = id_de(cliente, b, "Ana"), id_de(cliente, a, "Bia")
+    treino = {"nome": "Costas", "minutos": 50}
+    assert cliente.post(f"/pessoas/{ib}/treino", json=treino, headers=a).status_code == 200
+    n = cliente.get("/social/notificacoes", headers=b).json()["itens"][0]
+    assert n["tipo"] == "treino" and n["treino"] == treino and n["ator"]["nome"] == "Ana" and n["texto"].startswith("Ana concluiu um treino")
+    assert cliente.get("/social/resumo", headers=b).json()["nao_lidas"] == 1
+    # para si, para quem não existe, nome que a política não aceita
+    assert cliente.post(f"/pessoas/{ia}/treino", json=treino, headers=a).status_code == 422
+    assert cliente.post("/pessoas/999/treino", json=treino, headers=a).status_code == 404
+    assert cliente.post(f"/pessoas/{ib}/treino", json={"nome": "idiota", "minutos": 1}, headers=a).status_code == 422
+    # o limite do dia
+    for _ in range(29):
+        assert cliente.post(f"/pessoas/{ib}/treino", json=treino, headers=a).status_code == 200
+    assert cliente.post(f"/pessoas/{ib}/treino", json=treino, headers=a).status_code == 429
+    # quem bloqueou não recebe
+    assert cliente.put(f"/bloqueios/{ia}", headers=b).status_code == 200
+    assert cliente.post(f"/pessoas/{ib}/treino", json=treino, headers=a).status_code == 404
+
+
+def test_busca_entre_seguidores_e_seguindo(cliente):
+    a, b = duas(cliente)
+    c, _ = conta(cliente, "caua@x.com", "Cauã Souza")
+    ia = id_de(cliente, b, "Ana")
+    for h in (b, c):
+        assert cliente.put(f"/pessoas/{ia}/seguir", headers=h).status_code == 200
+    nomes = lambda rota, q: [p["nome"] for p in cliente.get(f"/pessoas/{ia}/{rota}", params={"q": q}, headers=a).json()["itens"]]
+    assert sorted(nomes("seguidores", "")) == ["Bia", "Cauã Souza"]
+    assert nomes("seguidores", "caua") == ["Cauã Souza"] and nomes("seguidores", "SOUZA ca") == ["Cauã Souza"]
+    assert nomes("seguidores", "zé") == [] and nomes("seguindo", "bia") == []
+
+
+def test_ranking_da_semana(cliente):
+    a, b = duas(cliente)
+    c, _ = conta(cliente, "caio@x.com", "Caio")
+    ib = id_de(cliente, a, "Bia")
+    pontuar = lambda h, n: cliente.put("/me/dados", json={"itens": {"agua": {}}, "pontos_semana": n}, headers=h).status_code
+    ver = lambda h: [(x["pessoa"]["nome"], x["pontos"]) for x in cliente.get("/social/ranking", headers=h).json()["itens"]]
+    assert ver(a) == []
+    assert pontuar(a, 20) == 200 and pontuar(b, 45) == 200 and pontuar(c, 60) == 200
+    assert ver(a) == [("Ana", 20)]                                  # só quem a pessoa segue entra
+    cliente.put(f"/pessoas/{ib}/seguir", headers=a)
+    assert ver(a) == [("Bia", 45), ("Ana", 20)] and ver(b) == [("Bia", 45)]
+    # sem o campo não muda; com zero não aparece; nulo tira do ranking; e ninguém passa do que dá para somar na semana
+    assert cliente.put("/me/dados", json={"itens": {"agua": {}}}, headers=b).status_code == 200 and ver(b) == [("Bia", 45)]
+    assert pontuar(b, 0) == 200 and ver(a) == [("Ana", 20)]
+    assert pontuar(b, 1000) == 200 and ver(b)[0][1] <= 455
+    assert [x["pontos"] for x in cliente.get("/me/exportar", headers=a).json()["pontos_da_semana"]] == [20]
+    assert pontuar(b, None) == 200 and ver(b) == [] and ver(a) == [("Ana", 20)]
+
+
 def test_paginacao_do_feed(cliente):
     a, b = duas(cliente)
     for i in range(5):

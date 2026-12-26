@@ -8,8 +8,7 @@ import { ChamaJoia } from './ChamaJoia';
 import { dataCurta, fmt, iso, num, somarDias } from '../lib/datas';
 import { LARGURA_PAINEL } from '../lib/largura';
 import { cores, estilos } from '../tema';
-import { GraficoBarras, GraficoLinha, MapaCalor } from './Grafico';
-import type { Ponto } from './Grafico';
+import { GraficoBarras, GraficoNivel, type Ponto } from './Grafico';
 import { Icone } from './Icone';
 import { Cartao, T } from './Ui';
 
@@ -27,8 +26,8 @@ export function PainelLateral({ ir }: { ir: (tela: string) => void }) {
   const pontos: Ponto[] = estado.treinos
     .filter((t) => t.exercicios.some((e) => e.id === exId))
     .sort((a, b) => a.fim - b.fim)
-    .map((t) => ({ x: t.fim, y: Math.max(...(t.exercicios.find((e) => e.id === exId)?.series ?? []).map((s) => epley(s.kg, s.reps))) }));
-  const atual = pontos[pontos.length - 1]?.y ?? 0;
+    .map((t) => ({ rotulo: dataCurta(t.data), valor: Math.max(...(t.exercicios.find((e) => e.id === exId)?.series ?? []).map((s) => epley(s.kg, s.reps))) }));
+  const atual = pontos[pontos.length - 1]?.valor ?? 0;
 
   /* volume das últimas 8 semanas, em toneladas */
   const volumes = Array.from({ length: 8 }, (_, k) => {
@@ -42,19 +41,12 @@ export function PainelLateral({ ir }: { ir: (tela: string) => void }) {
   });
   const rotulos = volumes.map((_, k) => dataCurta(iso(somarDias(semanaIni, -7 * (7 - k)))).slice(0, 5));
 
-  /* constância: 12 semanas, segunda a domingo */
-  const mapa = Array.from({ length: 12 }, (_, c) => {
-    const ini = somarDias(semanaIni, -7 * (11 - c));
-    return Array.from({ length: 7 }, (_, l) => {
-      const dia = somarDias(ini, l);
-      const futuro = dia.getTime() > hoje.getTime();
-      const ativo = !futuro && diaAtivo(estado, iso(dia));
-      const folga = !futuro && !ativo && Array.from({ length: 7 }, (_, k) => k).every((k) => k === l || diaAtivo(estado, iso(somarDias(ini, k))));
-      return { ativo, folga, futuro };
-    });
-  });
+  /* constância: os dias com registro em cada uma das 12 semanas */
+  const semanas12 = Array.from({ length: 12 }, (_, c) => somarDias(semanaIni, -7 * (11 - c)));
+  const ativos = semanas12.map((ini) => Array.from({ length: 7 }, (_, l) => somarDias(ini, l)).filter((d) => d.getTime() <= hoje.getTime() && diaAtivo(estado, iso(d))).length);
+  const rotulosMapa = semanas12.map((d) => dataCurta(iso(d)));
   const streak = streakAtual(estado, hoje);
-  const treinosNoMapa = mapa.flat().filter((d) => d.ativo).length;
+  const treinosNoMapa = ativos.reduce((a, b) => a + b, 0);
 
   return (
     <ScrollView style={st.painel} contentContainerStyle={st.conteudo} showsVerticalScrollIndicator={false}>
@@ -70,14 +62,14 @@ export function PainelLateral({ ir }: { ir: (tela: string) => void }) {
                 <T tam={30} peso="200">{num(Math.round(atual))}</T>
                 <T tam={12.5} cor={cores.texto2}>kg de 1RM estimado</T>
               </View>
-              <GraficoLinha pontos={pontos} largura={LARG} altura={130} formato={(v) => `${Math.round(v)} kg`} />
+              <GraficoNivel pontos={pontos} largura={LARG} altura={132} parado formato={(v) => `${Math.round(v)} kg`} />
             </>
           ) : (
             <T tam={13} cor={cores.texto2} style={{ lineHeight: 19, marginTop: 8 }}>Registre duas sessões do mesmo exercício e a sua força aparece aqui.</T>
           )}
           <T tam={13} cor={cores.texto2} style={{ marginTop: 14, marginBottom: 6 }}>Volume por semana</T>
-          <GraficoBarras valores={volumes} rotulos={rotulos} largura={LARG} altura={104} />
-          <T tam={11.5} cor={cores.texto3} style={{ marginTop: 6 }}>Toneladas levantadas. A última barra é esta semana.</T>
+          <GraficoBarras valores={volumes} rotulos={rotulos} largura={LARG} altura={124} parado formato={(v) => `${fmt(v, 1)} t`} />
+          <T tam={11.5} cor={cores.texto3} style={{ marginTop: 6 }}>Toneladas levantadas. A última é esta semana.</T>
         </Cartao>
       </Pressable>
 
@@ -89,9 +81,9 @@ export function PainelLateral({ ir }: { ir: (tela: string) => void }) {
             <T tam={13} peso="500" cor={cores.destaque2}>{streak} {streak === 1 ? 'dia' : 'dias'}</T>
           </View>
         </View>
-        <MapaCalor semanas={mapa} largura={LARG} />
+        <GraficoBarras valores={ativos} rotulos={rotulosMapa} largura={LARG} altura={124} maximo={7} formato={(v) => `${v} ${v === 1 ? 'dia' : 'dias'}`} />
         <T tam={11.5} cor={cores.texto3} style={{ marginTop: 10, lineHeight: 16 }}>
-          {treinosNoMapa > 0 ? `${fmt(treinosNoMapa)} ${treinosNoMapa === 1 ? 'dia' : 'dias'} com registro em 12 semanas. Tracejado: folga que não quebra a sequência.` : 'Registre algo hoje para começar a sequência. Tracejado: folga que não quebra.'}
+          {treinosNoMapa > 0 ? `${fmt(treinosNoMapa)} ${treinosNoMapa === 1 ? 'dia' : 'dias'} com registro em 12 semanas. Uma folga na semana não quebra a sequência.` : 'Registre algo hoje para começar a sequência.'}
         </T>
       </Cartao>
     </ScrollView>

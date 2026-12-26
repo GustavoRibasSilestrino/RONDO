@@ -25,12 +25,19 @@ class ClubeResumo(BaseModel):
     nome: str
 
 
+class TreinoPost(BaseModel):
+    """O treino concluído que a pessoa compartilha: só o nome e o tempo (nada além deles é guardado)."""
+    nome: str = Field(min_length=1, max_length=60)
+    minutos: int = Field(ge=0, le=1440)
+
+
 class PostOut(BaseModel):
     id: int
     autor: PessoaOut
     texto: str
     destaque: str | None = None
     midia: list[dict[str, Any]] | None = None
+    treino: TreinoPost | None = None
     clube: ClubeResumo | None = None
     quando: int            # ms desde 1970
     cheers: int
@@ -48,6 +55,7 @@ class PostIn(BaseModel):
     texto: str = Field(default="", max_length=600)
     destaque: str | None = Field(default=None, max_length=120)
     midia: list[dict[str, Any]] | None = Field(default=None, max_length=10)
+    treino: TreinoPost | None = None
     clube_id: int | None = None
 
     @field_validator("texto")
@@ -57,8 +65,8 @@ class PostIn(BaseModel):
 
     @model_validator(mode="after")
     def algo_para_publicar(self):
-        if not self.texto and not self.midia and not self.destaque:
-            raise ValueError("Escreva algo ou adicione uma foto.")
+        if not self.texto and not self.midia and not self.destaque and not self.treino:
+            raise ValueError("Escreva algo ou adicione uma foto ou um treino.")
         return self
 
 
@@ -151,8 +159,18 @@ class NotificacaoOut(BaseModel):
     texto: str
     ator: PessoaOut
     post_id: int | None = None
+    treino: TreinoPost | None = None   # tipo "treino": o que a pessoa mandou
     quando: int
     lida: bool
+
+
+class RankingItem(BaseModel):
+    pessoa: PessoaOut
+    pontos: int
+
+
+class RankingOut(BaseModel):
+    itens: list[RankingItem]
 
 
 class PaginaNotificacoes(BaseModel):

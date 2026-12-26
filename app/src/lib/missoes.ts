@@ -71,7 +71,7 @@ export const MISSOES: Missao[] = [
   { id: 'min90', colecao: 'corpo', nome: 'Resistência', desc: 'Faça um treino de 90 minutos.', meta: 90, valor: minutosMax, mostrar: (n) => `${n} min` },
 
   { id: 'p1', colecao: 'comunidade', nome: 'Desafio aceito', desc: 'Publique na comunidade.', meta: 1, valor: (e) => e.social.posts },
-  { id: 'c10', colecao: 'comunidade', nome: 'Torcedor', desc: 'Dê cheers em 10 publicações.', meta: 10, valor: cheersDados },
+  { id: 'c10', colecao: 'comunidade', nome: 'Torcedor', desc: 'Curta 10 publicações.', meta: 10, valor: cheersDados },
   { id: 'f5', colecao: 'comunidade', nome: 'Conectado', desc: 'Siga 5 pessoas.', meta: 5, valor: seguindoN },
   { id: 'g1', colecao: 'comunidade', nome: 'Fundador', desc: 'Crie um clube.', meta: 1, valor: (e) => e.social.clubesCriados },
 ];

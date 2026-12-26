@@ -1,48 +1,30 @@
-/* Escolher uma data num calendário (pedido do dono, 2026-11-18): uma janelinha de vidro no MEIO da tela, com o mês, as setas para
-   o mês anterior e o seguinte, e os dias. O dia escolhido fica no violeta de ação; hoje tem um contorno; os dias depois de hoje
-   ficam apagados (não dá para registrar o futuro). Tocar fora ou no voltar do Android fecha. No computador, centralizada na coluna
-   do conteúdo. Abre crescendo de leve (180 ms); parado para quem pede menos movimento. */
-import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+/* Escolher uma data num calendário, em tela inteira sobre a aba (Janela.tsx; 2026-12-26, pedido do dono): o mês, as setas para o mês
+   anterior e o seguinte, e os dias. O dia escolhido fica no verde de ação; hoje tem um contorno; os dias depois de hoje ficam
+   apagados (não dá para registrar o futuro). */
+import React, { useEffect, useState } from 'react';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useUriMidia } from '../lib/midia';
-import { useColuna } from '../lib/coluna';
 import { diaDaSemana, doIso, iso, mesAno } from '../lib/datas';
-import { useLayoutLargo } from '../lib/largura';
-import { useMovimentoReduzido } from '../lib/movimento';
-import { cores, estilos, VIDRO } from '../tema';
+import { cores, estilos } from '../tema';
 import { Icone } from './Icone';
-import { T } from './Ui';
+import { Janela } from './Janela';
+import { Botao, T } from './Ui';
 
 const SEMANA = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
-const nativo = Platform.OS !== 'web';
 
 /* `fotoDoDia`: se houver, a foto daquele dia (o id da mídia) aparece pequenininha embaixo do número (a Dieta usa a foto da refeição) */
 export function SeletorData({ aberto, valor, aoEscolher, aoFechar, fotoDoDia }: { aberto: boolean; valor: string; aoEscolher: (dia: string) => void; aoFechar: () => void; fotoDoDia?: (dia: string) => string | undefined }) {
   const hoje = iso();
   const [mes, setMes] = useState(() => { const d = doIso(valor); return new Date(d.getFullYear(), d.getMonth(), 1); });
   useEffect(() => { if (aberto) { const d = doIso(valor); setMes(new Date(d.getFullYear(), d.getMonth(), 1)); } }, [aberto, valor]);
-  const reduzido = useMovimentoReduzido();
-  const v = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    if (!aberto) { v.setValue(0); return; }
-    if (reduzido) { v.setValue(1); return; }
-    Animated.timing(v, { toValue: 1, duration: 180, easing: Easing.bezier(0.16, 1, 0.3, 1), useNativeDriver: nativo }).start();
-  }, [aberto, reduzido, v]);
-  const { largo } = useLayoutLargo();
-  const coluna = useColuna();
 
   return (
-    <Modal visible={aberto} transparent animationType="none" onRequestClose={aoFechar} statusBarTranslucent>
-      <Pressable accessibilityLabel="Fechar o calendário" onPress={aoFechar} style={[StyleSheet.absoluteFill, st.veu]} />
-      <View pointerEvents="box-none" style={[st.centro, largo && coluna ? { left: coluna.x, width: coluna.w, right: undefined } : null]}>
-        <Animated.View accessibilityRole="none" style={[st.cartao, { opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) }] }]}>
-          <GradeMes mes={mes} aoMudarMes={setMes} valor={valor} aoEscolher={(d) => { aoEscolher(d); aoFechar(); }} fotoDoDia={fotoDoDia} />
-          <Pressable accessibilityRole="button" onPress={() => { aoEscolher(hoje); aoFechar(); }} style={st.irHoje} hitSlop={6}>
-            <T tam={13.5} peso="500" cor={cores.destaque2}>Ir para hoje</T>
-          </Pressable>
-        </Animated.View>
+    <Janela aberta={aberto} aoFechar={aoFechar} titulo="Escolher o dia" centro>
+      <View style={{ width: '100%', maxWidth: 420, alignSelf: 'center' }}>
+        <GradeMes mes={mes} aoMudarMes={setMes} valor={valor} aoEscolher={(d) => { aoEscolher(d); aoFechar(); }} fotoDoDia={fotoDoDia} />
+        <Botao tipo="fantasma" titulo="Ir para hoje" aoPressionar={() => { aoEscolher(hoje); aoFechar(); }} style={{ alignSelf: 'center', marginTop: 26 }} />
       </View>
-    </Modal>
+    </Janela>
   );
 }
 
@@ -54,6 +36,7 @@ export function GradeMes({ mes, aoMudarMes, valor, aoEscolher, fotoDoDia }: { me
   const diasNoMes = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate();
   const celulas: (string | null)[] = [...Array(vazios).fill(null), ...Array.from({ length: diasNoMes }, (_, k) => iso(new Date(mes.getFullYear(), mes.getMonth(), k + 1)))];
   while (celulas.length % 7) celulas.push(null);
+  const comFotos = celulas.some((d) => d && fotoDoDia?.(d));   // num mês sem fotos, o número fica no meio do dia
   const proximoBloqueado = iso(new Date(mes.getFullYear(), mes.getMonth() + 1, 1)) > hoje;
   return (
     <View>
@@ -86,7 +69,7 @@ export function GradeMes({ mes, aoMudarMes, valor, aoEscolher, fotoDoDia }: { me
                 style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.celula, st.dia, d === hoje && st.hoje, escolhido && st.escolhido, (pressed || hovered) && !escolhido && st.diaSobre, futuro && { opacity: 0.3 }]}
               >
                 <T tam={14} peso={escolhido ? '500' : '400'} cor={escolhido ? '#ffffff' : cores.texto}>{Number(d.slice(8))}</T>
-                {fotoDoDia ? <MiniFoto id={fotoDoDia(d)} /> : null}
+                {comFotos ? <MiniFoto id={fotoDoDia?.(d)} /> : null}
               </Pressable>
             );
           })}
@@ -107,12 +90,6 @@ function MiniFoto({ id }: { id?: string }) {
 }
 
 const st = estilos(() => StyleSheet.create({
-  veu: { backgroundColor: 'rgba(0,0,0,0.45)' },
-  centro: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
-  cartao: {
-    width: '100%', maxWidth: 360, padding: 16, borderRadius: 26, borderWidth: 1, borderColor: cores.linha2,
-    backgroundColor: cores.painel, ...VIDRO, boxShadow: '0 30px 70px -24px rgba(0,0,0,0.9)',
-  },
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
   seta: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.cartao },
   linha: { flexDirection: 'row' },
@@ -122,5 +99,4 @@ const st = estilos(() => StyleSheet.create({
   diaSobre: { backgroundColor: cores.cartao2 },
   hoje: { borderWidth: 1, borderColor: cores.destaque2 },
   escolhido: { backgroundColor: cores.acao, borderColor: cores.acao },
-  irHoje: { alignSelf: 'center', marginTop: 8, paddingVertical: 8, paddingHorizontal: 12 },
 }));

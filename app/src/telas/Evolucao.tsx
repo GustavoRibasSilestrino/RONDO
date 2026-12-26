@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { Folha, Tela, useAviso } from '../componentes/Estrutura';
-import { GraficoBarras, GraficoLinha, MapaCalor, Ponto } from '../componentes/Grafico';
+import { GraficoBarras, GraficoNivel, type Ponto } from '../componentes/Grafico';
 import { Icone } from '../componentes/Icone';
 import { Botao, Cartao, Chip, Passo, T, Titulo } from '../componentes/Ui';
 import { todosExercicios } from '../lib/rotinas';
@@ -26,12 +26,12 @@ export function Evolucao() {
   const sessoes = estado.treinos
     .filter((t) => t.exercicios.some((e) => e.id === exId))
     .sort((a, b) => a.fim - b.fim)
-    .map((t) => ({ ts: t.fim, rm: Math.max(...(t.exercicios.find((e) => e.id === exId)?.series ?? []).map((s) => epley(s.kg, s.reps))) }));
+    .map((t) => ({ ts: t.fim, data: t.data, rm: Math.max(...(t.exercicios.find((e) => e.id === exId)?.series ?? []).map((s) => epley(s.kg, s.reps))) }));
   let recorde = 0;
   const pontos: Ponto[] = sessoes.map((s) => {
     const novo = s.rm > recorde + 0.01 && recorde > 0;
     recorde = Math.max(recorde, s.rm);
-    return { x: s.ts, y: s.rm, destaque: novo };
+    return { rotulo: `${dataCurta(s.data)}${novo ? ', recorde' : ''}`, valor: s.rm, recorde: novo };
   });
   const atual = sessoes[sessoes.length - 1]?.rm ?? 0;
   const oitoSemanas = sessoes.filter((s) => s.ts <= hoje.getTime() - 56 * 86400000).pop()?.rm ?? sessoes[0]?.rm ?? 0;
@@ -50,21 +50,12 @@ export function Evolucao() {
   });
   const rotulosSemana = volumes.map((_, k) => dataCurta(iso(somarDias(semanaIni, -7 * (7 - k)))).slice(0, 5));
 
-  /* calendário: 12 semanas, segunda a domingo */
-  const mapa = Array.from({ length: 12 }, (_, c) => {
-    const ini = somarDias(semanaIni, -7 * (11 - c));
-    return Array.from({ length: 7 }, (_, l) => {
-      const dia = somarDias(ini, l);
-      const d = iso(dia);
-      const futuro = dia.getTime() > hoje.getTime();
-      const ativo = !futuro && diaAtivo(estado, d);
-      // falta isolada (sem outra na mesma semana) é folga e não quebra a sequência
-      const folga = !futuro && !ativo && Array.from({ length: 7 }, (_, k) => k).every((k) => k === l || diaAtivo(estado, iso(somarDias(ini, k))));
-      return { ativo, folga, futuro };
-    });
-  });
+  /* constância: os dias com registro em cada uma das 12 semanas */
+  const semanas12 = Array.from({ length: 12 }, (_, c) => somarDias(semanaIni, -7 * (11 - c)));
+  const ativos = semanas12.map((ini) => Array.from({ length: 7 }, (_, l) => somarDias(ini, l)).filter((d) => d.getTime() <= hoje.getTime() && diaAtivo(estado, iso(d))).length);
+  const rotulosMapa = semanas12.map((d) => dataCurta(iso(d)));
 
-  const pesos = estado.pesos.map((p) => ({ x: new Date(p.data).getTime(), y: p.kg }));
+  const pesos = estado.pesos.map((p) => ({ rotulo: dataCurta(p.data), valor: p.kg }));
   const ultimoPeso = estado.pesos[estado.pesos.length - 1];
 
   return (
@@ -92,9 +83,9 @@ export function Evolucao() {
               {atual - oitoSemanas > 0.5 ? <Chip texto={`+${num(Math.round(atual - oitoSemanas))} kg em 8 sem.`} tom="bom" style={{ marginLeft: 'auto' }} /> : null}
             </View>
             <View style={{ marginTop: 8 }}>
-              <GraficoLinha pontos={pontos} largura={larg} formato={(v) => `${Math.round(v)} kg`} />
+              <GraficoNivel pontos={pontos} largura={larg} altura={160} formato={(v) => `${Math.round(v)} kg`} />
             </View>
-            <T tam={11} cor={cores.texto3} style={{ marginTop: 6 }}>Pontos verdes: novos recordes pessoais.</T>
+            <T tam={11} cor={cores.texto3} style={{ marginTop: 6 }}>Mais alta é mais força. Em verde-limão, os seus recordes.</T>
             {parado ? <Chip texto="ESTAGNOU HÁ 3 SEMANAS: TROQUE O ESTÍMULO" tom="alerta" style={{ marginTop: 10 }} /> : null}
           </>
         ) : (
@@ -104,16 +95,16 @@ export function Evolucao() {
 
       <Titulo>Volume por semana</Titulo>
       <Cartao>
-        <GraficoBarras valores={volumes} rotulos={rotulosSemana} largura={larg} />
-        <T tam={11} cor={cores.texto3} style={{ marginTop: 6 }}>Toneladas levantadas (carga × repetições). A última barra é a semana atual.</T>
+        <GraficoBarras valores={volumes} rotulos={rotulosSemana} largura={larg} altura={160} formato={(v) => `${fmt(v, 1)} t`} />
+        <T tam={11} cor={cores.texto3} style={{ marginTop: 6 }}>Toneladas levantadas (carga × repetições). A última é a semana atual.</T>
       </Cartao>
 
       <Titulo direita={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><ChamaJoia tamanho={18} situacao={situacaoDaSequencia(estado, hoje).situacao} /><T tam={14} peso="500" cor={cores.destaque2}>{streakAtual(estado, hoje)} dias</T></View>}>
         Constância
       </Titulo>
       <Cartao>
-        <MapaCalor semanas={mapa} largura={larg} />
-        <T tam={11} cor={cores.texto3} style={{ marginTop: 10 }}>12 semanas. Tracejado: folga que não quebra a sequência.</T>
+        <GraficoBarras valores={ativos} rotulos={rotulosMapa} largura={larg} altura={160} maximo={7} formato={(v) => `${v} ${v === 1 ? 'dia' : 'dias'}`} />
+        <T tam={11} cor={cores.texto3} style={{ marginTop: 10 }}>Dias com registro em cada semana. Uma folga na semana não quebra a sequência.</T>
       </Cartao>
 
       <Titulo direita={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icone nome="cadeado" tamanho={13} cor={cores.texto3} /><T tam={12} cor={cores.texto3}>Privado</T></View>}>
@@ -124,14 +115,14 @@ export function Evolucao() {
           <T tam={40} peso="200">{ultimoPeso ? fmt(ultimoPeso.kg, 1) : '—'}</T>
           <T tam={13} cor={cores.texto2}>kg</T>
         </View>
-        {pesos.length >= 2 ? <GraficoLinha pontos={pesos} largura={larg} altura={120} cor={cores.texto2} formato={(v) => `${fmt(v, 1)} kg`} /> : null}
+        {pesos.length >= 2 ? <GraficoNivel pontos={pesos} largura={larg} altura={140} formato={(v) => `${fmt(v, 1)} kg`} /> : null}
         <Botao tipo="fantasma" pequeno titulo="Registrar peso" icone="mais" aoPressionar={() => { setNovoPeso(ultimoPeso?.kg ?? estado.perfil.peso); setPesando(true); }} style={{ marginTop: 10, alignSelf: 'flex-start' }} />
       </Cartao>
 
       <Folha aberta={pesando} aoFechar={() => setPesando(false)} titulo="Registrar peso">
         <View style={{ gap: 16 }}>
           <View style={{ alignItems: 'center' }}>
-            <Passo rotulo="peso" valor={novoPeso} passo={0.1} min={30} max={250} formato={(v) => fmt(v, 1)} unidade="kg" aoMudar={setNovoPeso} />
+            <Passo rotulo="peso" valor={novoPeso} passo={0.1} casas={1} min={30} max={250} formato={(v) => fmt(v, 1)} unidade="kg" aoMudar={setNovoPeso} />
           </View>
           <T tam={12} cor={cores.texto3} centro>O peso fica só no seu aparelho e só aparece para você.</T>
           <Botao

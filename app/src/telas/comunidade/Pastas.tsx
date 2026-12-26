@@ -1,60 +1,23 @@
 /* As peças da Comunidade no desenho de "coleções" (pedido do dono, 2026-12-21, com uma referência: "exatamente da mesma forma").
-   - TopoPastas: a sua foto à esquerda; a lupa e o filtro em botões redondos à direita.
-   - CartaoPasta: o clube ou o desafio como uma pasta de fotos. Em cima, três fotos espiam por trás de um painel fosco (a mesma
+   (Desde 2026-12-26 os clubes têm outro desenho, HeroClube.tsx e PainelEscolha.tsx; aqui ficam os desafios. O alto virou TopoAba.)
+   - CartaoPasta: o desafio como uma pasta de fotos. Em cima, três fotos espiam por trás de um painel fosco (a mesma
      foto, desfocada) com o botão redondo de entrar; embaixo, o nome centralizado, uma linha com a data ou a categoria e quantos
      são, e os rostinhos de quem está dentro, sobrepostos, com o "+N".
    - VazioPasta: três fotos empilhadas e inclinadas, o título, a frase e o botão em pílula de criar o primeiro.
    - PilulaSecoes: a pílula do pé da tela com Clubes, Desafios e Ranking em ícones, e o + redondo ao lado.
    As cores vêm do tema do app (no claro fica igual à referência; no escuro, a versão escura). */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Pessoa } from '../../api/social';
 import { Icone, type NomeIcone } from '../../componentes/Icone';
 import { T } from '../../componentes/Ui';
-import { useLoja } from '../../estado/loja';
-import type { Retangulo } from '../../lib/botaoMais';
 import { useLayoutLargo } from '../../lib/largura';
 import { CORES_GRUPO } from '../../lib/grupos';
 import { cores, estilos, larguraMax } from '../../tema';
 import { Avatar } from './Avatar';
 
 type Estado = { pressed: boolean; hovered?: boolean };
-
-/* ---------- o alto: a sua foto, a lupa e o filtro ---------- */
-export function TopoPastas({ aoPerfil, aoBuscar, aoFiltrar, buscando, filtrando }: { aoPerfil: () => void; aoBuscar: () => void; aoFiltrar: (onde: Retangulo) => void; buscando?: boolean; filtrando?: boolean }) {
-  const { estado } = useLoja();
-  return (
-    <View style={st.topo}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Abrir o seu perfil" onPress={aoPerfil} hitSlop={4} style={({ pressed }) => [st.eu, pressed && { opacity: 0.8 }]}>
-        <Avatar nome={estado.usuario?.nome ?? 'Você'} voce tamanho={40} />
-      </Pressable>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <BotaoRedondo icone="busca" rotulo={buscando ? 'Fechar a busca' : 'Buscar'} ativo={buscando} aoPressionar={() => aoBuscar()} />
-        <BotaoRedondo icone="opcoes" rotulo="Filtrar" ativo={filtrando} aoPressionar={aoFiltrar} />
-      </View>
-    </View>
-  );
-}
-
-function BotaoRedondo({ icone, rotulo, ativo, aoPressionar }: { icone: NomeIcone; rotulo: string; ativo?: boolean; aoPressionar: (onde: Retangulo) => void }) {
-  const caixa = useRef<React.ElementRef<typeof View>>(null);
-  /* mede onde o botão está: o menu do filtro abre colado nele */
-  const tocar = () => {
-    if (!caixa.current) return;
-    caixa.current.measureInWindow((x, y, w, h) => aoPressionar({ x, y, w, h }));
-  };
-  return (
-    <View ref={caixa} collapsable={false}>
-    <Pressable
-      accessibilityRole="button" accessibilityLabel={rotulo} accessibilityState={{ selected: !!ativo }} onPress={tocar} hitSlop={4}
-      style={({ pressed, hovered }: Estado) => [st.redondo, ativo && st.redondoAtivo, (pressed || hovered) && !ativo && { backgroundColor: cores.cartao2 }]}
-    >
-      <Icone nome={icone} tamanho={18} cor={ativo ? cores.fundo : cores.texto} />
-    </Pressable>
-    </View>
-  );
-}
 
 /* ---------- a pasta: o clube ou o desafio ---------- */
 type Foto = { uri: string | null; cor: number };
@@ -145,11 +108,11 @@ function Rostinhos({ pessoas, total }: { pessoas: Pessoa[]; total: number }) {
 }
 
 /* os rostinhos de cada pasta vêm do servidor, um pedido por pasta, só quando ela aparece */
-export function usePessoas(ler: () => Promise<{ itens: Pessoa[] }>, chave: string): Pessoa[] {
+export function usePessoas(ler: () => Promise<{ itens: Pessoa[] }>, chave: string, quantas = 3): Pessoa[] {
   const [lista, setLista] = useState<Pessoa[]>([]);
   useEffect(() => {
     let vivo = true;
-    ler().then((r) => { if (vivo) setLista(r.itens.slice(0, 3)); }).catch(() => {});
+    ler().then((r) => { if (vivo) setLista(r.itens.slice(0, quantas)); }).catch(() => {});
     return () => { vivo = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave]);
@@ -218,10 +181,6 @@ export function PilulaSecoes({ valor, aoMudar, aoCriar }: { valor: Secao; aoMuda
 
 const st = estilos(() => StyleSheet.create({
   cheia: { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' },
-  topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4, marginBottom: 6 },
-  eu: { borderRadius: 22, padding: 2, backgroundColor: cores.cartao2 },
-  redondo: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.cartao, borderWidth: 1, borderColor: cores.linha, boxShadow: `0 6px 16px -10px ${cores.sombra}` },
-  redondoAtivo: { backgroundColor: cores.texto, borderColor: cores.texto },
 
   pasta: { marginTop: 26 },
   pastaCapa: { height: 172, borderRadius: 30, overflow: 'hidden', borderWidth: 1, borderColor: cores.linha },

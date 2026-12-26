@@ -9,10 +9,10 @@ from app.modelos.profissional import Profissional
 from app.modelos.redefinicao import RedefinicaoSenha
 from app.modelos.seguranca_conta import AparelhoConhecido, CodigoReserva
 from app.modelos.suporte import MensagemSuporte
-from app.modelos.social import Bloqueio, Clube, Comentario, Curtida, Denuncia, Membro, Notificacao, Post, Seguidor
+from app.modelos.social import Bloqueio, Clube, Comentario, Curtida, Denuncia, Membro, Notificacao, PontosSemana, Post, Seguidor
 from app.modelos.usuario import Penalidade, Usuario
 
 __all__ = [
     "AparelhoConhecido", "Assinatura", "CodigoReserva", "Bloqueio", "Clube", "Consentimento", "Comentario", "Curtida", "DadoUsuario", "Denuncia", "Desafio", "Mascote", "Membro", "MensagemSuporte", "Notificacao", "Post",
-    "Participante", "Pedido", "Penalidade", "Profissional", "Recompensa", "RedefinicaoSenha", "Resgate", "Seguidor", "TrocaEmail", "Usuario",
+    "Participante", "Pedido", "Penalidade", "PontosSemana", "Profissional", "Recompensa", "RedefinicaoSenha", "Resgate", "Seguidor", "TrocaEmail", "Usuario",
 ]

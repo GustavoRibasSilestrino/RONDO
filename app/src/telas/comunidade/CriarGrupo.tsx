@@ -1,8 +1,8 @@
 /* Criar clube: nome, descrição, objetivo, categoria, público ou privado e cor da capa. Quem cria já entra no clube. Grupo privado
    ganha um código de convite para compartilhar. Desde 2026-12-04 (pedido do dono: "menos cara de IA, um fundo mais bonito"):
-   a janela tem o fundo em destaque (Janela, `destaque`: um brilho verde no alto, sem paisagem) e, logo no início, a prévia de como o clube vai aparecer na lista
+   abre em tela inteira, por cima da aba (Janela), e, logo no início, a prévia de como o clube vai aparecer na lista
    (as peças ficam em Formulario.tsx). */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { CampoFlutuante } from '../../componentes/CampoFlutuante';
 import { criarClube } from '../../api/social';
@@ -18,7 +18,8 @@ import type { CategoriaGrupo } from '../../tipos';
 import { SITE } from '../Login';
 import { BotaoCriar, Cores, Escolha, FotoCapa, Pilula, Pilulas, Previa, Rotulo, useFotoCapa } from './Formulario';
 
-export function CriarGrupo({ aberto, aoFechar, aoCriar }: { aberto: boolean; aoFechar: () => void; aoCriar: (id: number) => void }) {
+/* `categoriaInicial`: o tipo escolhido na aba Clubes, quando ainda não há nenhum clube */
+export function CriarGrupo({ aberto, aoFechar, aoCriar, categoriaInicial }: { aberto: boolean; aoFechar: () => void; aoCriar: (id: number) => void; categoriaInicial?: CategoriaGrupo }) {
   const { atualizarSocial } = useLoja();
   const avisar = useAviso();
   const [enviando, setEnviando] = useState(false);
@@ -31,6 +32,7 @@ export function CriarGrupo({ aberto, aoFechar, aoCriar }: { aberto: boolean; aoF
   const [cor, setCor] = useState(0);
   const [tentou, setTentou] = useState(false);
   const fotoCapa = useFotoCapa();
+  useEffect(() => { if (aberto && categoriaInicial) setCat(categoriaInicial); }, [aberto, categoriaInicial]);
 
   const nomeLimpo = nome.trim();
   const erroNome = tentou && nomeLimpo.length < 3 ? 'Dê um nome com pelo menos 3 letras.' : '';
@@ -54,7 +56,7 @@ export function CriarGrupo({ aberto, aoFechar, aoCriar }: { aberto: boolean; aoF
   };
 
   return (
-    <Janela aberta={aberto} aoFechar={aoFechar} titulo="Criar clube" subtitulo="Junte quem treina com você num lugar só." destaque>
+    <Janela aberta={aberto} aoFechar={aoFechar} titulo="Criar clube" subtitulo="Junte quem treina com você num lugar só.">
       <Previa cor={cor} cat={cat} foto={fotoCapa.uri} nome={nomeLimpo} vazio="Nome do clube" resumo={`${privado ? 'Privado' : 'Público'} · ${categoria(cat).nome}${meta.trim() ? ` · ${meta.trim()}` : ''}`} />
 
       <View style={{ gap: 12 }}>

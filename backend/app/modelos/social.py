@@ -1,7 +1,7 @@
 """A parte social: clubes, publicações, curtidas, comentários, seguidores e notificações."""
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
-from sqlalchemy import JSON, Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, String, false
+from sqlalchemy import JSON, Boolean, CheckConstraint, Date, DateTime, ForeignKey, Index, Integer, String, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.banco import Base
@@ -47,6 +47,7 @@ class Post(Base):
     destaque: Mapped[str | None] = mapped_column(String(120), nullable=True)
     # só as referências (ids e medidas): os arquivos de foto e vídeo ainda ficam no aparelho de quem publicou
     midia: Mapped[object | None] = mapped_column(JSON, nullable=True)
+    treino: Mapped[object | None] = mapped_column(JSON(none_as_null=True), nullable=True)   # o treino concluído compartilhado: nome e minutos (TreinoPost)
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_agora)
 
 
@@ -85,10 +86,22 @@ class Notificacao(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     usuario_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id", ondelete="CASCADE"), index=True)   # quem recebe
     ator_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id", ondelete="CASCADE"))
-    tipo: Mapped[str] = mapped_column(String(12))   # cheers | comentario | seguidor | troca | troca_ok
+    tipo: Mapped[str] = mapped_column(String(12))   # cheers | comentario | seguidor | treino | troca | troca_ok
     post_id: Mapped[int | None] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), nullable=True)
+    treino: Mapped[object | None] = mapped_column(JSON(none_as_null=True), nullable=True)   # tipo "treino": o treino concluído que a pessoa mandou
     lida: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_agora)
+
+
+class PontosSemana(Base):
+    """Os pontos de constância da semana, para o ranking entre quem se segue. Uma linha por pessoa: a semana nova escreve por cima.
+    Quem desliga "Aparecer no ranking" não tem linha."""
+
+    __tablename__ = "pontos_semana"
+
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id", ondelete="CASCADE"), primary_key=True)
+    semana: Mapped[date] = mapped_column(Date)   # a segunda-feira
+    pontos: Mapped[int] = mapped_column(Integer)
 
 
 class Bloqueio(Base):

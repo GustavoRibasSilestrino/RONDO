@@ -1,37 +1,31 @@
-/* O menu hambúrguer do app (pedido do dono, 2026-11-18, a partir de uma referência): três barras grossas de ponta redonda. A de
-   cima e a de baixo, alinhadas à direita; a do meio, mais curta, mais clara e puxada para a esquerda. Com o cursor em cima ou no
-   toque (`ativo`), a do meio desliza para a direita e acende, alinhando com as outras. Parado para quem pede menos movimento. */
+/* O menu hambúrguer do app (desde 2026-12-26, com a imagem que o dono mandou): três traços finos de ponta redonda, o de cima curto e à
+   esquerda, o do meio inteiro e o de baixo curto e à direita. Com o cursor em cima ou no toque (`ativo`), os dois curtos trocam de
+   lado. As medidas são as da imagem: num ícone de 24, traço de 2,2, o inteiro com 18, os curtos com 10 e 8 de um traço ao outro. */
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, View } from 'react-native';
-import { useMovimentoReduzido } from '../lib/movimento';
+import { useMovimentoDoAparelho } from '../lib/movimento';
 import { cores } from '../tema';
 
 export function IconeMenu({ tamanho = 24, cor = cores.texto, ativo = false }: { tamanho?: number; cor?: string; ativo?: boolean }) {
-  const reduzido = useMovimentoReduzido();
+  const parado = useMovimentoDoAparelho();
   const v = useRef(new Animated.Value(ativo ? 1 : 0)).current;
   useEffect(() => {
-    if (reduzido) { v.setValue(ativo ? 1 : 0); return; }
+    if (parado) { v.setValue(0); return undefined; }
     const anim = Animated.timing(v, { toValue: ativo ? 1 : 0, duration: ativo ? 220 : 180, easing: Easing.bezier(0.16, 1, 0.3, 1), useNativeDriver: false });
     anim.start();
     return () => anim.stop();
-  }, [ativo, reduzido, v]);
+  }, [ativo, parado, v]);
 
   const u = tamanho / 24;
-  const grossura = 3.4 * u;
-  const longa = 18 * u;
-  const meio = 15 * u;
-  const barra = { height: grossura, borderRadius: grossura / 2, backgroundColor: cor };
+  const traco = 2.2 * u, inteiro = 18 * u, curto = 10 * u, anda = inteiro - curto;
+  const barra = { height: traco, borderRadius: traco / 2, backgroundColor: cor };
   return (
-    <View pointerEvents="none" style={{ width: tamanho, height: tamanho, justifyContent: 'center', gap: 2.8 * u }}>
-      <View style={[barra, { width: longa, alignSelf: 'flex-end' }]} />
-      <Animated.View
-        style={[barra, {
-          width: meio,
-          opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }),
-          transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, tamanho - meio] }) }],
-        }]}
-      />
-      <View style={[barra, { width: longa, alignSelf: 'flex-end' }]} />
+    <View pointerEvents="none" style={{ width: tamanho, height: tamanho, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: inteiro, gap: 5.8 * u }}>
+        <Animated.View style={[barra, { width: curto, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, anda] }) }] }]} />
+        <View style={barra} />
+        <Animated.View style={[barra, { width: curto, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [anda, 0] }) }] }]} />
+      </View>
     </View>
   );
 }

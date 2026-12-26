@@ -1,13 +1,16 @@
 /* Página de um clube: capa, quem está, meta, ações (entrar, sair, convidar, publicar, apagar) e as publicações do clube.
    Desde 2026-12-21 (pedido do dono): capa alta com botões e pílulas de vidro, cartão dos membros e painel com quadrinhos.
+   Desde 2026-12-26 a capa e os membros são os mesmos da aba Clubes (HeroClube.tsx), de ponta a ponta no alto da tela.
    O clube, os membros e as publicações vêm do servidor; clube privado só abre para quem está nele. */
 import React, { useCallback, useEffect, useState } from 'react';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, Share, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { apagarClube, entrarNoClube, lerClube, lerFeed, lerMembros, sairDoClube } from '../../api/social';
 import type { Clube, Pessoa } from '../../api/social';
-import { Folha, useAviso } from '../../componentes/Estrutura';
+import { BotaoLargo } from '../../componentes/BotaoLargo';
+import { useAviso } from '../../componentes/Estrutura';
 import { Icone } from '../../componentes/Icone';
+import { Confirmacao } from '../../componentes/Confirmacao';
+import { BotaoTopo, TopoAba } from '../../componentes/TopoAba';
 import { Botao, Cartao, T } from '../../componentes/Ui';
 import { useLista } from '../../estado/lista';
 import { useLoja } from '../../estado/loja';
@@ -15,11 +18,11 @@ import { fmt } from '../../lib/datas';
 import { categoria } from '../../lib/grupos';
 import { cores, estilos } from '../../tema';
 import type { Midia } from '../../tipos';
-import { SITE } from '../Login';
-import { Avatar } from './Avatar';
 import { ConfirmarSaida } from './ConfirmarSaida';
-import { Capa } from './Capa';
 import { CartaoPost } from './CartaoPost';
+import { convidarParaClube } from './convite';
+import { HeroClube, LinhaMembros, PilulaAcao } from './HeroClube';
+import { MembrosClube } from './MembrosClube';
 
 type Props = {
   id: number;
@@ -27,13 +30,16 @@ type Props = {
   aoCompor: (grupo: number) => void;
   aoAbrirMidia: (itens: Midia[], indice: number) => void;
   aoAbrirPerfil?: (autor: Pessoa) => void;
+  aoPerfil: () => void;   // a sua foto, no canto do alto
 };
 
-export function GrupoTela({ id, aoVoltar, aoCompor, aoAbrirMidia, aoAbrirPerfil }: Props) {
+export function GrupoTela({ id, aoVoltar, aoCompor, aoAbrirMidia, aoAbrirPerfil, aoPerfil }: Props) {
   const { atualizarSocial, versaoSocial } = useLoja();
   const avisar = useAviso();
   const [apagando, setApagando] = useState(false);
   const [saindo, setSaindo] = useState(false);   // confirmação de saída aberta
+  const [vendoMembros, setVendoMembros] = useState(false);
+  const [entrando, setEntrando] = useState(false);
   const [g, setG] = useState<Clube | null>(null);
   const [membros, setMembros] = useState<Pessoa[]>([]);
 
@@ -49,28 +55,28 @@ export function GrupoTela({ id, aoVoltar, aoCompor, aoAbrirMidia, aoAbrirPerfil 
   useEffect(() => { void carregar(); }, [carregar, versaoSocial]);
 
   const lista = useLista((cursor) => lerFeed({ clubeId: id, antes: cursor }), [id]);
-  if (!g) return <T tam={14} cor={cores.texto2} centro style={{ marginTop: 40 }}>Carregando o clube...</T>;
+  if (!g) {
+    return (
+      <View>
+        <TopoAba aoPerfil={aoPerfil}><BotaoTopo icone="voltar" rotulo="Voltar para os clubes" aoPressionar={() => aoVoltar()} /></TopoAba>
+        <T tam={14} cor={cores.texto2} centro style={{ marginTop: 40 }}>Carregando o clube...</T>
+      </View>
+    );
+  }
 
   const posts = lista.itens;
   const total = g.membros;
 
   const entrar = async () => {
+    setEntrando(true);
     try { await entrarNoClube(id); void atualizarSocial(true); avisar(`Você entrou em ${g.nome}.`); } catch (e) { avisar(e instanceof Error ? e.message : 'Não foi possível entrar agora.'); }
+    setEntrando(false);
   };
   const sair = async () => {
     try { await sairDoClube(id); void atualizarSocial(true); avisar(`Você saiu de ${g.nome}.`); } catch (e) { avisar(e instanceof Error ? e.message : 'Não foi possível sair agora.'); }
   };
 
-  const convidar = async () => {
-    const mensagem = g.privado && g.codigo
-      ? `Entre no meu clube "${g.nome}" no RONDO. Código de convite: ${g.codigo}`
-      : `Venha para o clube "${g.nome}" no RONDO: ${SITE}`;
-    try {
-      await Share.share({ message: mensagem });
-    } catch {
-      avisar('Compartilhar não está disponível neste aparelho.');
-    }
-  };
+  const convidar = () => { void convidarParaClube(g, avisar); };
 
   const apagar = async () => {
     try {
@@ -86,64 +92,28 @@ export function GrupoTela({ id, aoVoltar, aoCompor, aoAbrirMidia, aoAbrirPerfil 
     aoVoltar();
   };
 
-  const mostrados = membros.slice(0, 4);
-  const resto = Math.max(0, total - mostrados.length);
+  const resto = Math.max(0, total - Math.min(4, membros.length));
   const cat = categoria(g.categoria);
 
   return (
-    <View style={{ marginTop: 4 }}>
-      {/* a capa alta (desde 2026-12-21, pedido do dono, a partir de uma referência de app de reservas): a foto do clube ocupa
-          o alto da tela, com os botões redondos de vidro em cima, o nome grande, a etiqueta da categoria e, embaixo, as pílulas
-          de vidro (privacidade, membros, compartilhar) */}
-      <Capa cor={g.cor} cat={g.categoria} foto={g.foto} altura={400} raio={30}>
-        <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0.45)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0.75)']} locations={[0, 0.34, 0.6, 1]} style={StyleSheet.absoluteFill} />
-        <View style={st.barra}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Voltar para os clubes" onPress={aoVoltar} style={({ pressed }) => [st.vidroRedondo, pressed && st.vidroApertado]}>
-            <Icone nome="voltar" tamanho={20} cor="#ffffff" />
-          </Pressable>
-          {g.meu ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Convidar para o clube" onPress={convidar} style={({ pressed }) => [st.vidroRedondo, pressed && st.vidroApertado]}>
-              <Icone nome="convidar" tamanho={19} cor="#ffffff" />
-            </Pressable>
-          ) : null}
-        </View>
+    <View>
+      {/* a capa alta: os botões de vidro e a sua foto em cima, o nome grande, a etiqueta da categoria e as pílulas de vidro */}
+      <HeroClube
+        foto={g.foto} cor={g.cor} titulo={g.nome} etiqueta={{ icone: cat.icone, texto: cat.nome }}
+        topo={<TopoAba sobreFoto aoPerfil={aoPerfil}><BotaoTopo sobreFoto icone="voltar" rotulo="Voltar para os clubes" aoPressionar={() => aoVoltar()} /></TopoAba>}
+        pilulas={[{ icone: g.privado ? 'cadeado' : 'grupo', texto: g.privado ? 'Clube privado' : 'Clube público' }]}
+      />
 
-        <View style={st.titulo}>
-          <T tam={34} peso="300" cor="#ffffff" linhas={3} style={{ lineHeight: 38, letterSpacing: -0.8 }}>{g.nome}</T>
-          <View style={st.etiqueta}>
-            <Icone nome={cat.icone} tamanho={13} cor="#ffffff" />
-            <T tam={12.5} peso="400" cor="#ffffff">{cat.nome}</T>
-          </View>
-        </View>
-
-        <View style={st.pilulas}>
-          <View style={st.vidroPilula}>
-            <Icone nome={g.privado ? 'cadeado' : 'grupo'} tamanho={14} cor="#ffffff" />
-            <T tam={12.5} peso="400" cor="#ffffff">{g.privado ? 'Privado' : 'Público'}</T>
-          </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Compartilhar o clube" onPress={convidar} style={({ pressed }) => [st.vidroPilula, pressed && st.vidroApertado]}>
-            <Icone nome="compartilhar" tamanho={14} cor="#ffffff" />
-            <T tam={12.5} peso="400" cor="#ffffff">Compartilhar</T>
-          </Pressable>
-        </View>
-      </Capa>
-
-      {/* quem está no clube: os rostos juntinhos e a contagem */}
-      <View style={st.membros}>
-        <View style={st.grade}>
-          {mostrados.map((m, i) => (
-            <View key={m.id} style={[st.rosto, i % 2 === 1 && { marginLeft: -8 }, i >= 2 && { marginTop: -8 }]}>
-              <Avatar nome={m.nome} voce={m.voce} tamanho={34} foto={m.foto ?? undefined} />
-            </View>
-          ))}
-        </View>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <T tam={15} peso="400">{fmt(total)} {total === 1 ? 'membro' : 'membros'}</T>
-          <T tam={12.5} cor={cores.texto3} style={{ marginTop: 2 }}>
-            {g.meu ? 'Você faz parte deste clube' : resto > 0 ? `+${fmt(resto)} ${resto === 1 ? 'pessoa' : 'pessoas'} treinando junto` : 'Treinando junto'}
-          </T>
-        </View>
-      </View>
+      {/* quem está no clube: os rostos juntinhos, a contagem e as ações */}
+      <LinhaMembros
+        pessoas={membros} total={total} sub={resto > 0 ? `+${fmt(resto)} ${resto === 1 ? 'pessoa' : 'pessoas'}` : g.proprio ? 'Você é o dono' : g.meu ? 'Você está nele' : 'Treinando junto'}
+        acoes={(
+          <>
+            <PilulaAcao icone="social" titulo="Ver membros" aoPressionar={() => setVendoMembros(true)} />
+            <PilulaAcao verde icone="convidar" titulo="Convidar" aoPressionar={convidar} />
+          </>
+        )}
+      />
 
       {/* o painel: sobre o clube, os quadrinhos de informação e, embaixo, a ação principal */}
       <View style={st.painel}>
@@ -179,13 +149,13 @@ export function GrupoTela({ id, aoVoltar, aoCompor, aoAbrirMidia, aoAbrirPerfil 
 
         <View style={st.rodape}>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <T tam={11} peso="400" cor={cores.texto3} style={{ letterSpacing: 1 }}>{g.meu ? 'VOCÊ ESTÁ NO CLUBE' : 'ENTRADA'}</T>
-            <T tam={20} peso="300" style={{ marginTop: 2 }}>{g.meu ? 'Membro' : g.privado ? 'Com convite' : 'Grátis'}</T>
+            <T tam={12.5} cor={cores.texto2} linhas={1}>{g.meu ? 'Você está nele' : 'Entrada'}</T>
+            <T tam={20} peso="400" linhas={1} style={{ letterSpacing: -0.3 }}>{g.proprio ? 'Seu clube' : g.meu ? 'Membro' : g.privado ? 'Com convite' : 'Grátis'}</T>
           </View>
           {g.meu ? (
-            <Botao icone="imagem" titulo="Publicar" aoPressionar={() => aoCompor(id)} />
+            <BotaoLargo icone="imagem" titulo="Publicar" aoPressionar={() => aoCompor(id)} />
           ) : (
-            <Botao icone="mais" titulo="Entrar no clube" aoPressionar={entrar} />
+            <BotaoLargo titulo="Entrar no clube" carregando={entrando} aoPressionar={() => { void entrar(); }} />
           )}
         </View>
         <T tam={11.5} cor={cores.texto3} centro style={{ marginTop: 12, lineHeight: 16 }}>
@@ -193,12 +163,11 @@ export function GrupoTela({ id, aoVoltar, aoCompor, aoAbrirMidia, aoAbrirPerfil 
         </T>
 
         {g.meu ? (
-          <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
-            <Botao pequeno tipo="fantasma" icone="convidar" titulo="Convidar" aoPressionar={convidar} style={{ flex: 1 }} />
+          <View style={{ alignItems: 'center', marginTop: 14 }}>
             {g.proprio ? (
-              <Botao pequeno tipo="perigo" icone="lixo" titulo="Apagar clube" aoPressionar={() => setApagando(true)} style={{ flex: 1 }} />
+              <Botao pequeno tipo="perigo" icone="lixo" titulo="Apagar clube" aoPressionar={() => setApagando(true)} style={{ alignSelf: 'center' }} />
             ) : (
-              <Botao pequeno tipo="discreto" titulo="Sair do clube" aoPressionar={() => setSaindo(true)} style={{ flex: 1 }} />
+              <Botao pequeno tipo="discreto" icone="sair" titulo="Sair do clube" aoPressionar={() => setSaindo(true)} style={{ alignSelf: 'center' }} />
             )}
           </View>
         ) : null}
@@ -224,35 +193,17 @@ export function GrupoTela({ id, aoVoltar, aoCompor, aoAbrirMidia, aoAbrirPerfil 
       )}
 
       <ConfirmarSaida aberto={saindo} nome={g.nome} aoFechar={() => setSaindo(false)} aoConfirmar={() => { setSaindo(false); void sair(); }} />
-      <Folha aberta={apagando} aoFechar={() => setApagando(false)} titulo="Apagar clube?">
-        <T tam={14} cor={cores.texto2} style={{ lineHeight: 21 }}>O clube e as publicações dele somem para todos os membros. Isso não dá para desfazer.</T>
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
-          <Botao tipo="discreto" titulo="Cancelar" aoPressionar={() => setApagando(false)} style={{ flex: 1 }} />
-          <Botao tipo="perigo" icone="lixo" titulo="Apagar" aoPressionar={apagar} style={{ flex: 1 }} />
-        </View>
-      </Folha>
+      <MembrosClube clube={g} aberta={vendoMembros} aoFechar={() => setVendoMembros(false)} aoAbrirPerfil={aoAbrirPerfil} />
+      <Confirmacao
+        aberta={apagando} aoFechar={() => setApagando(false)} titulo="Apagar clube" pergunta="Apagar o clube para todos?"
+        frase="O clube e as publicações dele somem para todos os membros. Isso não dá para desfazer." ficar="Cancelar" confirmar="Apagar" aoConfirmar={apagar}
+      />
     </View>
   );
 }
 
-/* o vidro claro sobre a foto (no navegador, com desfoque do que está atrás) */
-const VIDRO = { backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', ...({ backdropFilter: 'blur(14px)' } as object) };
-
 const st = estilos(() => StyleSheet.create({
-  barra: { position: 'absolute', top: 14, left: 14, right: 14, flexDirection: 'row', justifyContent: 'space-between' },
-  vidroRedondo: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', ...VIDRO },
-  vidroApertado: { backgroundColor: 'rgba(255,255,255,0.28)' },
-  titulo: { position: 'absolute', left: 20, right: 20, top: 78, gap: 12, alignItems: 'flex-start' },
-  etiqueta: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 30, borderRadius: 15, backgroundColor: cores.acao },
-  pilulas: { position: 'absolute', left: 16, right: 16, bottom: 16, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  vidroPilula: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingHorizontal: 12, borderRadius: 17, ...VIDRO },
-  membros: {
-    flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 12, padding: 12, paddingRight: 16, borderRadius: 26,
-    backgroundColor: cores.cartao, borderWidth: 1, borderColor: cores.linha,
-  },
-  grade: { width: 70, flexDirection: 'row', flexWrap: 'wrap', alignContent: 'center' },   // dois rostos por linha (38 + 38 - 8)
-  rosto: { borderRadius: 19, borderWidth: 2, borderColor: cores.fundo },
-  painel: { marginTop: 12, padding: 18, borderRadius: 30, backgroundColor: cores.cartao, borderWidth: 1, borderColor: cores.linha },
+  painel: { marginTop: 14, padding: 18, borderRadius: 32, backgroundColor: cores.cartao, borderWidth: 1, borderColor: cores.linha },
   painelTopo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   quadros: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 16 },
   quadro: {

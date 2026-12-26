@@ -1,98 +1,103 @@
-/* Uma janelinha de vidro no MEIO da tela (pedido do dono, 2026-11-18: nada grudado na margem de baixo), para escolhas rápidas
-   (marcar alguém, escolher um treino ou uma refeição na publicação). Título, um X para fechar e o conteúdo, que rola se for
-   longo. Tocar fora ou no voltar do Android fecha. No computador, centralizada na coluna do conteúdo. Abre crescendo de leve
-   (180 ms) e fecha mais rápido (120 ms); parada para quem pede menos movimento. Sobe junto com o teclado.
-   Com `destaque` (desde 2026-12-04, pedido do dono: as janelas de criar clube e desafio "com um fundo mais bonito"): o fundo da
-   janela fica num preto esverdeado, com um brilho verde suave no alto que se desfaz para baixo; o título vai
-   maior, com uma frase embaixo, parado no alto enquanto o conteúdo rola. Nada de paisagem atrás dos campos (o dono pediu: atrapalhava ver os botões). O X fica sempre no
-   canto, num círculo de vidro. */
-import { LinearGradient } from 'expo-linear-gradient';
-import React, { useEffect, useRef, useState } from 'react';
+/* A tela que abre POR CIMA da aba em que a pessoa está (desde 2026-12-26, pedido do dono: nada de pop-up no meio da tela). Ocupa a
+   tela inteira com o vidro preto embaçado e a luz verde nas laterais (FundoVidro.tsx), sem trocar de aba: o X (ou o voltar do
+   Android, ou o Esc no computador) devolve a pessoa ao mesmo lugar.
+   Serve para tudo o que antes era uma janelinha: editar o perfil, montar e abrir um treino, criar clube e desafio, marcar alguém,
+   o calendário, as confirmações.
+   - no alto, o título no centro e o X à direita, parados; só o conteúdo rola;
+   - `subtitulo`: uma frase curta embaixo do título;
+   - `rodape`: a ação principal parada no pé, com respiro da margem (nada colado embaixo);
+   - `centro`: para conteúdo curto (uma confirmação, um nome): fica no meio da altura, em vez de no alto;
+   - `acao`: um botão de texto no canto direito no lugar do X, e o X passa para a esquerda (o Salvar do perfil).
+   No navegador do celular, a tela se encolhe até a parte que o teclado deixa livre (lib/teclado.ts). */
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useColuna } from '../lib/coluna';
-import { useLayoutLargo } from '../lib/largura';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { contarJanela } from '../lib/janelas';
 import { useMovimentoReduzido } from '../lib/movimento';
-import { cores, estilos, VIDRO } from '../tema';
-import { Icone } from './Icone';
+import { useTecladoWeb } from '../lib/teclado';
+import { cores, estilos } from '../tema';
+import { FundoVidro } from './FundoVidro';
+import { Icone, type NomeIcone } from './Icone';
 import { T } from './Ui';
 
 const nativo = Platform.OS !== 'web';
 
-/* o fundo da janela em destaque: um preto com um fio de verde (no claro, o painel de sempre) */
-const escuro = () => cores.tinta === '255,255,255';
-const fundoDestaque = () => (escuro() ? 'rgba(7,14,9,0.95)' : cores.painel);
-
-export function Janela({ aberta, aoFechar, titulo, destaque, subtitulo, children }: {
+type Props = {
   aberta: boolean; aoFechar: () => void; titulo: string; children: React.ReactNode;
-  destaque?: boolean; subtitulo?: string;
-}) {
+  subtitulo?: string; rodape?: React.ReactNode; centro?: boolean; acao?: { titulo: string; aoPressionar: () => void; desligada?: boolean };
+};
+
+export function Janela({ aberta, aoFechar, titulo, subtitulo, rodape, centro, acao, children }: Props) {
+  const insets = useSafeAreaInsets();
+  const vista = useTecladoWeb(aberta);
+  const comTeclado = vista.base > 0;
   const reduzido = useMovimentoReduzido();
-  const { largo } = useLayoutLargo();
-  const coluna = useColuna();
   const v = useRef(new Animated.Value(0)).current;
   const [visivel, setVisivel] = useState(aberta);
+  useLayoutEffect(() => (aberta ? contarJanela() : undefined), [aberta]);
   useEffect(() => {
     if (aberta) setVisivel(true);
-    if (reduzido) { v.setValue(aberta ? 1 : 0); if (!aberta) setVisivel(false); return; }
+    if (reduzido) { v.setValue(aberta ? 1 : 0); if (!aberta) setVisivel(false); return undefined; }
     const anim = aberta
-      ? Animated.timing(v, { toValue: 1, duration: 180, easing: Easing.bezier(0.16, 1, 0.3, 1), useNativeDriver: nativo })
-      : Animated.timing(v, { toValue: 0, duration: 120, easing: Easing.in(Easing.cubic), useNativeDriver: nativo });
+      ? Animated.timing(v, { toValue: 1, duration: 180, easing: Easing.out(Easing.quad), useNativeDriver: nativo })
+      : Animated.timing(v, { toValue: 0, duration: 120, easing: Easing.in(Easing.quad), useNativeDriver: nativo });
     anim.start(({ finished }) => { if (finished && !aberta) setVisivel(false); });
     return () => anim.stop();
   }, [aberta, reduzido, v]);
 
+  const fechar = <BotaoFechar aoPressionar={aoFechar} />;
   return (
     <Modal visible={visivel} transparent animationType="none" onRequestClose={aoFechar} statusBarTranslucent>
-      <Animated.View style={[StyleSheet.absoluteFill, st.veu, { opacity: v }]}>
-        <Pressable accessibilityLabel="Fechar" onPress={aoFechar} style={StyleSheet.absoluteFill} />
-      </Animated.View>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} pointerEvents="box-none"
-        style={[st.centro, largo && coluna ? { left: coluna.x, width: coluna.w, right: undefined } : null]}>
-        <Animated.View accessibilityViewIsModal style={[st.cartao, destaque ? { backgroundColor: fundoDestaque() } : null, { opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.95, 1] }) }] }]}>
-          {destaque ? (
-            <LinearGradient pointerEvents="none" colors={escuro() ? ['rgba(34,197,94,0.30)', 'rgba(22,163,74,0.10)', 'rgba(22,163,74,0)'] : ['rgba(22,163,74,0.16)', 'rgba(22,163,74,0)']}
-              locations={escuro() ? [0, 0.45, 1] : [0, 1]} style={st.brilho} />
-          ) : null}
-          {destaque ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={aoFechar} hitSlop={4}
-              style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.fechar, st.fecharVidro, (pressed || hovered) && { backgroundColor: 'rgba(0,0,0,0.6)' }]}>
-              <Icone nome="fechar" tamanho={18} cor="#ffffff" />
-            </Pressable>
-          ) : null}
-          {destaque ? null : <View style={st.topo}>
-            <T tam={17} peso="500" style={{ flex: 1 }} linhas={1}>{titulo}</T>
-            <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={aoFechar} hitSlop={4}
-              style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.fechar, (pressed || hovered) && { backgroundColor: cores.cartao2 }]}>
-              <Icone nome="fechar" tamanho={18} cor={cores.texto} />
-            </Pressable>
-          </View>}
-          {/* o título em destaque fica parado no alto; só o conteúdo rola (o X nunca passa por cima dos campos) */}
-          {destaque ? (
-            <View style={st.cabeca}>
-              <T tam={22} peso="500" linhas={1} style={{ letterSpacing: -0.4 }}>{titulo}</T>
-              {subtitulo ? <T tam={13.5} peso="400" cor={cores.texto2} linhas={2} style={{ marginTop: 6 }}>{subtitulo}</T> : null}
+      <Animated.View accessibilityViewIsModal style={[StyleSheet.absoluteFill, { opacity: v }]}>
+        <FundoVidro />
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[st.area, { paddingTop: insets.top }, comTeclado ? { top: vista.topo, bottom: vista.base } : null]}>
+          <View style={[st.coluna, st.topo]}>
+            <View style={st.lado}>{acao ? fechar : null}</View>
+            <View accessibilityRole="header" style={{ flex: 1, minWidth: 0 }}>
+              <T tam={17} peso="500" centro linhas={1} style={{ letterSpacing: -0.2 }}>{titulo}</T>
             </View>
-          ) : null}
-          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 20 }}>
-            {children}
+            <View style={[st.lado, { alignItems: 'flex-end' }]}>
+              {acao ? (
+                <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!acao.desligada }} disabled={acao.desligada} onPress={acao.aoPressionar} hitSlop={4}
+                  style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.acao, hovered && { backgroundColor: `rgba(${cores.tinta},0.06)` }, pressed && { opacity: 0.6 }, acao.desligada && { opacity: 0.4 }]}>
+                  <T tam={16} peso="500">{acao.titulo}</T>
+                </Pressable>
+              ) : fechar}
+            </View>
+          </View>
+          <ScrollView
+            style={{ flex: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
+            contentContainerStyle={[{ flexGrow: 1, paddingBottom: rodape ? 24 : Math.max(insets.bottom, 12) + 28 }, centro && { justifyContent: 'center', paddingBottom: 96 }]}
+          >
+            <View style={[st.coluna, { paddingTop: subtitulo ? 0 : 12 }]}>
+              {subtitulo ? <T tam={14} cor={cores.texto2} centro linhas={3} style={st.subtitulo}>{subtitulo}</T> : null}
+              {children}
+            </View>
           </ScrollView>
-        </Animated.View>
-      </KeyboardAvoidingView>
+          {rodape ? <View style={[st.coluna, st.rodape, { paddingBottom: comTeclado ? 12 : Math.max(insets.bottom, 12) + 14 }]}>{rodape}</View> : null}
+        </KeyboardAvoidingView>
+      </Animated.View>
     </Modal>
   );
 }
 
+/* o X num círculo de vidro */
+export function BotaoFechar({ aoPressionar, rotulo = 'Fechar', icone = 'fechar' }: { aoPressionar: () => void; rotulo?: string; icone?: NomeIcone }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={rotulo} onPress={aoPressionar} hitSlop={4}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.fechar, (pressed || hovered) && { backgroundColor: `rgba(${cores.tinta},0.14)` }]}>
+      <Icone nome={icone} tamanho={19} cor={cores.texto} />
+    </Pressable>
+  );
+}
+
 const st = estilos(() => StyleSheet.create({
-  veu: { backgroundColor: 'rgba(0,0,0,0.5)' },
-  centro: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center', padding: 16 },
-  cartao: {
-    width: '100%', maxWidth: 440, maxHeight: '78%', borderRadius: 26, overflow: 'hidden', borderWidth: 1, borderColor: cores.linha2,
-    backgroundColor: cores.tinta === '255,255,255' ? 'rgba(20,20,20,0.82)' : cores.painel, ...VIDRO,   // no claro, o vidro claro das folhas boxShadow: '0 30px 70px -24px rgba(0,0,0,0.95)',
-  },
-  topo: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 18, paddingRight: 8, height: 56 },
-  fechar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  /* o X da janela em destaque: um círculo de vidro, sempre no canto, mesmo com o conteúdo rolando */
-  fecharVidro: { position: 'absolute', top: 12, right: 12, zIndex: 2, backgroundColor: `rgba(${cores.tinta},0.08)`, borderWidth: 1, borderColor: `rgba(${cores.tinta},0.14)`, ...VIDRO },
-  brilho: { position: 'absolute', left: 0, right: 0, top: 0, height: 230 },
-  cabeca: { paddingTop: 24, paddingLeft: 18, paddingRight: 66, paddingBottom: 16 },
+  area: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 },
+  coluna: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20 },
+  topo: { flexDirection: 'row', alignItems: 'center', height: 64, gap: 8 },
+  lado: { width: 72 },
+  fechar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: `rgba(${cores.tinta},0.07)` },
+  acao: { minHeight: 44, paddingHorizontal: 12, marginRight: -12, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  subtitulo: { lineHeight: 21, maxWidth: 340, alignSelf: 'center', marginBottom: 26 },
+  rodape: { paddingTop: 14 },
 }));

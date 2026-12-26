@@ -18,19 +18,18 @@
     display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px;
     border-radius: 3px; color: var(--ink); -webkit-tap-highlight-color: transparent;
   }
-  /* Os três riscos iguais aos do app (app/src/componentes/IconeMenu.tsx, pedido do dono em 2026-11-19): três barras grossas
-     de ponta redonda; a de cima e a de baixo alinhadas à direita, a do meio mais curta, mais clara e puxada para a esquerda.
-     Com o cursor em cima, no toque ou com o menu aberto, a do meio desliza para a direita e acende, alinhando com as outras.
-     Medidas em unidades do ícone de 24 (--u): barra de 3,4, longas de 18, a do meio de 15, vão de 2,8. */
-  .burger span { --u: 1px; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 2.8); width: calc(var(--u) * 24); height: calc(var(--u) * 24); }
+  /* Os três riscos iguais aos do app (app/src/componentes/IconeMenu.tsx, com a imagem que o dono mandou em 2026-12-26): traços
+     finos de ponta redonda, o de cima curto e à esquerda, o do meio inteiro e o de baixo curto e à direita. Com o cursor em
+     cima, no toque ou com o menu aberto, os dois curtos trocam de lado.
+     Medidas em unidades do ícone de 24 (--u): traço de 2,2, o inteiro com 18, os curtos com 10, vão de 5,8. */
+  .burger span { --u: 1px; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 5.8); width: calc(var(--u) * 18); height: calc(var(--u) * 24); }
   .burger i {
-    display: block; align-self: flex-end; width: calc(var(--u) * 18); height: calc(var(--u) * 3.4); border-radius: 99px; background: currentColor;
-    transition: translate .18s cubic-bezier(.16, 1, .3, 1), opacity .18s cubic-bezier(.16, 1, .3, 1);
+    display: block; width: 100%; height: calc(var(--u) * 2.2); border-radius: 99px; background: currentColor;
+    transition: translate .2s cubic-bezier(.16, 1, .3, 1);
   }
-  .burger i:nth-child(2) { align-self: flex-start; width: calc(var(--u) * 15); opacity: .5; }
-  .burger:hover i:nth-child(2), .burger:active i:nth-child(2), .burger:focus-visible i:nth-child(2), .burger[aria-expanded="true"] i:nth-child(2) {
-    translate: calc(var(--u) * 9) 0; opacity: 1; transition-duration: .22s;
-  }
+  .burger i:first-child, .burger i:last-child { width: calc(var(--u) * 10); }
+  .burger i:last-child, .burger:is(:hover, :active, :focus-visible, [aria-expanded="true"]) i:first-child { translate: calc(var(--u) * 8) 0; }
+  .burger:is(:hover, :active, :focus-visible, [aria-expanded="true"]) i:last-child { translate: 0 0; }
 
   /* o menu fica por baixo da barra, para o "x" continuar à mão */
   .mnav {

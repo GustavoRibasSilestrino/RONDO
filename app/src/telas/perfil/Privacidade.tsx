@@ -70,6 +70,18 @@ export function Privacidade() {
         />
       </View>
 
+      <View style={st.linha}>
+        <View style={{ flex: 1 }}>
+          <T tam={15} peso="500">Aparecer no ranking</T>
+          <T tam={12.5} style={{ marginTop: 2, lineHeight: 18 }}>Quem segue você vê os seus pontos de constância da semana. Desligado, só você vê os seus.</T>
+        </View>
+        <Switch
+          value={!estado.perfil.foraDoRanking} onValueChange={(v) => commit((e) => { e.perfil.foraDoRanking = !v; })}
+          accessibilityLabel="Aparecer no ranking"
+          trackColor={{ true: cores.destaque, false: cores.linha2 }} thumbColor="#ffffff"
+        />
+      </View>
+
       <View style={{ gap: 8 }}>
         <T tam={15} peso="500">Seus dados</T>
         <T tam={13} style={{ lineHeight: 19 }}>

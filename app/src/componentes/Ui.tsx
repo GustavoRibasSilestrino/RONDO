@@ -6,6 +6,7 @@ import Svg, { Circle, Defs, Ellipse, RadialGradient, Stop } from 'react-native-s
 import { useMovimentoReduzido } from '../lib/movimento';
 import { CINZA_SOBRE, cores, escuro, SOMBRA, VERDE, VIDRO, DEGRADE, FIM_DIAGONAL, FONTE, INICIO_DIAGONAL, PesoFonte, raio, estilos } from '../tema';
 import { Icone, NomeIcone } from './Icone';
+import { NumeroDigitavel } from './NumeroDigitavel';
 import { Vidro, VIDRO_NATIVO } from './Vidro';
 
 /* ---------- telas escuras ----------
@@ -494,33 +495,31 @@ export function Chip({ texto, tom = 'violeta', style }: { texto: string; tom?: '
   );
 }
 
-/* ---------- passo: valor com − e + ---------- */
+/* ---------- passo: valor com − e + nas pontas; tocar no número abre o teclado (2026-12-26, NumeroDigitavel) ---------- */
 type PassoProps = {
   valor: number;
-  aoMudar: (v: number) => void;
+  aoMudar: (v: number, digitando?: boolean) => void;   // `digitando`: no meio da digitação (NumeroDigitavel)
   passo?: number;
+  casas?: number;   // casas depois da vírgula ao digitar
   min?: number;
   max?: number;
   formato?: (v: number) => string;
   unidade?: string;
   rotulo: string;
 };
-export function Passo({ valor, aoMudar, passo = 1, min = 0, max = 9999, formato, unidade, rotulo }: PassoProps) {
+export function Passo({ valor, aoMudar, passo = 1, casas = 0, min = 0, max = 9999, formato, unidade, rotulo }: PassoProps) {
   const mudar = (d: number) => {
     const novo = Math.round((valor + d) * 100) / 100;
     aoMudar(Math.min(max, Math.max(min, novo)));
   };
   return (
     <View style={st.passo}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Diminuir ${rotulo}`} onPress={() => mudar(-passo)} style={st.passoBtn}>
-        <Icone nome="menos" tamanho={14} cor={cores.texto2} />
+      <Pressable accessibilityRole="button" accessibilityLabel={`Diminuir ${rotulo}`} onPress={() => mudar(-passo)} hitSlop={2} style={({ pressed }) => [st.passoBtn, pressed && { opacity: 0.55 }]}>
+        <Icone nome="menos" tamanho={15} cor={cores.texto} />
       </Pressable>
-      <View style={st.passoValor}>
-        <T tam={16} peso="400">{formato ? formato(valor) : String(valor)}</T>
-        {unidade ? <T tam={10} mono cor={cores.texto3}>{unidade}</T> : null}
-      </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Aumentar ${rotulo}`} onPress={() => mudar(passo)} style={st.passoBtn}>
-        <Icone nome="mais" tamanho={14} cor={cores.texto2} />
+      <NumeroDigitavel rotulo={rotulo} valor={valor} aoMudar={aoMudar} min={min} max={max} casas={casas} formato={formato} unidade={unidade} />
+      <Pressable accessibilityRole="button" accessibilityLabel={`Aumentar ${rotulo}`} onPress={() => mudar(passo)} hitSlop={2} style={({ pressed }) => [st.passoBtn, pressed && { opacity: 0.55 }]}>
+        <Icone nome="mais" tamanho={15} cor={cores.texto} />
       </Pressable>
     </View>
   );
@@ -584,7 +583,7 @@ export function Campo({ rotulo, direita, style, onFocus, onBlur, ...resto }: Cam
   const [foco, setFoco] = useState(false);
   return (
     <View style={{ gap: 6 }}>
-      <T tam={11} mono cor={foco ? cores.destaque2 : cores.texto2}>{rotulo.toUpperCase()}</T>
+      <T tam={13} cor={foco ? cores.texto : cores.texto2}>{rotulo}</T>
       <View style={[st.campo, foco && st.campoFoco]}>
         <TextInput
           placeholderTextColor={cores.placeholder}
@@ -640,9 +639,8 @@ const st = estilos(() => StyleSheet.create({
   botaoMiolo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50, paddingVertical: 13, paddingHorizontal: 22 },
   botaoMioloPequeno: { minHeight: 42, paddingVertical: 10, paddingHorizontal: 16 },
   chip: { alignSelf: 'flex-start', paddingVertical: 5, paddingHorizontal: 11, borderRadius: raio.pilula },
-  passo: { flexDirection: 'row', alignItems: 'center', backgroundColor: cores.fundo2, borderRadius: raio.m, borderWidth: 1, borderColor: cores.linha },
-  passoBtn: { width: 36, height: 40, alignItems: 'center', justifyContent: 'center' },
-  passoValor: { minWidth: 46, alignItems: 'center', justifyContent: 'center' },
+  passo: { flexDirection: 'row', alignItems: 'center', padding: 3, backgroundColor: cores.fundo2, borderRadius: 16, borderWidth: 1, borderColor: cores.linha },
+  passoBtn: { width: 36, height: 44, alignItems: 'center', justifyContent: 'center' },
   barra: { height: 6, backgroundColor: `rgba(${cores.tom},0.14)`, borderRadius: 99, overflow: 'hidden' },
   segmentos: { flexDirection: 'row', backgroundColor: cores.cartao2, borderRadius: raio.pilula, padding: 4, borderWidth: 1, borderColor: cores.linha },
   segmento: { flexGrow: 1, flexBasis: 'auto', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderRadius: raio.pilula },

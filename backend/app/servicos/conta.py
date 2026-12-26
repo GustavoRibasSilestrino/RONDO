@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.legal import RETENCAO_NOTIFICACOES, RETENCAO_PEDIDOS, RETENCAO_RESGATES, RETENCAO_SUPORTE
 from app.modelos import (
-    AparelhoConhecido, Assinatura, CodigoReserva, Bloqueio, Clube, Comentario, Consentimento, Curtida, DadoUsuario, Denuncia, Desafio, Mascote, Membro, MensagemSuporte, Notificacao, Participante, Pedido, Penalidade, Post, Recompensa, RedefinicaoSenha, Resgate, Seguidor, Troca, TrocaEmail, Usuario,
+    AparelhoConhecido, Assinatura, CodigoReserva, Bloqueio, Clube, Comentario, Consentimento, Curtida, DadoUsuario, Denuncia, Desafio, Mascote, Membro, MensagemSuporte, Notificacao, Participante, Pedido, Penalidade, PontosSemana, Post, Recompensa, RedefinicaoSenha, Resgate, Seguidor, Troca, TrocaEmail, Usuario,
 )
 from app.servicos.loja import RARIDADES
 from app.servicos import midia as servico_midia
@@ -34,7 +34,7 @@ def exportar(sessao: Session, u: Usuario) -> dict:
             "historico": [{"tipo": x.tipo, "motivo": x.motivo, "trecho": x.trecho, "em": _data(x.em)} for x in todos(Penalidade, Penalidade.usuario_id == uid)],
         },
         "publicacoes": [
-            {"id": p.id, "texto": p.texto, "destaque": p.destaque, "midia": p.midia, "clube_id": p.clube_id, "criado_em": _data(p.criado_em)}
+            {"id": p.id, "texto": p.texto, "destaque": p.destaque, "midia": p.midia, "treino": p.treino, "clube_id": p.clube_id, "criado_em": _data(p.criado_em)}
             for p in todos(Post, Post.autor_id == uid)
         ],
         "comentarios": [
@@ -52,9 +52,10 @@ def exportar(sessao: Session, u: Usuario) -> dict:
         ],
         "desafios_em_que_participa": [p.desafio_id for p in todos(Participante, Participante.usuario_id == uid)],
         "notificacoes": [
-            {"tipo": n.tipo, "de_usuario_id": n.ator_id, "post_id": n.post_id, "lida": n.lida, "criado_em": _data(n.criado_em)}
+            {"tipo": n.tipo, "de_usuario_id": n.ator_id, "post_id": n.post_id, "treino": n.treino, "lida": n.lida, "criado_em": _data(n.criado_em)}
             for n in todos(Notificacao, Notificacao.usuario_id == uid)
         ],
+        "pontos_da_semana": [{"semana": _data(x.semana), "pontos": x.pontos} for x in todos(PontosSemana, PontosSemana.usuario_id == uid)],
         "assinaturas": [
             {"plano": a.plano_id, "status": a.status, "criado_em": _data(a.criado_em)} for a in todos(Assinatura, Assinatura.usuario_id == uid)
         ],
@@ -111,6 +112,8 @@ def apagar_conta(sessao: Session, u: Usuario) -> None:
         servico_midia.apagar_arquivos([u.capa])
     if u.foto:
         servico_midia.apagar_arquivos([u.foto])
+    servico_midia.apagar_pasta(uid)   # as capas dos treinos e o que mais tiver ficado na pasta dela
+    sessao.execute(delete(PontosSemana).where(PontosSemana.usuario_id == uid))
     sessao.execute(delete(Comentario).where(Comentario.autor_id == uid))
     sessao.execute(delete(Curtida).where(Curtida.usuario_id == uid))
     sessao.execute(delete(Seguidor).where(or_(Seguidor.seguidor_id == uid, Seguidor.seguido_id == uid)))

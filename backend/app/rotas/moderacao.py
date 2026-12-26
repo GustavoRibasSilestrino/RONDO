@@ -78,7 +78,7 @@ def _alvo(sessao: Session, uid: int, tipo: str, alvo_id: int) -> tuple[int, str 
     """O autor e um trecho do que está sendo denunciado. Só dá para denunciar o que a pessoa consegue ver (senão 404)."""
     if tipo == "post":
         p = post_visivel(sessao, uid, alvo_id)
-        return p.autor_id, p.texto or None
+        return p.autor_id, p.texto or (f"Treino: {p.treino['nome']}" if p.treino else None)
     if tipo == "comentario":
         c = sessao.get(Comentario, alvo_id)
         if not c:

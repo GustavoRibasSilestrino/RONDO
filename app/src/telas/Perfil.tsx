@@ -3,11 +3,11 @@
    de recados e as configurações), a foto encostada na borda da capa, as etiquetas ao lado (verificado e
    nível), o nome, o @, os títulos e a bio, os números em chips, os botões Compartilhar e Editar perfil, a GALERIA das
    suas fotos e, embaixo, as abas Publicações e Provador (o mascote e as roupas dele, desde 2026-12-22). Trocar ou tirar a capa: Configurações > Editar perfil.
-   Salvar a edição fecha a janela na hora e mostra a foto nova com a rodinha até o servidor confirmar (2026-12-25, estado/edicaoPerfil.ts). */
+   Editar o perfil abre em tela inteira por cima dele (perfil/EditarPerfil.tsx), e seguidores e seguindo, numa roda de fotos
+   (comunidade/RodaPessoas.tsx), desde 2026-12-26 (pedidos do dono). Salvar a edição fecha a tela na hora e mostra a foto nova com a rodinha até o servidor confirmar (2026-12-25, estado/edicaoPerfil.ts). */
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CampoFlutuante } from '../componentes/CampoFlutuante';
 import { Folha, Tela, useAviso } from '../componentes/Estrutura';
 import { Icone, type NomeIcone } from '../componentes/Icone';
 import { Selo, tipoDeSelo } from '../componentes/Selos';
@@ -23,7 +23,7 @@ import { escolherFoto, removerMidia } from '../lib/midia';
 import { progressoNivel, TITULOS, xpTotal } from '../lib/nivel';
 import { CENA, cores, estilos, VERDE } from '../tema';
 import type { Midia } from '../tipos';
-import { lerPostsDaPessoa, lerSeguidores, lerSeguindo } from '../api/social';
+import { lerPostsDaPessoa } from '../api/social';
 import type { PostSocial } from '../api/social';
 import { useLista } from '../estado/lista';
 import { Avatar } from './comunidade/Avatar';
@@ -31,12 +31,13 @@ import { CartaoPost } from './comunidade/CartaoPost';
 import { VisorMidia } from './comunidade/Midia';
 import { BotaoRedondo, Chip, Miniatura as MiniaturaGaleria, PerfilPessoa } from './comunidade/PerfilPessoa';
 import { CapaPerfil, useCapaPerfil } from './perfil/CapaPerfil';
-import { BotaoSeguir } from './comunidade/Seguir';
+import { RodaPessoas } from './comunidade/RodaPessoas';
 import { CartaoMascote } from './mascote/CartaoMascote';
 import type { TelaMascote } from './mascote/MascoteDoApp';
 import { Configuracoes, ITENS_CONFIG, type SecaoConfig } from './perfil/Configuracoes';
 import { MenuMais } from '../componentes/MenuMais';
 import type { Retangulo } from '../lib/botaoMais';
+import { EditarPerfil } from './perfil/EditarPerfil';
 import { EditarTitulos } from './perfil/EditarTitulos';
 
 /* nome de usuário de partida: o nome sem acentos, em minúsculas */
@@ -80,7 +81,6 @@ export function Perfil({ ir, aoMascote }: { ir: (tela: string) => void; aoMascot
   /* as contagens, as publicações e as listas de conexões vêm do servidor */
   const meuId = estado.social.id;
   const publicacoes = useLista((cursor) => lerPostsDaPessoa(meuId, cursor), [meuId], meuId > 0);
-  const conexoes = useLista((cursor) => (lista === 'seguidores' ? lerSeguidores(meuId, cursor) : lerSeguindo(meuId, cursor)), [meuId, lista], meuId > 0 && lista !== null);
   const exibidos = TITULOS.filter((t) => estado.perfilSocial.titulos.includes(t.id) && t.nivel <= nivel.nivel);
   const arrobaAtual = enviando?.arroba ?? estado.usuario?.arroba ?? arrobaPadrao(nome);
 
@@ -117,6 +117,7 @@ export function Perfil({ ir, aoMascote }: { ir: (tela: string) => void; aoMascot
       avisar(e instanceof Error ? e.message : 'Não foi possível abrir as fotos.');
     }
   };
+  const mudouEd = nomeEd !== nome || arrobaEd !== arrobaAtual || bio !== bioAtual || fotoEd !== (estado.usuario?.foto ?? null) || !!erroEd.geral;
   const salvar = () => {
     const n = nomeEd.trim();
     const a = arrobaEd.trim().replace(/^@/, '').toLowerCase();
@@ -275,76 +276,22 @@ export function Perfil({ ir, aoMascote }: { ir: (tela: string) => void; aoMascot
         <CartaoMascote aoCriar={() => aoMascote('criar')} aoProvador={(parte) => aoMascote(parte ? `provador:${parte}` : 'provador')} aoFoto={() => aoMascote('foto')} />
       )}
 
-      {/* a publicação aberta, com cheers e comentários */}
+      {/* a publicação aberta, com as curtidas e os comentários */}
       <Folha aberta={postAberto !== null} aoFechar={() => setPostAberto(null)}>
         {postAberto ? <CartaoPost post={postAberto} aoAbrirMidia={(itens, indice) => { setPostAberto(null); setVisor({ itens, indice }); }} /> : null}
       </Folha>
 
-      {/* editar o perfil: foto, nome, nome de usuário e descrição */}
-      <Folha aberta={editando} aoFechar={fecharEdicao} titulo="Editar perfil">
-        {/* não deu para salvar: o motivo no alto, à vista assim que a janela volta */}
-        {erroEd.geral ? (
-          <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={st.naoSalvo}>
-            <Icone nome="alerta" tamanho={16} cor={cores.erro} />
-            <T tam={13} style={{ flex: 1, lineHeight: 19 }}>O perfil não foi salvo. {erroEd.geral}</T>
-          </View>
-        ) : null}
-        {/* a capa: trocar ou tirar (salva na hora, sem esperar o Salvar) */}
-        <T tam={13} cor={cores.texto2} style={{ marginBottom: 8 }}>Capa</T>
-        <CapaPerfil capa={capaConta.capa} altura={110} arredondada enviando={capaConta.enviando} />
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, marginBottom: 18, flexWrap: 'wrap' }}>
-          {/* a capa é só foto (2026-12-15, pedido do dono: o GIF saiu, para o app ficar mais leve) */}
-          <Botao pequeno tipo="fantasma" icone="imagem" titulo="Foto" carregando={capaConta.enviando} aoPressionar={capaConta.escolher} />
-          {capaConta.capa ? <Botao pequeno tipo="discreto" icone="lixo" titulo="Tirar" desabilitado={capaConta.enviando} aoPressionar={capaConta.remover} /> : null}
-        </View>
-        <T tam={13} cor={cores.texto2} style={{ marginBottom: 8 }}>Foto</T>
-        <View style={{ alignItems: 'center', marginBottom: 16 }}>
-          <Avatar nome={nomeEd || nome} voce previa={fotoEd ?? undefined} tamanho={96} semFoto={fotoEd === null} />
-          <View style={{ flexDirection: 'row', gap: 8, marginTop: 14, flexWrap: 'wrap', justifyContent: 'center' }}>
-            <Botao pequeno tipo="fantasma" icone="imagem" titulo="Galeria" aoPressionar={() => escolherFotoPerfil('galeria')} />
-            {Platform.OS !== 'web' ? <Botao pequeno tipo="fantasma" icone="camera" titulo="Câmera" aoPressionar={() => escolherFotoPerfil('camera')} /> : null}
-            {fotoEd ? <Botao pequeno tipo="discreto" icone="lixo" titulo="Remover" aoPressionar={() => setFotoEd(null)} /> : null}
-          </View>
-        </View>
-        <CampoFlutuante rotulo="Nome" icone="perfil" value={nomeEd} onChangeText={setNomeEd} maxLength={40} erro={erroEd.nome} autoCapitalize="words" returnKeyType="next" />
-        <View style={{ height: 12 }} />
-        <CampoFlutuante rotulo="Nome de usuário" value={arrobaEd} onChangeText={(v) => setArrobaEd(v.replace(/^@/, '').toLowerCase())} maxLength={20} erro={erroEd.arroba} autoCapitalize="none" autoCorrect={false} returnKeyType="next" />
-        <View style={{ height: 12 }} />
-        <CampoFlutuante rotulo="Descrição" value={bio} onChangeText={setBio} maxLength={limites.bio} multiline />
-        <T tam={12} mono style={{ alignSelf: 'flex-end', marginTop: 6 }}>{bio.length}/{limites.bio}</T>
-        <T tam={12.5} style={{ marginTop: 8, lineHeight: 18 }}>Idade, peso, altura e objetivo ficam em Configurações, Seus dados.</T>
-        <Botao titulo="Salvar" aoPressionar={salvar} style={{ marginTop: 14 }} />
-      </Folha>
+      <EditarPerfil
+        aberta={editando} aoFechar={fecharEdicao} aoSalvar={salvar} mudou={mudouEd}
+        nome={nomeEd} aoNome={setNomeEd} arroba={arrobaEd} aoArroba={(v) => setArrobaEd(v.replace(/^@/, '').toLowerCase())} bio={bio} aoBio={setBio} limiteBio={limites.bio}
+        foto={fotoEd} aoFoto={(o) => { void escolherFotoPerfil(o); }} aoTirarFoto={() => setFotoEd(null)} capa={capaConta} erros={erroEd}
+      />
 
-      {/* seguidores e seguindo */}
-      <Folha aberta={lista !== null} aoFechar={() => setLista(null)} titulo={lista === 'seguidores' ? 'Seguidores' : 'Seguindo'}>
-        {conexoes.itens.length ? (
-          <View style={{ gap: 14 }}>
-            {conexoes.itens.map((n) => (
-              <View key={n.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                {/* tocar na pessoa (foto ou nome) abre o perfil dela */}
-                <Pressable
-                  accessibilityRole="button" accessibilityLabel={`Abrir o perfil de ${n.nome}`} disabled={n.voce}
-                  onPress={() => { setLista(null); setPerfilAberto(n.id); }}
-                  style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}
-                >
-                  <Avatar nome={n.nome} voce={n.voce} foto={n.foto ?? undefined} />
-                  <View style={{ flex: 1 }}>
-                    <T tam={15} linhas={1}>{n.nome}</T>
-                    {n.arroba ? <T tam={12.5} linhas={1} style={{ opacity: 0.75 }}>@{n.arroba}</T> : null}
-                  </View>
-                </Pressable>
-                {n.voce ? null : <BotaoSeguir pessoa={n} />}
-              </View>
-            ))}
-            {conexoes.temMais ? <Botao pequeno tipo="discreto" titulo="Ver mais" aoPressionar={conexoes.maisItens} carregando={conexoes.carregando} /> : null}
-          </View>
-        ) : (
-          <T tam={14} style={{ lineHeight: 20 }}>
-            {conexoes.erro || (conexoes.carregando ? 'Carregando...' : lista === 'seguidores' ? 'Ninguém segue você ainda.' : 'Você ainda não segue ninguém. Toque em Seguir nas publicações do Feed ou na busca de pessoas.')}
-          </T>
-        )}
-      </Folha>
+      {/* seguidores e seguindo: a roda de fotos, por cima do perfil */}
+      <RodaPessoas
+        alvo={lista ? { id: meuId, tipo: lista, titulo: lista === 'seguidores' ? 'Seguidores' : 'Seguindo', vazio: lista === 'seguidores' ? 'Ninguém segue você ainda.' : 'Você ainda não segue ninguém. Procure pessoas pela lupa do Feed.' } : null}
+        aoFechar={() => setLista(null)} aoAbrir={(p) => { if (!p.voce) setPerfilAberto(p.id); }}
+      />
 
       <Configuracoes aberto={config} aoFechar={() => { setConfig(false); setSecaoConfig(null); }} aoEditarPerfil={abrirEdicao} secaoInicial={secaoConfig} />
       <MenuMais
@@ -371,7 +318,6 @@ const st = estilos(() => StyleSheet.create({
   linhaFoto: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: -FOTO / 2 },
   anel: { borderRadius: (FOTO + 8) / 2, padding: 4, backgroundColor: CENA.degrade[0] },   // o anel da cor do fundo de trás
   fotoSubindo: { position: 'absolute', left: 4, top: 4, width: FOTO, height: FOTO, borderRadius: FOTO / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.5)' },
-  naoSalvo: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, padding: 12, borderRadius: 14, marginBottom: 16, backgroundColor: 'rgba(255,107,129,0.14)' },
   linhaNome: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
   etiquetas: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: 6, paddingBottom: 6 },
   etiqueta: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%', paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999, backgroundColor: cores.cartao2 },
