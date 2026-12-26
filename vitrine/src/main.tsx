@@ -73,6 +73,15 @@ function Telas() {
   return <App />;
 }
 
+/* as páginas legais abertas já numa seção (/termos#divulgacao, /privacidade#cookies): o navegador procura a seção antes de a página
+   existir, então quem leva até ela é o site, assim que ela é montada */
+function PaginaLegal({ Comp }: { Comp: React.ComponentType }) {
+  useLayoutEffect(() => {
+    if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: "instant", block: "start" });
+  }, []);
+  return <Comp />;
+}
+
 if (!legal) interceptarLinks();
 acordarServidor();   // o app vai precisar dele daqui a pouco (lib/api.ts)
 
@@ -80,7 +89,7 @@ const raiz = document.getElementById("root")!;
 const montar = () => createRoot(raiz).render(
   <StrictMode>
     <a className="pular" href="#conteudo">Pular para o conteúdo</a>
-    {legal ? <legal.Comp /> : <Telas />}
+    {legal ? <PaginaLegal Comp={legal.Comp} /> : <Telas />}
     <AvisoCookies />
   </StrictMode>,
 );
