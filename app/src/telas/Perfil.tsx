@@ -2,13 +2,12 @@
    a CAPA no alto (a sua imagem ou, sem ela, o cinza com "Adicionar capa"), as ações redondas de vidro sobre ela (o plano, o diário
    de recados e as configurações), a foto encostada na borda da capa, as etiquetas ao lado (verificado e
    nível), o nome, o @, os títulos e a bio, os números em chips, os botões Compartilhar e Editar perfil, a GALERIA das
-   suas fotos e, embaixo, as abas Publicações e Provador (o mascote e as roupas dele, desde 2026-12-22). Trocar ou tirar a capa: Configurações > Editar perfil. */
+   suas fotos e, embaixo, as abas Publicações e Provador (o mascote e as roupas dele, desde 2026-12-22). Trocar ou tirar a capa: Configurações > Editar perfil.
+   Salvar a edição fecha a janela na hora e mostra a foto nova com a rodinha até o servidor confirmar (2026-12-25, estado/edicaoPerfil.ts). */
 import React, { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CampoFlutuante } from '../componentes/CampoFlutuante';
-import { ErroHttp } from '../api/cliente';
-import { salvarPerfilNoServidor } from '../api/sincronia';
 import { Folha, Tela, useAviso } from '../componentes/Estrutura';
 import { Icone, type NomeIcone } from '../componentes/Icone';
 import { Selo, tipoDeSelo } from '../componentes/Selos';
@@ -16,10 +15,11 @@ import { Vidro } from '../componentes/Vidro';
 import { useLayoutLargo } from '../lib/largura';
 import { TelaPlanos } from '../componentes/TelaPlanos';
 import { Botao, T } from '../componentes/Ui';
+import { ehLocal, esquecerDevolvida, useEdicaoPerfil, useSalvarPerfil, type EdicaoPerfil, type ErrosPerfil } from '../estado/edicaoPerfil';
 import { useLoja } from '../estado/loja';
 import { limitesDe } from '../lib/beneficios';
 import { fmt } from '../lib/datas';
-import { enviarMidia, escolherFoto, removerMidia } from '../lib/midia';
+import { escolherFoto, removerMidia } from '../lib/midia';
 import { progressoNivel, TITULOS, xpTotal } from '../lib/nivel';
 import { CENA, cores, estilos, VERDE } from '../tema';
 import type { Midia } from '../tipos';
@@ -46,9 +46,14 @@ const ALTURA_CAPA = 220;
 const FOTO = 92;
 
 export function Perfil({ ir, aoMascote }: { ir: (tela: string) => void; aoMascote: (t: TelaMascote) => void }) {
-  const { estado, commit } = useLoja();
+  const { estado } = useLoja();
   const avisar = useAviso();
-  const nome = estado.usuario?.nome ?? 'Você';
+  /* enquanto a edição sobe, o perfil já mostra o que a pessoa salvou */
+  const { enviando, devolvida } = useEdicaoPerfil();
+  const enviarPerfil = useSalvarPerfil();
+  const nome = enviando?.nome ?? estado.usuario?.nome ?? 'Você';
+  const bioAtual = enviando?.bio ?? estado.perfilSocial.bio;
+  const enviandoFoto = !!enviando && enviando.foto !== (estado.usuario?.foto ?? null);
   const insets = useSafeAreaInsets();
   const { largo } = useLayoutLargo();
   const capaConta = useCapaPerfil();
@@ -63,7 +68,7 @@ export function Perfil({ ir, aoMascote }: { ir: (tela: string) => void; aoMascot
   const [arrobaEd, setArrobaEd] = useState('');
   const [fotoEd, setFotoEd] = useState<string | null>(null);   // id da foto escolhida (ainda não salva); null = sem foto
   const [fotoNova, setFotoNova] = useState<string | null>(null);   // foto guardada nesta edição, para apagar se a pessoa desistir
-  const [erroEd, setErroEd] = useState<{ nome?: string; arroba?: string }>({});
+  const [erroEd, setErroEd] = useState<ErrosPerfil>({});
   const [editandoTitulos, setEditandoTitulos] = useState(false);
   const [lista, setLista] = useState<'seguidores' | 'seguindo' | null>(null);
   const [perfilAberto, setPerfilAberto] = useState<number | null>(null);   // o perfil de alguém da lista de seguidores/seguindo
@@ -77,16 +82,27 @@ export function Perfil({ ir, aoMascote }: { ir: (tela: string) => void; aoMascot
   const publicacoes = useLista((cursor) => lerPostsDaPessoa(meuId, cursor), [meuId], meuId > 0);
   const conexoes = useLista((cursor) => (lista === 'seguidores' ? lerSeguidores(meuId, cursor) : lerSeguindo(meuId, cursor)), [meuId, lista], meuId > 0 && lista !== null);
   const exibidos = TITULOS.filter((t) => estado.perfilSocial.titulos.includes(t.id) && t.nivel <= nivel.nivel);
-  const arrobaAtual = estado.usuario?.arroba ?? arrobaPadrao(nome);
+  const arrobaAtual = enviando?.arroba ?? estado.usuario?.arroba ?? arrobaPadrao(nome);
 
   /* publicações em grade: as fixadas (destacadas) primeiro */
   const fixadas = new Set(estado.perfilSocial.destaques);
   const grade = [...publicacoes.itens].sort((a, b) => Number(fixadas.has(String(b.id))) - Number(fixadas.has(String(a.id))) || b.quando - a.quando);
 
-  const abrirEdicao = () => {
-    setBio(estado.perfilSocial.bio); setNomeEd(nome); setArrobaEd(arrobaAtual); setFotoEd(estado.usuario?.foto ?? null); setFotoNova(null); setErroEd({});
+  const preencherEdicao = (d: EdicaoPerfil, erros: ErrosPerfil) => {
+    setBio(d.bio); setNomeEd(d.nome); setArrobaEd(d.arroba); setFotoEd(d.foto); setFotoNova(ehLocal(d.foto) ? d.foto : null); setErroEd(erros);
     setEditando(true);
   };
+  const abrirEdicao = () => {
+    if (enviando) { avisar('Só um instante: o seu perfil ainda está sendo salvo.'); return; }
+    preencherEdicao({ nome, arroba: arrobaAtual, bio: bioAtual, foto: estado.usuario?.foto ?? null }, {});
+    setFotoNova(null);   // a foto que já é a do perfil não se apaga ao desistir
+  };
+  /* o envio não deu certo: a janela volta com o que a pessoa tinha escrito e o motivo */
+  useEffect(() => {
+    if (!devolvida) return;
+    preencherEdicao(devolvida.dados, devolvida.erros);
+    esquecerDevolvida();
+  }, [devolvida]);
   const fecharEdicao = () => {
     if (fotoNova) removerMidia([fotoNova]);   // desistiu: a foto escolhida nesta edição não fica no aparelho
     setEditando(false);
@@ -101,40 +117,21 @@ export function Perfil({ ir, aoMascote }: { ir: (tela: string) => void; aoMascot
       avisar(e instanceof Error ? e.message : 'Não foi possível abrir as fotos.');
     }
   };
-  const salvar = async () => {
+  const salvar = () => {
     const n = nomeEd.trim();
     const a = arrobaEd.trim().replace(/^@/, '').toLowerCase();
-    const erros: { nome?: string; arroba?: string } = {};
+    const b = bio.trim();
+    const erros: ErrosPerfil = {};
     if (n.length < 2) erros.nome = 'Escreva o seu nome (pelo menos 2 letras).';
     if (!/^[a-z0-9._]{3,20}$/.test(a)) erros.arroba = 'Use de 3 a 20 letras minúsculas, números, ponto ou _.';
     setErroEd(erros);
     if (erros.nome || erros.arroba) return;
-    /* o servidor guarda o nome, o @, a bio e a foto; se o @ já for de outra pessoa, avisa aqui e não muda nada.
-       Uma foto nova sobe para o Storage primeiro; no perfil fica o endereço dela, para voltar em qualquer aparelho. */
-    let fotoFinal: string | null = fotoEd;
-    try {
-      if (fotoEd && !fotoEd.startsWith('http')) {   // foto nova, ou uma antiga que só existia neste aparelho: sobe agora
-        fotoFinal = (await enviarMidia({ id: fotoEd, tipo: 'imagem', largura: 0, altura: 0 })).url ?? null;
-        if (!fotoFinal) throw new Error('Não foi possível enviar a foto agora. Tente de novo.');
-      }
-      await salvarPerfilNoServidor({ nome: n, arroba: a, bio: bio.trim(), foto: fotoFinal });
-    } catch (e) {
-      if (e instanceof ErroHttp && e.status === 409) { setErroEd(/nome/i.test(e.message) && !e.message.includes('@') ? { nome: e.message } : { arroba: e.message }); return; }
-      avisar(e instanceof Error ? e.message : 'Não foi possível salvar o perfil agora.');
-      return;
-    }
-    const antiga = estado.usuario?.foto;
-    commit((e) => {
-      e.perfilSocial.bio = bio.trim();
-      if (e.usuario) { e.usuario.nome = n; e.usuario.arroba = a; e.usuario.foto = fotoFinal ?? undefined; }
-    });
-    /* o que subiu (ou foi descartado) não precisa mais do arquivo no aparelho; a foto passa a ser o endereço do servidor */
-    const locais = [...new Set([fotoNova, fotoEd].filter((x): x is string => !!x && !x.startsWith('http')))];
-    if (locais.length) removerMidia(locais);
-    if (antiga && antiga !== fotoFinal && !antiga.startsWith('http')) removerMidia([antiga]);   // foto antiga só no aparelho; a do servidor o servidor apaga
+    if (fotoNova && fotoNova !== fotoEd) removerMidia([fotoNova]);   // escolheu uma foto e depois a removeu
     setFotoNova(null);
-    setEditando(false);
-    avisar('Perfil atualizado.');
+    setEditando(false);   // fecha já; o envio segue por conta própria
+    const u = estado.usuario;
+    const mudou = n !== u?.nome || a !== u?.arroba || b !== estado.perfilSocial.bio || fotoEd !== (u?.foto ?? null) || ehLocal(fotoEd);
+    if (mudou) enviarPerfil({ nome: n, arroba: a, bio: b, foto: fotoEd });
   };
 
   /* a galeria: as fotos e os vídeos das minhas publicações, na ordem delas */
@@ -189,7 +186,12 @@ export function Perfil({ ir, aoMascote }: { ir: (tela: string) => void; aoMascot
 
       {/* a foto encostada na borda de baixo da capa e, à direita, as etiquetas */}
       <View style={st.linhaFoto}>
-        <View style={st.anel}><Avatar nome={nome} voce tamanho={FOTO} /></View>
+        <View style={st.anel}>
+          <Avatar nome={nome} voce tamanho={FOTO} />
+          {enviandoFoto ? (
+            <View accessibilityRole="progressbar" accessibilityLabel="Salvando a foto" style={st.fotoSubindo}><ActivityIndicator size="large" color="#ffffff" /></View>
+          ) : null}
+        </View>
         <View style={st.etiquetas}>
           {etiquetas.map((e) => (
             <View key={e.texto} style={st.etiqueta}>
@@ -208,7 +210,7 @@ export function Perfil({ ir, aoMascote }: { ir: (tela: string) => void; aoMascot
       </View>
       <T tam={13.5} cor={cores.texto3} style={{ marginTop: 2 }}>@{arrobaAtual}</T>
       {/* a descrição logo abaixo do @, e os títulos embaixo dela (2026-12-04, pedido do dono; antes os títulos vinham primeiro) */}
-      <T tam={14} cor={cores.texto2} style={{ marginTop: 10, lineHeight: 21, opacity: estado.perfilSocial.bio ? 1 : 0.7 }}>{estado.perfilSocial.bio || 'Conte em uma frase quem você é.'}</T>
+      <T tam={14} cor={cores.texto2} style={{ marginTop: 10, lineHeight: 21, opacity: bioAtual ? 1 : 0.7 }}>{bioAtual || 'Conte em uma frase quem você é.'}</T>
       <View style={st.titulos}>
         {exibidos.map((t) => <View key={t.id} style={st.titulo}><T tam={12} peso="500">{t.nome}</T></View>)}
         <Pressable accessibilityRole="button" accessibilityLabel="Editar títulos" onPress={() => setEditandoTitulos(true)} hitSlop={8} style={st.lapis}>
@@ -226,9 +228,11 @@ export function Perfil({ ir, aoMascote }: { ir: (tela: string) => void; aoMascot
       {/* o botão principal, invertido: Editar perfil (fica em linha aqui, não preso ao pé, porque o pé já tem a barra de abas) */}
       <View style={st.acoes}>
         <Vidro interativo tom={cores.texto} style={[st.acao, st.acaoPrincipal]}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Editar perfil" onPress={abrirEdicao} style={({ pressed }) => [st.acaoToque, pressed && { opacity: 0.85 }]}>
-            <Icone nome="lapis" tamanho={17} cor={cores.fundo} />
-            <T tam={15.5} peso="500" cor={cores.fundo}>Editar perfil</T>
+          {/* enquanto salva, a rodinha e "Salvando..." no lugar do lápis */}
+          <Pressable accessibilityRole="button" accessibilityLabel={enviando ? 'Salvando o perfil' : 'Editar perfil'} accessibilityState={{ busy: !!enviando, disabled: !!enviando }} disabled={!!enviando}
+            onPress={abrirEdicao} style={({ pressed }) => [st.acaoToque, pressed && { opacity: 0.85 }]}>
+            {enviando ? <ActivityIndicator size="small" color={cores.fundo} /> : <Icone nome="lapis" tamanho={17} cor={cores.fundo} />}
+            <T tam={15.5} peso="500" cor={cores.fundo}>{enviando ? 'Salvando...' : 'Editar perfil'}</T>
           </Pressable>
         </Vidro>
       </View>
@@ -278,17 +282,24 @@ export function Perfil({ ir, aoMascote }: { ir: (tela: string) => void; aoMascot
 
       {/* editar o perfil: foto, nome, nome de usuário e descrição */}
       <Folha aberta={editando} aoFechar={fecharEdicao} titulo="Editar perfil">
+        {/* não deu para salvar: o motivo no alto, à vista assim que a janela volta */}
+        {erroEd.geral ? (
+          <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={st.naoSalvo}>
+            <Icone nome="alerta" tamanho={16} cor={cores.erro} />
+            <T tam={13} style={{ flex: 1, lineHeight: 19 }}>O perfil não foi salvo. {erroEd.geral}</T>
+          </View>
+        ) : null}
         {/* a capa: trocar ou tirar (salva na hora, sem esperar o Salvar) */}
         <T tam={13} cor={cores.texto2} style={{ marginBottom: 8 }}>Capa</T>
-        <CapaPerfil capa={capaConta.capa} altura={110} arredondada />
+        <CapaPerfil capa={capaConta.capa} altura={110} arredondada enviando={capaConta.enviando} />
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, marginBottom: 18, flexWrap: 'wrap' }}>
           {/* a capa é só foto (2026-12-15, pedido do dono: o GIF saiu, para o app ficar mais leve) */}
           <Botao pequeno tipo="fantasma" icone="imagem" titulo="Foto" carregando={capaConta.enviando} aoPressionar={capaConta.escolher} />
-          {capaConta.capa ? <Botao pequeno tipo="discreto" icone="lixo" titulo="Tirar" aoPressionar={capaConta.remover} /> : null}
+          {capaConta.capa ? <Botao pequeno tipo="discreto" icone="lixo" titulo="Tirar" desabilitado={capaConta.enviando} aoPressionar={capaConta.remover} /> : null}
         </View>
         <T tam={13} cor={cores.texto2} style={{ marginBottom: 8 }}>Foto</T>
         <View style={{ alignItems: 'center', marginBottom: 16 }}>
-          <Avatar nome={nomeEd || nome} voce foto={fotoEd ?? undefined} tamanho={96} semFoto={fotoEd === null} />
+          <Avatar nome={nomeEd || nome} voce previa={fotoEd ?? undefined} tamanho={96} semFoto={fotoEd === null} />
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 14, flexWrap: 'wrap', justifyContent: 'center' }}>
             <Botao pequeno tipo="fantasma" icone="imagem" titulo="Galeria" aoPressionar={() => escolherFotoPerfil('galeria')} />
             {Platform.OS !== 'web' ? <Botao pequeno tipo="fantasma" icone="camera" titulo="Câmera" aoPressionar={() => escolherFotoPerfil('camera')} /> : null}
@@ -359,6 +370,8 @@ const st = estilos(() => StyleSheet.create({
   melhorarToque: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16 },
   linhaFoto: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: -FOTO / 2 },
   anel: { borderRadius: (FOTO + 8) / 2, padding: 4, backgroundColor: CENA.degrade[0] },   // o anel da cor do fundo de trás
+  fotoSubindo: { position: 'absolute', left: 4, top: 4, width: FOTO, height: FOTO, borderRadius: FOTO / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.5)' },
+  naoSalvo: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, padding: 12, borderRadius: 14, marginBottom: 16, backgroundColor: 'rgba(255,107,129,0.14)' },
   linhaNome: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
   etiquetas: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: 6, paddingBottom: 6 },
   etiqueta: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%', paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999, backgroundColor: cores.cartao2 },

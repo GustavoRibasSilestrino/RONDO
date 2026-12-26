@@ -3,7 +3,7 @@
    longo. Tocar fora ou no voltar do Android fecha. No computador, centralizada na coluna do conteúdo. Abre crescendo de leve
    (180 ms) e fecha mais rápido (120 ms); parada para quem pede menos movimento. Sobe junto com o teclado.
    Com `destaque` (desde 2026-12-04, pedido do dono: as janelas de criar clube e desafio "com um fundo mais bonito"): o fundo da
-   janela fica num preto esverdeado, com um brilho verde suave no alto que se desfaz para baixo; o título vai na letra de pixel,
+   janela fica num preto esverdeado, com um brilho verde suave no alto que se desfaz para baixo; o título vai
    maior, com uma frase embaixo, parado no alto enquanto o conteúdo rola. Nada de paisagem atrás dos campos (o dono pediu: atrapalhava ver os botões). O X fica sempre no
    canto, num círculo de vidro. */
 import { LinearGradient } from 'expo-linear-gradient';
@@ -69,7 +69,7 @@ export function Janela({ aberta, aoFechar, titulo, destaque, subtitulo, children
           {/* o título em destaque fica parado no alto; só o conteúdo rola (o X nunca passa por cima dos campos) */}
           {destaque ? (
             <View style={st.cabeca}>
-              <T pixel tam={26} peso="500" linhas={1}>{titulo}</T>
+              <T tam={22} peso="500" linhas={1} style={{ letterSpacing: -0.4 }}>{titulo}</T>
               {subtitulo ? <T tam={13.5} peso="400" cor={cores.texto2} linhas={2} style={{ marginTop: 6 }}>{subtitulo}</T> : null}
             </View>
           ) : null}

@@ -1,5 +1,5 @@
 /* A contagem regressiva para o desafio começar: dias, horas, minutos e segundos, em quatro peças de placar (o toque de jogo do
-   app). Os números são da Poppins com algarismos de largura fixa (na fonte de pixel o 5 parecia um S); os nomes, em pixel. Anda a cada segundo; chegando a zero, avisa quem está em volta
+   app). Os números são da Poppins com algarismos de largura fixa. Anda a cada segundo; chegando a zero, avisa quem está em volta
    (aoZerar) para recarregar o desafio, que passa a "rolando". */
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -38,7 +38,7 @@ export function Contagem({ inicio, pequena, aoZerar }: { inicio: string; pequena
       {partes.map(([n, nome]) => (
         <View key={nome} style={[st.peca, pequena && st.pecaPequena]}>
           <T tam={pequena ? 22 : 28} peso="500" cor={cores.destaque2} style={{ fontVariant: ['tabular-nums'], letterSpacing: -0.5 }}>{n}</T>
-          <T tam={11} pixel cor={cores.texto3} style={{ letterSpacing: 0.8, marginTop: 1 }}>{nome}</T>
+          <T tam={11} cor={cores.texto3} style={{ letterSpacing: 0.2, marginTop: 1 }}>{nome}</T>
         </View>
       ))}
     </View>

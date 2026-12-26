@@ -114,7 +114,7 @@ function Seletor({ texto, rotulo, aoMenos, aoMais, podeMenos }: { texto: string;
         style={({ pressed }) => [st.seta, !podeMenos && { opacity: 0.35 }, pressed && { transform: [{ scale: 0.92 }] }]}>
         <Icone nome="voltar" tamanho={18} cor={cores.texto} />
       </Pressable>
-      <T tam={16.5} peso="500" style={{ flex: 1 }} centro>{texto}</T>   {/* na letra normal: na de pixel o 5 e o 3 se confundem com o 8 */}
+      <T tam={16.5} peso="500" style={{ flex: 1 }} centro>{texto}</T>
       <Pressable accessibilityRole="button" accessibilityLabel={`Aumentar ${rotulo}`} onPress={aoMais} hitSlop={6}
         style={({ pressed }) => [st.seta, pressed && { transform: [{ scale: 0.92 }] }]}>
         <Icone nome="setaDireita" tamanho={18} cor={cores.texto} />

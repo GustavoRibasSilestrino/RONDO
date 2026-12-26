@@ -14,7 +14,7 @@ export function LinhaCriar({ titulo, frase, aoPressionar }: { titulo: string; fr
     >
       <View style={st.mais}><Icone nome="mais" tamanho={22} cor={cores.branco} espessura={2} /></View>
       <View style={{ flex: 1 }}>
-        <T tam={16} peso="500" pixel>{titulo}</T>
+        <T tam={15.5} peso="500">{titulo}</T>
         <T tam={12.5} cor={cores.texto3} style={{ marginTop: 2, lineHeight: 17 }}>{frase}</T>
       </View>
       <Icone nome="setaDireita" tamanho={18} cor={cores.texto3} />

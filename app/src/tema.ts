@@ -200,19 +200,13 @@ export type PesoFonte = '200' | '300' | '400' | '500';
 /* largura máxima do conteúdo (na web o app vira uma coluna de celular) */
 export const larguraMax = 600;
 
-/* a fonte do app é a Poppins, em todo o texto, um degrau mais grossa que o desenho original: um arquivo por peso (carregados em App.tsx) */
+/* a fonte do app é a Poppins, em TODO o texto (a de pixel art, Pixelify Sans, saiu em 2026-12-25, pedido do dono), um degrau mais grossa que o desenho original: um arquivo por peso (carregados em App.tsx) */
 export const FONTE: Record<PesoFonte, string> = {
   '200': 'Poppins_300Light',      // o peso mais fino do app agora é o Light
   '300': 'Poppins_400Regular',
   '400': 'Poppins_500Medium',
   '500': 'Poppins_600SemiBold',
 };
-
-/* a fonte de pixel art (Pixelify Sans, a mesma da loja do site; carregada em App.tsx). Desde 2026-11-19 ela aparece onde o app
-   conversa com as paisagens em pixel art: em quatro pontos pedidos pelo dono
-   (o aviso de "Nenhum treino salvo", o botão "Criar clube", as abas Clubes/Ranking e o seletor de dia da Dieta).
-   No `T`, é a prop `pixel`. */
-export const FONTE_PIXEL = { normal: 'PixelifySans_500Medium', forte: 'PixelifySans_700Bold' } as const;
 
 /* o cursor em cima de um botão (pedido do dono, 2026-11-16): ele só fica cinza, na hora, sem zoom nem animação.
    O mesmo cinza dos botões do site (vitrine/src/styles/botoes.css). */

@@ -6,7 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
-import { Platform } from 'react-native';
+import { Image, Platform } from 'react-native';
 import { pedirUpload } from '../api/social';
 import type { Midia } from '../tipos';
 
@@ -232,6 +232,17 @@ export function removerMidia(ids: string[]): void {
     }
   }
 }
+
+/* a imagem que acabou de subir aparece na hora, sem piscar enquanto o endereço novo é baixado: no navegador, o endereço passa a
+   mostrar a cópia que já está na memória (até recarregar); no celular, ela é baixada antes de entrar na tela */
+export async function mostrarSemBaixar(url: string, id: string): Promise<void> {
+  const uri = uris.get(id);
+  if (Platform.OS === 'web') { if (uri?.startsWith('data:')) uris.set(url, uri); return; }
+  await comPrazo(Image.prefetch(url), 10_000, '').catch(() => false);
+}
+
+/* o que dá para mostrar já, sem esperar: a cópia da memória, se houver (serve para um id daqui ou para um endereço) */
+export const uriNaMemoria = (idOuUrl: string): string | null => uris.get(idOuUrl) ?? null;
 
 /* endereço do arquivo de uma mídia, carregado do aparelho quando precisa */
 export function useUriMidia(id: string, url?: string): string | null {

@@ -1,13 +1,13 @@
 /* As peças das janelas de criar clube e criar desafio (desde 2026-12-04, pedido do dono: "menos cara de IA, um fundo mais bonito").
    As duas janelas abrem com a ilustração em pixel art no alto (Janela, `imagem`), e aqui ficam as partes que elas dividem:
-   - Rotulo: o nome de cada parte, na letra de pixel, num branco esverdeado;
+   - Rotulo: o nome de cada parte, num branco esverdeado;
    - Previa: como o clube ou o desafio vai aparecer na lista (a capinha com a cor escolhida, o nome e o resumo), que muda enquanto
      a pessoa digita;
    - Pilula: as opções de toque (categoria, começa, dura), em vidro leve com um fio de luz em cima; a escolhida fica num verde
      em degradê, com brilho, e dá um leve salto ao toque;
    - Escolha: duas opções lado a lado (público ou privado), no mesmo desenho;
    - Cores: as seis cores da capa, cada uma com o degradê de verdade e o nome embaixo da escolhida;
-   - BotaoCriar: o botão de criar, largo, em verde com degradê e a letra de pixel;
+   - BotaoCriar: o botão de criar, largo, em verde com degradê;
    - FotoCapa e useFotoCapa (no mesmo dia, pedido do dono: "colocar foto de capa no clube, no desafio também"): a capa larga,
      com o botão de escolher uma foto da galeria (só foto, desde 2026-12-15), e os de trocar e tirar quando já há uma. A foto só sobe para o
      servidor na hora de criar (useFotoCapa.enviar): quem escolhe e desiste não deixa arquivo sobrando lá. */
@@ -31,7 +31,7 @@ const luz = (forte: boolean): object => (Platform.OS === 'web'
   : forte ? { shadowColor: '#16a34a', shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 4 } : {});
 
 export function Rotulo({ children, primeiro }: { children: string; primeiro?: boolean }) {
-  return <T pixel tam={13} peso="400" cor={escuro() ? 'rgba(220,252,231,0.78)' : cores.texto2} style={{ marginTop: primeiro ? 4 : 24, marginBottom: 10 }}>{children}</T>;
+  return <T tam={13} peso="400" cor={escuro() ? 'rgba(220,252,231,0.78)' : cores.texto2} style={{ marginTop: primeiro ? 4 : 24, marginBottom: 10 }}>{children}</T>;
 }
 
 /* a foto de capa escolhida no aparelho: escolher, tirar e, na hora de criar, enviar (devolve o endereço no servidor, ou
@@ -125,7 +125,7 @@ export function BotaoCriar({ titulo, aoPressionar, carregando, style }: { titulo
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [st.criar, luz(true), (hovered && !pressed) && { opacity: 0.94 }, pressed && { transform: [{ scale: 0.98 }] }, style]}>
       <LinearGradient colors={VERDE_DEGRADE} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: 999 }]} />
       <View>{carregando ? <ActivityIndicator size="small" color="#ffffff" /> : <Icone nome="mais" tamanho={19} cor="#ffffff" />}</View>
-      <T pixel tam={16} peso="500" cor="#ffffff">{carregando ? 'Criando...' : titulo}</T>
+      <T tam={15} peso="500" cor="#ffffff">{carregando ? 'Criando...' : titulo}</T>
     </Pressable>
   );
 }
