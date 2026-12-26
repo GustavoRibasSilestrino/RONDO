@@ -15,6 +15,8 @@ Como funciona:
    "contestado" e o mascotinho sai da coleção (como prometem os Termos de Uso). Contestação ganha devolve o mascotinho.
 
 O preço é sempre o do servidor (servicos/loja.py, PRECOS): o site nunca diz quanto cobrar.
+Desde 2026-12-26 o mesmo caminho cobra a divulgação de uma publicação (servicos/divulgacao.py): paga, ela entra no ar; no
+reembolso ou na contestação, sai na hora.
 Fala com a Stripe pela API HTTP (httpx, como o e-mail), sem a biblioteca dela. As chaves vêm de STRIPE_SECRET_KEY e
 STRIPE_WEBHOOK_SECRET (config.py). Com a chave de teste (sk_test_...) nada é cobrado de verdade e, enquanto a loja está
 fechada, só a conta do dono consegue comprar (para testar o caminho todo)."""
@@ -29,7 +31,8 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.config import config
-from app.modelos import Pedido, Usuario
+from app.modelos import Divulgacao, Pedido, Post, Usuario
+from app.servicos import divulgacao as servico_divulgacao
 from app.servicos import loja as servico_loja
 
 log = logging.getLogger("rondo.pagamento")
@@ -63,6 +66,12 @@ def pode_pagar(papel: str) -> bool:
     return ativo() and bool(chave_publica()) and (servico_loja.ABERTA or (modo_teste() and papel == "dono"))
 
 
+def pode_divulgar(papel: str) -> bool:
+    """quem pode pagar uma divulgação (servicos/divulgacao.py): com a chave de verdade, todo mundo, se o dono abriu; com a de
+    teste, só o dono (cartão de teste não pode pôr anúncio no ar para ninguém mais)"""
+    return ativo() and bool(chave_publica()) and (papel == "dono" if modo_teste() else servico_divulgacao.ABERTA)
+
+
 def _stripe(metodo: str, caminho: str, dados: dict | None = None) -> dict:
     try:
         r = httpx.request(metodo, f"{API}{caminho}", data=dados, auth=(config().stripe_secret_key, ""), timeout=20)
@@ -94,8 +103,21 @@ def criar_checkout_lapis(sessao: Session, usuario: Usuario, volta: str) -> tuple
                   "Item digital do RONDO: dá um nome próprio a um mascotinho da sua coleção. Entregue na hora na sua conta.", volta)
 
 
-def _abrir(sessao: Session, usuario: Usuario, pedido: Pedido, nome: str, descricao: str, volta: str) -> tuple[Pedido, str]:
+def criar_checkout_divulgacao(sessao: Session, usuario: Usuario, post: Post, dias: int, volta: str) -> tuple[Pedido, str]:
+    """O mesmo, para divulgar uma publicação por alguns dias (desde 2026-12-26). A divulgação só entra no ar quando o pagamento
+    cai (_entregar)."""
+    pedido = Pedido(usuario_id=usuario.id, email=usuario.email, item="divulgacao", valor=servico_divulgacao.PLANOS[dias], teste=modo_teste())
+    d = Divulgacao(usuario_id=usuario.id, post_id=post.id, dias=dias)
+    return _abrir(sessao, usuario, pedido, f"Divulgação por {dias} dias",
+                  "A sua publicação no Explorar do RONDO, marcada como Patrocinado.", volta, d)
+
+
+def _abrir(sessao: Session, usuario: Usuario, pedido: Pedido, nome: str, descricao: str, volta: str, divulgacao: Divulgacao | None = None) -> tuple[Pedido, str]:
     sessao.add(pedido)
+    if divulgacao is not None:
+        sessao.flush()
+        divulgacao.pedido_id = pedido.id
+        sessao.add(divulgacao)
     sessao.commit()
     dados = {
         "mode": "payment",
@@ -111,11 +133,14 @@ def _abrir(sessao: Session, usuario: Usuario, pedido: Pedido, nome: str, descric
         "payment_intent_data[metadata][pedido]": str(pedido.id),
         "ui_mode": "embedded_page",
         "redirect_on_completion": "if_required",   # termina na própria janela da loja; só sai do site se a forma de pagamento exigir
-        "return_url": f"{volta}/loja?pedido={pedido.id}",
+        "return_url": f"{volta}/app" if divulgacao is not None else f"{volta}/loja?pedido={pedido.id}",
     }
     try:
         s = _stripe("POST", "/checkout/sessions", dados)
     except PagamentoIndisponivel:
+        if divulgacao is not None:
+            sessao.delete(divulgacao)
+            sessao.flush()
         sessao.delete(pedido)
         sessao.commit()
         raise
@@ -148,7 +173,9 @@ def confirmar(sessao: Session, sessao_stripe: dict) -> Pedido | None:
 
 
 def _entregar(sessao: Session, pedido: Pedido, agora: datetime) -> None:
-    if pedido.item == "lapis":
+    if pedido.item == "divulgacao":
+        servico_divulgacao.comecar(sessao, pedido, agora)
+    elif pedido.item == "lapis":
         sessao.execute(update(Usuario).where(Usuario.id == pedido.usuario_id).values(lapis=Usuario.lapis + 1))
     else:
         servico_loja._somar(sessao, pedido.usuario_id, pedido.linha, pedido.coluna, agora)
@@ -204,6 +231,8 @@ def _trocar(sessao: Session, pagamento_id: str | None, de: tuple[str, ...], para
     if pedido.usuario_id is not None:
         if devolver:
             _entregar(sessao, pedido, datetime.now(timezone.utc))
+        elif pedido.item == "divulgacao":
+            servico_divulgacao.encerrar(sessao, pedido)
         elif pedido.item == "lapis":
             servico_loja.tirar_lapis(sessao, pedido.usuario_id)
         else:

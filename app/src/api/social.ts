@@ -21,6 +21,8 @@ export type PostSocial = {
   comentarios: number;
   curtiu: boolean;
   meu: boolean;
+  patrocinado?: boolean;            // apareceu no Explorar porque alguém pagou para divulgar
+  divulgado_ate?: number | null;    // só nas suas: até quando está sendo divulgada
 };
 
 export type ComentarioSocial = { id: number; autor: Pessoa; texto: string; quando: number; meu: boolean };

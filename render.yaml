@@ -41,5 +41,7 @@ services:
         sync: false
       - key: STRIPE_PUBLISHABLE_KEY   # a chave publicável (pk_...), do mesmo modo da secreta: o site monta o pagamento embutido com ela
         sync: false
+      - key: DIVULGACAO_ABERTA   # true abre a divulgação paga para todo mundo (servicos/divulgacao.py); só vale com a chave de verdade da Stripe
+        sync: false
       - key: ORIGENS_PERMITIDAS
         value: https://yesteryou.vercel.app,https://rondo-app-eight.vercel.app,https://userondo.vercel.app,https://userondo.com.br,https://www.userondo.com.br

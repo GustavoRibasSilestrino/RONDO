@@ -139,7 +139,8 @@ export function Social({ modo, ir, buscaAberta, aoFecharBusca, cabecalho, aoOpco
     [separacao],
     modo === 'home' && grupoAberto === null,
   );
-  const posts = feed.itens;
+  /* a publicação divulgada pode vir de novo, no lugar normal dela, numa página seguinte: fica só a primeira */
+  const posts = feed.itens.filter((p, i, todas) => todas.findIndex((x) => x.id === p.id) === i);
 
   const compartilhar = async () => {
     const cmp = comparar(statsSemana(estado, hoje, 0), statsSemana(estado, hoje, 1));

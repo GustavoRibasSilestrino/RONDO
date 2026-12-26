@@ -10,7 +10,7 @@ import { Nome } from "./ui";
 
 export const CONTATO = "contato@userondo.com.br";   // o contato público do RONDO (chega no Gmail da equipe), desde 2026-12-01
 export const RESPONSAVEL = "Gustavo Ribas Silestrino";
-const ATUALIZADO = "26 de dezembro de 2026";   // entra o ranking entre quem se segue e a capa dos treinos. 22/12: sai a coleção de mascotinhos; entram o mascote da pessoa (nome e roupas) e a foto com ele. Antes: 21/12, sai a venda; 18/12, idade mínima de 14 anos
+const ATUALIZADO = "26 de dezembro de 2026";   // entra o ranking entre quem se segue, a capa dos treinos e a divulgação paga (Termos, Privacidade, Reembolso e Suboperadores). 22/12: sai a coleção de mascotinhos; entram o mascote da pessoa (nome e roupas) e a foto com ele. Antes: 21/12, sai a venda; 18/12, idade mínima de 14 anos
 
 const Email = () => <a href={`mailto:${CONTATO}`}>{CONTATO}</a>;
 
@@ -126,6 +126,7 @@ function Privacidade() {
       <h2>3. Para que usamos e com qual base legal</h2>
       <ul>
         <li><b>Prestar o serviço</b> (conta, sincronização, parte social): execução de contrato (art. 7º, V).</li>
+        <li><b>Cobrar a divulgação paga e guardar o pedido</b>: execução de contrato e obrigação legal (art. 7º, V e II).</li>
         <li><b>Dados de saúde</b>: consentimento específico e destacado, dado no cadastro (art. 11, I).</li>
         <li><b>Menores de idade</b>: consentimento de um dos pais ou responsável (art. 14).</li>
         <li><b>Responder ao suporte</b>: atender o pedido que você mesmo fez, por execução de contrato e legítimo interesse (art. 7º, V e IX).</li>
@@ -136,6 +137,23 @@ function Privacidade() {
         <b>Inteligência artificial:</b> hoje o RONDO não usa IA. Os seus dados não são usados para treinar modelos de IA,
         nossos nem de terceiros. Se um dia houver conteúdo gerado por IA, ele será identificado como tal.
       </p>
+
+      <h3>Pagamentos e divulgação</h3>
+      <ul>
+        <li>
+          <b>Pagamento da divulgação:</b> quem cobra é a <b>Stripe</b>. O número do cartão vai direto para ela e nunca passa pelo nosso
+          servidor. Guardamos o pedido: o valor, a data, a situação, o e-mail da compra e o código do pagamento, por 5 anos, para
+          cumprir obrigações legais. Se você apagar a conta antes disso, o pedido fica sem ligação com ela.
+        </li>
+        <li>
+          <b>Só na hora de pagar</b> a página carrega o programa da Stripe, que usa cookies próprios para concluir o pagamento e evitar
+          fraude. Quem não paga nada não recebe esses cookies.
+        </li>
+        <li>
+          <b>Publicações patrocinadas:</b> não usamos os seus dados para escolher qual delas você vê. Ela é sorteada entre as que estão
+          no ar. Contamos quantas vezes cada uma apareceu, sem guardar para quem.
+        </li>
+      </ul>
 
       <h2>4. Quem vê os seus dados</h2>
       <ul>
@@ -168,6 +186,7 @@ function Privacidade() {
           <tr><td>Registro dos aceites</td><td>Enquanto a conta existir.</td></tr>
           <tr><td>O seu personal e o registro da coleção antiga</td><td>Enquanto a conta existir. Ao apagar a conta, saem junto.</td></tr>
           <tr><td>Mensagens do suporte</td><td>1 ano; depois saem do banco. Ao apagar a conta, as mensagens ligadas a ela saem junto.</td></tr>
+          <tr><td>Pedidos de divulgação paga</td><td>5 anos, por obrigação legal. Se a conta for apagada, ficam sem ligação com ela.</td></tr>
           <tr><td>Cadastro de profissional</td><td>Até você pedir a exclusão.</td></tr>
           <tr><td>Recados de voz</td><td>Só no seu aparelho, até você apagar.</td></tr>
           <tr><td>Cópias de segurança do provedor do banco</td><td>Podem guardar dados apagados por um curto período, até serem substituídas.</td></tr>
@@ -301,7 +320,7 @@ function Termos() {
       </p>
 
       <h2>7. O seu personal e planos pagos</h2>
-      <p>O app é gratuito.</p>
+      <p>O app é gratuito. A única coisa à venda hoje é a divulgação de uma publicação, explicada abaixo.</p>
       <h3>O seu personal</h3>
       <ul>
         <li>
@@ -309,6 +328,37 @@ function Termos() {
           dinheiro e não podem ser vendidos fora do app. As fotos que você tira com ele são suas.
         </li>
         <li><b>Se a conta for apagada ou banida:</b> o personal e as roupas saem junto com a conta.</li>
+      </ul>
+      <h3 id="divulgacao">Divulgação paga de uma publicação</h3>
+      <ul>
+        <li>
+          <b>O que é:</b> você paga para uma publicação sua aparecer no Explorar de quem usa o RONDO, pelo número de dias escolhido.
+          Ela entra entre as primeiras publicações, revezando com as outras que estão no ar. O preço aparece antes de pagar, é
+          cobrado uma vez só e não se renova.
+        </li>
+        <li>
+          <b>Sempre identificada:</b> a publicação aparece com a palavra <b>Patrocinado</b>. Quem vê pode denunciar e bloquear, como em
+          qualquer outra.
+        </li>
+        <li>
+          <b>O que não garantimos:</b> um número de pessoas, curtidas, seguidores ou vendas. Mostramos quantas vezes ela apareceu.
+        </li>
+        <li><b>Quem pode:</b> maiores de 18 anos, com uma publicação própria que todo mundo pode ver.</li>
+        <li>
+          <b>O que não pode ser divulgado:</b> tudo o que a seção 4 proíbe e mais: remédios, anabolizantes e outras substâncias
+          controladas; promessa de cura, de emagrecimento rápido ou de resultado garantido; apostas; bebida alcoólica, cigarro e
+          cigarro eletrônico; armas; conteúdo adulto; pirâmides e ganho fácil de dinheiro; propaganda eleitoral; e antes e depois
+          enganoso. Quem anuncia um serviço de saúde precisa ter o registro da profissão.
+        </li>
+        <li>
+          <b>Responsabilidade:</b> quem divulga responde pelo que anuncia, pelas permissões de uso das imagens e pelo que vender. O RONDO
+          não participa da venda entre vocês.
+        </li>
+        <li>
+          <b>Fim antes da hora:</b> se você apagar a publicação ou a conta, a divulgação termina. Se a equipe tirar a publicação do ar por
+          violar estas regras, ela também termina, sem devolução dos dias que faltavam. Se o motivo for um erro nosso, devolvemos o valor.
+        </li>
+        <li><b>Desistência e reembolso:</b> veja <a href="/reembolso">Cancelamento e reembolso</a>.</li>
       </ul>
       <h3>Planos PRO e Profissional</h3>
       <p>
@@ -350,6 +400,15 @@ function Termos() {
 function Reembolso() {
   return (
     <Pagina titulo="Cancelamento e reembolso">
+      <h2>Divulgação paga de uma publicação</h2>
+      <p>O preço mostrado antes de pagar é o preço final. É cobrado uma vez só, sem renovação.</p>
+      <ul>
+        <li><b>Desistência:</b> em até 7 dias da compra, com a divulgação ainda no ar, você recebe o valor total de volta, e ela sai do Explorar na hora.</li>
+        <li><b>Depois que ela termina:</b> o serviço já foi entregue por inteiro, e o valor não volta.</li>
+        <li><b>Não foi ao ar, ou saiu do ar por erro nosso:</b> devolvemos o valor total.</li>
+        <li><b>Cobrança indevida ou em dobro:</b> devolvemos o valor cobrado a mais.</li>
+        <li>Para pedir, escreva para <Email /> com o e-mail da compra. O valor volta pelo mesmo meio de pagamento.</li>
+      </ul>
       <h2>Planos PRO e Profissional</h2>
       <p className="legal-destaque">
         Ainda não estão à venda. Estas são as regras que vão valer quando os planos abrirem.
@@ -378,6 +437,7 @@ const SUBOPERADORES = [
   { nome: "Render", faz: "Servidor da API (processa as requisições do app e do site)", onde: "Estados Unidos (Oregon)", dpa: "https://render.com/dpa" },
   { nome: "Vercel", faz: "Hospedagem do site e da versão web do app", onde: "Estados Unidos e rede global de entrega", dpa: "https://vercel.com/legal/dpa" },
   { nome: "Brevo", faz: "Envia os e-mails automáticos do RONDO, como o código de recuperação de senha e o aviso das mensagens do suporte", onde: "França e Bélgica (União Europeia)", dpa: "https://www.brevo.com/legal/termsofuse/#appendix-3-data-processing-agreement-dpa" },
+  { nome: "Stripe", faz: "Cobra a divulgação paga: recebe os dados do cartão ou do Pix e o e-mail da compra", onde: "Estados Unidos e outros países", dpa: "https://stripe.com/legal/dpa" },
   { nome: "Google (Gmail)", faz: "Recebe os e-mails que você manda para o nosso contato e as mensagens do suporte do site", onde: "Estados Unidos e outros países", dpa: "https://policies.google.com/privacy" },
 ];
 

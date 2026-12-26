@@ -10,6 +10,7 @@ import { MenuDenunciar, type AlvoDenuncia } from '../../componentes/Denunciar';
 import { Folha, useAviso } from '../../componentes/Estrutura';
 import { Icone } from '../../componentes/Icone';
 import { Botao, Cartao, T } from '../../componentes/Ui';
+import { abrirDivulgar, useDivulga } from '../../estado/divulgar';
 import { useLista } from '../../estado/lista';
 import { useLoja } from '../../estado/loja';
 import { removerMidia } from '../../lib/midia';
@@ -54,6 +55,9 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
   const ocupado = useRef(false);
 
   const meu = post.meu;
+  const divulga = useDivulga(meu);
+  /* a publicação paga se identifica no lugar da hora, em todas as formas do cartão */
+  const hora = post.patrocinado ? 'Patrocinado' : quando(post.quando);
   const nomeGrupo = post.clube?.nome;
   /* as suas fotos abrem do aparelho; as dos outros vêm do servidor (só as que já foram enviadas) */
   const midia = (post.midia ?? []).filter((m) => meu || m.url);
@@ -168,9 +172,12 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
               setApagando(false);
               avisar(ja ? 'Removida dos destaques.' : 'Destacada no seu perfil.');
             }}
-            style={{ marginBottom: 16 }}
+            style={{ marginBottom: divulga ? 10 : 16 }}
           />
-          <T tam={14} cor={cores.texto2} style={{ lineHeight: 21 }}>Apagar remove a publicação do feed, com os comentários e as curtidas, e as fotos e vídeos do aparelho. Isso não dá para desfazer.</T>
+          {divulga ? (
+            <Botao tipo="fantasma" icone="divulgar" titulo={post.divulgado_ate ? 'Divulgar por mais dias' : 'Divulgar'} aoPressionar={() => { setApagando(false); abrirDivulgar(post); }} style={{ marginBottom: 16 }} />
+          ) : null}
+          <T tam={14} cor={cores.texto2} style={{ lineHeight: 21 }}>{post.divulgado_ate ? 'Esta publicação está sendo divulgada: se você apagar, a divulgação termina junto. ' : ''}Apagar remove a publicação do feed, com os comentários e as curtidas, e as fotos e vídeos do aparelho. Isso não dá para desfazer.</T>
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
             <Botao tipo="discreto" titulo="Cancelar" aoPressionar={() => setApagando(false)} style={{ flex: 1 }} />
             <Botao tipo="perigo" icone="lixo" titulo="Apagar" aoPressionar={apagar} style={{ flex: 1 }} />
@@ -211,7 +218,7 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
               <View style={st.linhaTweet}>
                 <T tam={15} peso="500" linhas={1} style={{ flexShrink: 1 }}>{nomeMostrado}</T>
                 {post.autor.verificado ? <Icone nome="verificado" tamanho={15} cor={cores.destaque2} /> : null}
-                <T tam={12.5} cor={cores.texto3} style={{ flexShrink: 0 }}>· {quando(post.quando)}</T>
+                <T tam={12.5} cor={cores.texto3} style={{ flexShrink: 0 }}>· {hora}</T>
               </View>
               {nomeGrupo ? (
                 <Pressable accessibilityRole="button" accessibilityLabel={`Abrir o clube ${nomeGrupo}`} onPress={aoAbrirGrupo} hitSlop={6} style={{ alignSelf: 'flex-start' }}>
@@ -262,7 +269,7 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
             <View style={{ flexShrink: 1 }}>
               <View style={st.linhaTweet}>
                 <T tam={14} peso="500" linhas={1} style={{ flexShrink: 1 }}>{nomeMostrado}</T>
-                <T tam={13} cor={cores.texto3}>· {quando(post.quando)}</T>
+                <T tam={13} cor={cores.texto3}>· {hora}</T>
               </View>
               {nomeGrupo ? (
                 <Pressable accessibilityRole="button" accessibilityLabel={`Abrir o clube ${nomeGrupo}`} onPress={aoAbrirGrupo} hitSlop={6}>
@@ -321,7 +328,7 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
           <View style={st.linhaTweet}>
             <T tam={14.5} peso="500" linhas={1} style={{ flexShrink: 1 }}>{nomeMostrado}</T>
             {post.autor.verificado ? <Icone nome="verificado" tamanho={15} cor={cores.destaque2} /> : null}
-            <T tam={13} cor={cores.texto3} style={{ flexShrink: 0 }}>· {quando(post.quando)}</T>
+            <T tam={13} cor={cores.texto3} style={{ flexShrink: 0 }}>· {hora}</T>
             <View style={{ marginLeft: 'auto' }}>
               {meu ? (
                 <Pressable accessibilityRole="button" accessibilityLabel="Mais opções da publicação" onPress={() => setApagando(true)} hitSlop={8}>
@@ -360,7 +367,7 @@ export function CartaoPost({ post, aoAbrirGrupo, aoAbrirMidia, aoAbrirPerfil, ao
             <T tam={14} peso="500">{post.autor.nome}</T>
           </Pressable>
           <View style={st.meta}>
-            <T tam={12} cor={cores.texto3}>{quando(post.quando)}</T>
+            <T tam={12} cor={cores.texto3}>{hora}</T>
             {nomeGrupo ? (
               <Pressable accessibilityRole="button" accessibilityLabel={`Abrir o clube ${nomeGrupo}`} onPress={aoAbrirGrupo} hitSlop={6}>
                 <T tam={12} peso="500" cor={cores.destaque2}>· {nomeGrupo}</T>

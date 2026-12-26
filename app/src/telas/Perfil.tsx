@@ -25,6 +25,7 @@ import { CENA, cores, estilos, VERDE } from '../tema';
 import type { Midia } from '../tipos';
 import { lerPostsDaPessoa } from '../api/social';
 import type { PostSocial } from '../api/social';
+import { abrirDivulgar, useDivulga } from '../estado/divulgar';
 import { useLista } from '../estado/lista';
 import { Avatar } from './comunidade/Avatar';
 import { CartaoPost } from './comunidade/CartaoPost';
@@ -143,6 +144,7 @@ export function Perfil({ ir, aoMascote }: { ir: (tela: string) => void; aoMascot
   /* o menu dos três pontinhos: abre colado no botão (mede onde ele está na hora do toque) */
   const pontinhos = useRef<React.ElementRef<typeof View>>(null);
   const [menu, setMenu] = useState<Retangulo | null>(null);
+  const divulga = useDivulga(true);
   const [secaoConfig, setSecaoConfig] = useState<SecaoConfig | null>(null);
   const abrirMenu = () => {
     const el = pontinhos.current;
@@ -299,6 +301,7 @@ export function Perfil({ ir, aoMascote }: { ir: (tela: string) => void; aoMascot
         itens={[
           { rotulo: 'Compartilhar perfil', aoPressionar: () => { void compartilhar(); } },
           { rotulo: 'Editar perfil', aoPressionar: abrirEdicao },
+          ...(divulga ? [{ rotulo: 'Divulgar publicação', aoPressionar: () => abrirDivulgar() }] : []),
           ...ITENS_CONFIG.filter((i) => i.id !== 'denuncias' || estado.usuario?.papel === 'dono').map((i) => ({ rotulo: i.titulo, aoPressionar: () => abrirConfig(i.id) })),
         ]}
       />

@@ -12,8 +12,9 @@ from app.esquemas_social import (
     ComentarioIn, ComentarioOut, NotificacaoOut, PaginaComentarios, PaginaNotificacoes, PaginaPosts, PostIn,
     PostOut, RankingItem, RankingOut, ResumoOut,
 )
-from app.modelos import Clube, Comentario, Curtida, Membro, Notificacao, PontosSemana, Post, Seguidor, Usuario
+from app.modelos import Clube, Comentario, Curtida, Divulgacao, Membro, Notificacao, PontosSemana, Post, Seguidor, Usuario
 from app.servicos import conta as servico_conta
+from app.servicos import divulgacao as servico_divulgacao
 from app.servicos import penalidades
 from app.servicos import midia as servico_midia
 from app.servicos.social import (
@@ -44,7 +45,21 @@ def feed(
     elif filtro == "clubes":
         consulta = consulta.where(Post.clube_id.in_(select(Membro.clube_id).where(Membro.usuario_id == usuario.id)))
     itens, proximo = pagina_de_posts(sessao, usuario.id, consulta, antes, limite)
+    if antes is None and clube_id is None and filtro in ("todos", "geral"):
+        itens = _com_patrocinado(sessao, usuario.id, itens)
     return PaginaPosts(itens=itens, proximo=proximo)
+
+
+def _com_patrocinado(sessao: Session, uid: int, itens: list[PostOut]) -> list[PostOut]:
+    """Põe uma publicação divulgada (servicos/divulgacao.py) entre as primeiras do Explorar. Se ela já estava na página, só muda
+    de lugar: a mesma publicação nunca aparece duas vezes."""
+    achado = servico_divulgacao.patrocinada(sessao, uid, condicao_post_visivel(uid))
+    if achado is None:
+        return itens
+    pago = next((p for p in itens if p.id == achado), None) or montar_posts(sessao, uid, [sessao.get(Post, achado)])[0]
+    pago.patrocinado = True
+    resto = [p for p in itens if p.id != achado]
+    return resto[:servico_divulgacao.LUGAR] + [pago] + resto[servico_divulgacao.LUGAR:]
 
 
 @router.post("/posts", response_model=PostOut, status_code=201)
@@ -101,6 +116,7 @@ def apagar_posts(sessao: Session, ids: list[int]) -> None:
     sessao.execute(delete(Notificacao).where(Notificacao.post_id.in_(ids)))
     sessao.execute(delete(Comentario).where(Comentario.post_id.in_(ids)))
     sessao.execute(delete(Curtida).where(Curtida.post_id.in_(ids)))
+    sessao.execute(delete(Divulgacao).where(Divulgacao.post_id.in_(ids)))
     sessao.execute(delete(Post).where(Post.id.in_(ids)))
 
 

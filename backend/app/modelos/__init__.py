@@ -2,6 +2,7 @@ from app.modelos.assinatura import Assinatura
 from app.modelos.consentimento import Consentimento
 from app.modelos.dado_usuario import DadoUsuario
 from app.modelos.desafio import Desafio, Participante
+from app.modelos.divulgacao import Divulgacao
 from app.modelos.mascote import Mascote, Recompensa, Resgate, Troca
 from app.modelos.pedido import Pedido
 from app.modelos.troca_email import TrocaEmail
@@ -13,6 +14,6 @@ from app.modelos.social import Bloqueio, Clube, Comentario, Curtida, Denuncia, M
 from app.modelos.usuario import Penalidade, Usuario
 
 __all__ = [
-    "AparelhoConhecido", "Assinatura", "CodigoReserva", "Bloqueio", "Clube", "Consentimento", "Comentario", "Curtida", "DadoUsuario", "Denuncia", "Desafio", "Mascote", "Membro", "MensagemSuporte", "Notificacao", "Post",
+    "AparelhoConhecido", "Assinatura", "CodigoReserva", "Bloqueio", "Clube", "Consentimento", "Comentario", "Curtida", "DadoUsuario", "Denuncia", "Desafio", "Divulgacao", "Mascote", "Membro", "MensagemSuporte", "Notificacao", "Post",
     "Participante", "Pedido", "Penalidade", "PontosSemana", "Profissional", "Recompensa", "RedefinicaoSenha", "Resgate", "Seguidor", "TrocaEmail", "Usuario",
 ]

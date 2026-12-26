@@ -44,6 +44,8 @@ class PostOut(BaseModel):
     comentarios: int
     curtiu: bool
     meu: bool
+    patrocinado: bool = False              # apareceu no Explorar porque alguém pagou para divulgar (servicos/divulgacao.py)
+    divulgado_ate: int | None = None       # só para quem publicou: até quando está sendo divulgada
 
 
 class PaginaPosts(BaseModel):

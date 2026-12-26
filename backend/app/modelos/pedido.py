@@ -22,7 +22,7 @@ class Pedido(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     usuario_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id", ondelete="SET NULL"), nullable=True, index=True)
     email: Mapped[str] = mapped_column(String(254))
-    item: Mapped[str] = mapped_column(String(10), default="mascote", server_default="mascote")   # mascote ou lapis
+    item: Mapped[str] = mapped_column(String(10), default="mascote", server_default="mascote")   # mascote, lapis ou divulgacao
     linha: Mapped[int | None] = mapped_column(Integer, nullable=True)    # o mascotinho comprado (vazio no lápis)
     coluna: Mapped[int | None] = mapped_column(Integer, nullable=True)
     valor: Mapped[int] = mapped_column(Integer)                  # em centavos de real

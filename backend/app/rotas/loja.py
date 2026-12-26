@@ -53,7 +53,7 @@ def _pode_lapis(papel: str) -> bool:
 
 def _maior_de_idade(usuario: Usuario) -> None:
     if usuario.nascimento and idade_em(usuario.nascimento, date.today()) < MAIORIDADE:
-        raise HTTPException(403, "As compras na loja são só para maiores de 18 anos.")
+        raise HTTPException(403, "As compras no RONDO são só para maiores de 18 anos.")
 
 
 @router.get("/estado")

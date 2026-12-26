@@ -8,6 +8,7 @@ import { BackHandler, Platform, Pressable, StyleSheet, View } from 'react-native
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AnaliseExecucao } from './src/componentes/AnaliseExecucao';
 import { AvisoNivel } from './src/componentes/AvisoNivel';
+import { Divulgar } from './src/telas/comunidade/Divulgar';
 import { FundoCena, cenaDaTela } from './src/componentes/FundoCena';
 import { BarraAbas, ItemAba } from './src/componentes/BarraAbas';
 import { BotaoVoltar } from './src/componentes/BotaoVoltar';
@@ -266,6 +267,7 @@ function Raiz() {
       </View>
       {comPainel ? <PainelLateral ir={setTela} /> : null}
       <AvisoNivel />
+      <Divulgar />
       <GuardaMissoes />
       <MascoteDoApp tela={mascote} aoTela={setMascote} livre={chegou && !chegando && tela === INICIO} aoMissoes={() => irPara('colecoes')} />
       {/* o RONDIN por cima de tudo, ao abrir o app, perguntando o recado do dia */}

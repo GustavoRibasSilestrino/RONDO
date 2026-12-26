@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.esquemas_social import ClubeOut, ClubeResumo, PessoaOut, PostOut
 from app.modelos import Bloqueio, Clube, Denuncia, Comentario, Curtida, Membro, Notificacao, PontosSemana, Post, Seguidor, Usuario
+from app.servicos import divulgacao as servico_divulgacao
 
 LIMITE_PADRAO = 20
 LIMITE_MAX = 50
@@ -90,12 +91,13 @@ def montar_posts(sessao: Session, uid: int, posts: list[Post]) -> list[PostOut]:
     pessoas = pessoas_out(sessao, uid, {p.autor_id for p in posts})
     clube_ids = {p.clube_id for p in posts if p.clube_id}
     clubes = {c.id: c for c in sessao.scalars(select(Clube).where(Clube.id.in_(clube_ids)))} if clube_ids else {}
+    ate = servico_divulgacao.ate_quando(sessao, [p.id for p in posts if p.autor_id == uid])
     return [
         PostOut(
             id=p.id, autor=pessoas[p.autor_id], texto=p.texto, destaque=p.destaque, midia=p.midia, treino=p.treino,
             clube=ClubeResumo(id=p.clube_id, nome=clubes[p.clube_id].nome) if p.clube_id else None,
             quando=ms(p.criado_em), cheers=cheers.get(p.id, 0), comentarios=coments.get(p.id, 0),
-            curtiu=p.id in curtidos, meu=p.autor_id == uid,
+            curtiu=p.id in curtidos, meu=p.autor_id == uid, divulgado_ate=ms(ate[p.id]) if p.id in ate else None,
         )
         for p in posts
     ]

@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.legal import RETENCAO_NOTIFICACOES, RETENCAO_PEDIDOS, RETENCAO_RESGATES, RETENCAO_SUPORTE
 from app.modelos import (
-    AparelhoConhecido, Assinatura, CodigoReserva, Bloqueio, Clube, Comentario, Consentimento, Curtida, DadoUsuario, Denuncia, Desafio, Mascote, Membro, MensagemSuporte, Notificacao, Participante, Pedido, Penalidade, PontosSemana, Post, Recompensa, RedefinicaoSenha, Resgate, Seguidor, Troca, TrocaEmail, Usuario,
+    AparelhoConhecido, Assinatura, CodigoReserva, Bloqueio, Clube, Comentario, Consentimento, Curtida, DadoUsuario, Denuncia, Desafio, Divulgacao, Mascote, Membro, MensagemSuporte, Notificacao, Participante, Pedido, Penalidade, PontosSemana, Post, Recompensa, RedefinicaoSenha, Resgate, Seguidor, Troca, TrocaEmail, Usuario,
 )
 from app.servicos.loja import RARIDADES
 from app.servicos import midia as servico_midia
@@ -83,6 +83,10 @@ def exportar(sessao: Session, u: Usuario) -> dict:
              "email": p.email, "criado_em": _data(p.criado_em), "pago_em": _data(p.pago_em)}
             for p in todos(Pedido, Pedido.usuario_id == uid)
         ],
+        "divulgacoes": [
+            {"pedido": d.pedido_id, "post_id": d.post_id, "dias": d.dias, "inicio": _data(d.inicio), "fim": _data(d.fim), "vezes_que_apareceu": d.vistas}
+            for d in todos(Divulgacao, Divulgacao.usuario_id == uid)
+        ],
         "codigos_resgatados_na_loja": [
             {"codigo": r.codigo, "pacote": r.pacote, "linha": r.linha, "coluna": r.coluna, "aberto_em": _data(r.criado_em), "resgatado_em": _data(r.resgatado_em)}
             for r in todos(Resgate, Resgate.usuario_id == uid)
@@ -131,6 +135,7 @@ def apagar_conta(sessao: Session, u: Usuario) -> None:
     sessao.execute(delete(MensagemSuporte).where(MensagemSuporte.usuario_id == uid))
     # as compras ficam (são o registro das vendas, que a lei manda guardar), só sem o vínculo com a conta
     sessao.execute(update(Pedido).where(Pedido.usuario_id == uid).values(usuario_id=None))
+    sessao.execute(delete(Divulgacao).where(Divulgacao.usuario_id == uid))
     sessao.execute(delete(Consentimento).where(Consentimento.usuario_id == uid))
     sessao.execute(delete(RedefinicaoSenha).where(RedefinicaoSenha.usuario_id == uid))
     sessao.execute(delete(TrocaEmail).where(TrocaEmail.usuario_id == uid))
@@ -164,6 +169,7 @@ def limpar_vencidos(sessao: Session, forcar: bool = False) -> None:
     sessao.execute(delete(RedefinicaoSenha).where(RedefinicaoSenha.criado_em < agora - timedelta(days=1)))   # códigos de redefinição velhos, usados ou não
     sessao.execute(delete(TrocaEmail).where(TrocaEmail.criado_em < agora - timedelta(days=1)))   # códigos de troca de e-mail velhos
     sessao.execute(delete(Resgate).where(Resgate.criado_em < agora - RETENCAO_RESGATES))
+    sessao.execute(update(Divulgacao).where(Divulgacao.pedido_id.in_(select(Pedido.id).where(Pedido.criado_em < agora - RETENCAO_PEDIDOS))).values(pedido_id=None))
     sessao.execute(delete(Pedido).where(Pedido.criado_em < agora - RETENCAO_PEDIDOS))   # compras da loja: 5 anos
     sessao.execute(delete(MensagemSuporte).where(MensagemSuporte.criado_em < agora - RETENCAO_SUPORTE))   # suporte: 1 ano
     sessao.commit()
